@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import ImpairmentModel from '../../components/ImpairmentModel.astro';
 ---
 
 <Page title="Claims, capacity, and collateral — Alexander Campos" description="Working research on the distance between financial commitments to compute, usable infrastructure, and cash earned from useful work.">
@@ -80,6 +81,16 @@ import Page from '../../layouts/Page.astro';
       need separate explanations.
     </p>
 
+    <h2 id="impairment-scenarios">Test the impairment scenarios</h2>
+    <p>
+      A delay in power, lower utilization, or a lower realized price can leave
+      less cash to support the original commitment. I treat those as impairment
+      scenarios: tests of where the economics weaken, not predictions that a
+      project must fail. The reference case and the evidence against impairment
+      matter just as much.
+    </p>
+    <ImpairmentModel />
+
     <h2>Keep the counterargument in view</h2>
     <p>
       Demand could grow quickly enough to absorb the capacity. Efficiency could
@@ -119,9 +130,14 @@ import Page from '../../layouts/Page.astro';
     </p>
     <p>
       For financial claims, I work from filings, contracts, and their definitions,
-      keeping reported figures separate from estimates and scenarios. I’m
+      keeping reported figures separate from estimates and impairment scenarios. I’m
       developing the project-level measurements; I don’t yet have an original
       dataset or a validated trading result to publish here.
+    </p>
+    <p>
+      For the practical side, <a href="/work">here’s what I’ve built and operated</a>.
+      If you have a project, contract, or counterexample that would sharpen this
+      work, <a href="mailto:alex@campos.works?subject=Claims%2C%20capacity%2C%20and%20collateral">I’d like to compare notes</a>.
     </p>
     <p class="research-note">
       October 2026. This is an edited summary of a longer working paper developed

@@ -13,7 +13,14 @@ import Page from '../layouts/Page.astro';
       and what still stands between an answer and a result.
     </p>
 
-    <section>
+    <nav class="work-nav" aria-label="On this page">
+      <a href="#software">Software</a>
+      <a href="#orellana">Orellana</a>
+      <a href="#operations">Operations</a>
+      <a href="/resume">Resume</a>
+    </nav>
+
+    <section id="software">
       <h2>Independent software</h2>
       <div class="build">
         <h3><a href="/projects/reframed">Reframed</a></h3>
@@ -44,7 +51,7 @@ import Page from '../layouts/Page.astro';
           and rubrics that distinguish plausible answers from defensible ones.
         </p>
       </div>
-      <p><a href="/projects">The rest of the projects</a> include personal experiments and work I’ve parked.</p>
+      <p><a href="/projects">All projects</a>, including personal experiments and work I’ve parked.</p>
     </section>
 
     <section id="orellana">
@@ -76,7 +83,7 @@ import Page from '../layouts/Page.astro';
       </p>
     </section>
 
-    <section>
+    <section id="operations">
       <h2>Operations background</h2>
       <p>
         I own integration standards for 38+ suppliers. I validated system-to-system
@@ -132,4 +139,5 @@ import Page from '../layouts/Page.astro';
   .build h3 { margin: 0 0 0.5rem; }
   .build h3 a { color: var(--glow-hot); }
   .build h3 a:hover { color: var(--gold-accent); }
+  .work-nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.6rem; font-size: 0.85rem; }
 </style>

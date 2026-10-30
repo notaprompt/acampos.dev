@@ -1,0 +1,128 @@
+<section class="impairment-model" aria-labelledby="impairment-title" data-impairment-model>
+  <h3 id="impairment-title">What changes before capacity earns its keep?</h3>
+  <p>Move one assumption. The obligations don’t necessarily move with it.</p>
+  <fieldset disabled>
+    <legend class="sr-only">Illustrative cash sensitivity assumptions</legend>
+    <div class="slider-heading">
+      <label for="impairment-delay">Time until operational</label>
+      <button type="button" class="info" aria-label="About time until operational" aria-expanded="false" aria-controls="delay-info">i</button>
+      <output for="impairment-delay" data-value="delay">0 months</output>
+    </div>
+    <p id="delay-info" class="slider-info" hidden>Months from today until the facility can serve paying workloads. Every month of delay removes an earning month from the fixed 36-month window, while financing and holding payments continue. The model starts operating costs only when the facility opens.</p>
+    <input id="impairment-delay" name="delay" type="range" min="0" max="36" step="1" value="0" />
+    <div class="slider-heading">
+      <label for="impairment-utilization">Utilization once online</label>
+      <button type="button" class="info" aria-label="About utilization once online" aria-expanded="false" aria-controls="utilization-info">i</button>
+      <output for="impairment-utilization" data-value="utilization">80%</output>
+    </div>
+    <p id="utilization-info" class="slider-info" hidden>The share of available capacity doing billable work after opening. Less use means less revenue. Some operating costs fall with use, but fixed operating costs and financing payments do not. This model holds utilization constant rather than assuming a ramp.</p>
+    <input id="impairment-utilization" name="utilization" type="range" min="0" max="100" step="1" value="80" />
+    <div class="slider-heading">
+      <label for="impairment-price">Realized price, relative to reference</label>
+      <button type="button" class="info" aria-label="About realized price" aria-expanded="false" aria-controls="price-info">i</button>
+      <output for="impairment-price" data-value="price">100%</output>
+    </div>
+    <p id="price-info" class="slider-info" hidden>The price actually collected for the same amount of compute, compared with the reference price. At 70%, the same workload earns 30% less revenue. Costs do not automatically fall with price, so a busy facility can still face a cash shortfall. The model assumes no contractual price protection.</p>
+    <input id="impairment-price" name="price" type="range" min="0" max="120" step="1" value="100" />
+    <button type="button" data-reset>Reset to reference</button>
+  </fieldset>
+  <div class="result" role="status" aria-live="polite" aria-atomic="true">
+    <p class="result-value" data-cash>$1.8m left</p>
+    <p class="result-detail" data-detail>36 earning months. Cash after modeled operating, financing, and holding costs over 36 months.</p>
+  </div>
+  <div class="cash-scale" role="img" aria-label="$1.8 million left; reference case also $1.8 million left" data-chart>
+    <div class="scale-track"><span class="cash-bar" data-bar style="left:50%;width:3.6%"></span><span class="zero"></span></div>
+    <div class="scale-labels"><span>−$25m</span><span>$0</span><span>+$25m</span></div>
+  </div>
+  <p class="reference" data-comparison>Reference: $1.8m left, with no delay, 80% utilization, and 100% of reference price.</p>
+  <details>
+    <summary>Assumptions and limits</summary>
+    <p>Invented round numbers, not a company or an industry benchmark. The window starts today and ends in 36 months; a delay does not extend it.</p>
+    <ul>
+      <li>Monthly revenue at full utilization and reference price: $1m.</li>
+      <li>Operating costs once online: $200,000 monthly, plus $250,000 at full utilization, scaled with use.</li>
+      <li>Financing and holding cash payments: $350,000 every month, including during a delay.</li>
+    </ul>
+    <p>Utilization and price are constant after opening. There is no ramp, growth, cost inflation, or contract protection. Cash payments are not discounted. Construction outlays, taxes, equipment replacement, and residual asset value are excluded. This is not an investment return, valuation, or accounting impairment calculation.</p>
+    <p>Cash = earning months × [($1m × utilization × price) − ($200,000 + $250,000 × utilization)] − (36 × $350,000). Percentages are expressed as fractions.</p>
+  </details>
+  <noscript><p>The reference case is shown above. Enable JavaScript to change the assumptions; no inputs leave your browser.</p></noscript>
+</section>
+
+<script>
+  import { calculateCashScenario } from '../lib/impairment';
+
+  function initImpairmentModel() {
+    const root = document.querySelector<HTMLElement>('[data-impairment-model]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+    const fieldset = root.querySelector('fieldset')!;
+    const delay = root.querySelector<HTMLInputElement>('[name="delay"]')!;
+    const utilization = root.querySelector<HTMLInputElement>('[name="utilization"]')!;
+    const price = root.querySelector<HTMLInputElement>('[name="price"]')!;
+    const money = (value: number) => `$${(Math.abs(value) / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })}m`;
+    const describe = (value: number) => value === 0 ? '$0 remaining' : `${money(value)} ${value < 0 ? 'shortfall' : 'left'}`;
+    const update = () => {
+      const inputs = { delay: Number(delay.value), utilization: Number(utilization.value), price: Number(price.value) };
+      const result = calculateCashScenario(inputs);
+      root.querySelector('[data-value="delay"]')!.textContent = `${inputs.delay} ${inputs.delay === 1 ? 'month' : 'months'}`;
+      root.querySelector('[data-value="utilization"]')!.textContent = `${inputs.utilization}%`;
+      root.querySelector('[data-value="price"]')!.textContent = `${inputs.price}%`;
+      root.querySelector('[data-cash]')!.textContent = describe(result.cash);
+      root.querySelector('[data-detail]')!.textContent = `${result.onlineMonths} earning ${result.onlineMonths === 1 ? 'month' : 'months'}. Cash after modeled operating, financing, and holding costs over 36 months.`;
+      const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+      const width = Math.abs(result.cash) / 25_000_000 * 50;
+      bar.style.width = `${width}%`;
+      bar.style.left = `${result.cash < 0 ? 50 - width : 50}%`;
+      root.querySelector('[data-chart]')!.setAttribute('aria-label', `${describe(result.cash)}; fixed scale from minus $25 million to plus $25 million`);
+      const difference = result.cash - 1_800_000;
+      root.querySelector('[data-comparison]')!.textContent = difference === 0
+        ? 'Reference: $1.8m left, with no delay, 80% utilization, and 100% of reference price.'
+        : `${money(difference)} ${difference < 0 ? 'less' : 'more'} cash than the $1.8m reference case.`;
+    };
+    fieldset.disabled = false;
+    fieldset.addEventListener('input', update);
+    root.querySelectorAll<HTMLButtonElement>('.info').forEach((button) => {
+      button.addEventListener('click', () => {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        root.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!.hidden = expanded;
+      });
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      delay.value = '0'; utilization.value = '80'; price.value = '100'; update();
+    });
+    update();
+  }
+  initImpairmentModel();
+  document.addEventListener('astro:page-load', initImpairmentModel);
+</script>
+
+<style>
+  .impairment-model { margin: 2rem 0 2.5rem; }
+  h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  fieldset { border: 0; padding: 0; margin: 1.6rem 0; min-width: 0; }
+  .slider-heading { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+  label { min-width: 0; }
+  .slider-heading output { margin-left: auto; }
+  .info { flex: 0 0 24px; width: 24px; min-height: 24px; padding: 0; text-decoration: none; font-family: var(--mono); font-size: 0.8rem; }
+  .slider-info { font-size: 0.85rem; margin: 0.5rem 0; }
+  output { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--glow-hot); }
+  input[type="range"] { display: block; width: 100%; margin: 0.35rem 0 1.1rem; min-height: 32px; accent-color: var(--gold-accent); }
+  button { background: none; border: 0; padding: 0.4rem 0; font: inherit; font-size: 0.85rem; color: var(--glow-hot); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .result-value { font-size: clamp(1.8rem, 5vw, 2.4rem); color: var(--glow-hot); margin: 0; font-variant-numeric: tabular-nums; }
+  .result-detail, .reference, details { font-size: 0.85rem; }
+  .result-detail { margin: 0.35rem 0 1.2rem; }
+  .scale-track { position: relative; height: 20px; }
+  .cash-bar { position: absolute; height: 100%; background: var(--gold-accent); }
+  .zero { position: absolute; left: 50%; width: 1px; height: 28px; top: -4px; background: var(--white-60); }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 0.4rem; font-variant-numeric: tabular-nums; }
+  .reference { margin-top: 1rem; }
+  summary { cursor: pointer; color: var(--glow-hot); padding: 0.5rem 0; }
+  details p, details ul { margin: 0.7rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (pointer: coarse) {
+    input[type="range"], button, summary { min-height: 44px; }
+    .info { flex-basis: 44px; width: 44px; }
+  }
+</style>

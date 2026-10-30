@@ -60,6 +60,7 @@
     const delay = root.querySelector<HTMLInputElement>('[name="delay"]')!;
     const utilization = root.querySelector<HTMLInputElement>('[name="utilization"]')!;
     const price = root.querySelector<HTMLInputElement>('[name="price"]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
     const money = (value: number) => `$${(Math.abs(value) / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })}m`;
     const describe = (value: number) => value === 0 ? '$0 remaining' : `${money(value)} ${value < 0 ? 'shortfall' : 'left'}`;
     const update = () => {
@@ -81,7 +82,10 @@
         : `${money(difference)} ${difference < 0 ? 'less' : 'more'} cash than the $1.8m reference case.`;
     };
     fieldset.disabled = false;
-    fieldset.addEventListener('input', update);
+    fieldset.addEventListener('input', () => {
+      reset.textContent = 'Reset to reference';
+      update();
+    });
     root.querySelectorAll<HTMLButtonElement>('.info').forEach((button) => {
       button.addEventListener('click', () => {
         const expanded = button.getAttribute('aria-expanded') === 'true';
@@ -89,8 +93,17 @@
         root.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!.hidden = expanded;
       });
     });
-    root.querySelector('[data-reset]')!.addEventListener('click', () => {
-      delay.value = '0'; utilization.value = '80'; price.value = '100'; update();
+    reset.addEventListener('click', () => {
+      delay.value = delay.defaultValue;
+      utilization.value = utilization.defaultValue;
+      price.value = price.defaultValue;
+      root.querySelectorAll<HTMLButtonElement>('.info').forEach((button) => {
+        button.setAttribute('aria-expanded', 'false');
+        root.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!.hidden = true;
+      });
+      root.querySelector('details')!.open = false;
+      update();
+      reset.textContent = 'Reference restored';
     });
     update();
   }
@@ -106,7 +119,7 @@
   label { min-width: 0; }
   .slider-heading output { margin-left: auto; }
   .info { flex: 0 0 24px; width: 24px; min-height: 24px; padding: 0; text-decoration: none; font-family: var(--mono); font-size: 0.8rem; }
-  .slider-info { font-size: 0.85rem; margin: 0.5rem 0; }
+  .slider-info { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: max(14px, 0.78rem); line-height: 1.65; color: var(--white-60); margin: 0.5rem 0 0.8rem; }
   output { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--glow-hot); }
   input[type="range"] { display: block; width: 100%; margin: 0.35rem 0 1.1rem; min-height: 32px; accent-color: var(--gold-accent); }
   button { background: none; border: 0; padding: 0.4rem 0; font: inherit; font-size: 0.85rem; color: var(--glow-hot); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }

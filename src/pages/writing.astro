@@ -33,6 +33,47 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateS
         </section>
       ))}
     </div>
+
+    <section class="planned" aria-labelledby="planned-heading">
+      <h2 id="planned-heading">Earlier origins and essays in progress</h2>
+      <p class="planned-intro">
+        These were the original threads I started outlining before the software and empirical audits took over. One split into published essays; the other three remain in progress as the work behind them matures.
+      </p>
+
+      <div class="planned-list">
+        <div class="planned-entry">
+          <h3>TRIM: Topological-Recursive Identity Model</h3>
+          <p class="planned-status">February 2026 · working origin</p>
+          <p>
+            An early working model treating identity as a recursive control trajectory across three brain networks (DMN, CEN, Salience), separating observation from navigation and treating somatic memory as high-bandwidth compression. Parts of this split into <a href="/writing/on-observation-and-identity-modeling">On Observation and Identity Modeling</a> and <a href="/writing/where-the-difference-is-stored">Where the Difference Is Stored</a>, and the later software and empirical audits grew out of reducing those analogies to mechanisms I could test.
+          </p>
+        </div>
+
+        <div class="planned-entry">
+          <h3>On Reframe Detection</h3>
+          <p class="planned-status">in progress · started 2025</p>
+          <p>
+            How language models reshape user intent across seven recurring reframe patterns, and what it takes to detect that shift inside a live conversation. Started from observations building <a href="/projects/guardian">Guardian</a> and now connects to multi-turn persona drift and early-turn monitoring in <a href="/research/assistant-axis-drift">the Assistant Axis audit</a>.
+          </p>
+        </div>
+
+        <div class="planned-entry">
+          <h3>Memory Compression as Forgetting Curve</h3>
+          <p class="planned-status">in progress · started 2025</p>
+          <p>
+            How a four-level local memory pipeline (raw, summary, pattern, principle) decides what decays, what strengthens on retrieval, and what stays protected. Built from <a href="/projects/forgeframe">ForgeFrame</a> and sharpened by measuring how opaque cross-chat memory shifts deployed model baselines over months.
+          </p>
+        </div>
+
+        <div class="planned-entry">
+          <h3>Ownership at Every Scale</h3>
+          <p class="planned-status">in progress · originally Sovereignty at Every Scale</p>
+          <p>
+            The unifying thread across <a href="/projects/forgeframe">ForgeFrame</a>, <a href="/projects/guardian">Guardian</a>, <a href="/research/claims-capacity-collateral">Claims, capacity, and collateral</a>, and <a href="/research/assistant-axis-drift">the Assistant Axis audit</a>. When intelligence gets cheaper and more centralized, leverage moves to memory, permissions, monitoring, and physical capacity. The same question of agency repeats at the individual, organizational, and infrastructure scale.
+          </p>
+        </div>
+      </div>
+    </section>
   </article>
 </Page>
 
@@ -80,5 +121,50 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateS
     font-size: 1.06rem;
     line-height: 1.7;
     margin-bottom: 0;
+  }
+
+  .planned {
+    border-top: 1px solid var(--glow-line);
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+  }
+
+  .planned h2 {
+    font-size: 1.35rem;
+    margin: 0 0 0.75rem;
+    color: var(--glow-hot);
+  }
+
+  .planned-intro {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--white-70);
+    margin-bottom: 2.25rem;
+  }
+
+  .planned-list {
+    display: grid;
+    gap: 2.1rem;
+  }
+
+  .planned-entry h3 {
+    font-size: 1.2rem;
+    line-height: 1.35;
+    margin: 0 0 0.3rem;
+    color: var(--glow-hot);
+  }
+
+  .planned-status {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--white-45);
+    margin: 0 0 0.55rem;
+  }
+
+  .planned-entry p:last-child {
+    font-size: 0.98rem;
+    line-height: 1.68;
+    color: var(--white-70);
+    margin: 0;
   }
 </style>

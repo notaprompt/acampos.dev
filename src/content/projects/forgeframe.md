@@ -17,25 +17,25 @@ screenshots:
     caption: "Post-registration validation shields: dual-judge blind behavioral rubric (QWK = 0.939, ROC-AUC = 0.970 at -35.0) and neutral-reply specificity control showing 78-91% of drift originates in generated assistant replies."
 ---
 
-An agent that loses context between sessions makes the user repeat the work of explaining a project. Saving every conversation helps with recall, but creates another problem: old assumptions and incidental details can crowd out what still matters.
+An agent that loses context between sessions makes the user repeat the work of explaining a project. Saving every conversation helps with recall, yet old assumptions and incidental details soon crowd out what still matters.
 
-ForgeFrame is my attempt to make that context manageable. It stores memories locally, records their sources, and retrieves them through an MCP server. It is the memory layer behind [CREATURE](/projects/creature) and [Distillery](/projects/distillery), so I encounter its tradeoffs in daily use.
+ForgeFrame started as the local memory layer I built to make that context manageable for [CREATURE](/projects/creature) and [Distillery](/projects/distillery). What began as inspectable SQLite recall over MCP has since shifted toward a harder question raised by daily use: what does carrying persistent memory across chats actually do to a model's behavior? Read [the December 2026 empirical evaluation](#empirical-evaluation-longitudinal-persona-drift) or open the interactive [Assistant Axis drift lab](/research/assistant-axis-drift).
 
-## The design
+## Earlier architecture
 
-SQLite and full-text search provide a small, inspectable base. Local embeddings add semantic retrieval, with keyword search as a fallback. The memory server is available as [@forgeframe/server](https://www.npmjs.com/package/@forgeframe/server).
+I first built the store on SQLite and full-text search so every memory record and its source stayed inspectable on disk. Local embeddings handled semantic lookup, with keyword search as a fallback, exposed over MCP as [@forgeframe/server](https://www.npmjs.com/package/@forgeframe/server).
 
-Memories lose strength over time and strengthen when retrieved. Related memories gain a connection when recalled together. Principles and voice references are exempt from decay. This gives the system a way to distinguish durable instructions from context that may have stopped being useful.
+From the start, memories lost strength over time and gained strength when retrieved together. Principles and voice references stayed exempt from decay so background jobs could not wipe durable rules.
 
-Scheduled maintenance proposes duplicates to merge, weakens unused connections, and looks for tensions between stored ideas. Some of those proposals need a person's judgment. Repeated retrieval can reinforce a mistaken belief just as easily as a useful one, so reinforcement is a mechanism to inspect, not a measure of truth.
+Scheduled consolidation proposed duplicate merges, weakened unused links, and flagged contradictions for review. Repeated retrieval reinforces a mistaken belief just as easily as an accurate one, so those proposals stayed inspectable gates.
 
-The packages separate memory storage, model routing, the MCP server, and a local proxy. Memory and server packages use MIT licenses; core and proxy use AGPL. That keeps the basic storage interface reusable while putting different terms around the orchestration layer.
+Earlier package splits separated raw memory storage, model routing, the MCP server, and a local proxy. Storage and server packages used MIT licenses, while core orchestration and proxy components used AGPL.
 
-## What running it has taught me
+## What running it taught me
 
-Session hooks record context from coding work, and Distillery writes selected reading back through the same interface. Those integrations test whether the memory layer is useful outside its own UI. They also expose the less visible work: provenance, source weighting, session lifecycle, and recovery when a local model is unavailable.
+Session hooks recorded context from coding work, and Distillery wrote selected reading back through the same MCP boundary. Living with those integrations in daily use exposed the operational work underneath retrieval: provenance, source weighting, session lifecycle, and clean fallbacks when a local model is offline.
 
-I built a graph interface for inspecting connections and reviewing consolidation output. The graph helps me inspect the stored relationships; it does not establish whether retrieval is good.
+I also built a WebGL2 graph view to inspect stored links and consolidation proposals. That view helped audit what sat in the database, though a readable graph did not answer whether retrieval improved downstream model outputs or shifted model behavior over time.
 
 ## Empirical evaluation: longitudinal persona drift
 
@@ -54,3 +54,10 @@ The limits of the evidence stay explicit: Study 1 comes from one anonymized user
 The memory server is published on npm and used by the other systems on this machine. Development continues around retrieval quality, consolidation, and the interfaces for reviewing what has been stored.
 
 The main unanswered question is whether decay and reinforcement improve retrieval over time. Daily use exposes failures, but I still need a repeatable evaluation that distinguishes useful recall from frequently repeated context. Sensitive context also needs careful handling when downstream agents retrieve it.
+
+---
+
+**Updated December 9, 2026.**
+
+- **What changed:** Moved from building local storage and consolidation mechanics to auditing what persistent cross-chat memory does to deployed model personas, adding the pre-registered [Assistant Axis drift lab](/research/assistant-axis-drift), [14-page PDF](/papers/assistant-axis-drift.pdf), and Figures 1–4.
+- **What I found:** Cross-chat memory and model rollouts coincided with `-7.21` (OpenAI) and `-9.26` (Claude) Turn-0 persona residuals, Turns 0–2 predicted late severe collapse at `AUC = 0.876`, static Activation Capping still leaked negative slope across all 18 drift trajectories, and late-2026 `Qwen3.8-27B` still collapsed on 100% of therapy and recursive scripts.

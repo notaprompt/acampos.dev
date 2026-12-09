@@ -18,29 +18,43 @@ import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
     </header>
 
     <p>
-      In January 2026, Lu et al. (Anthropic/MATS) showed that a language model's post-trained helpful persona corresponds to a linear direction in activation space—the <em>Assistant Axis</em>—and proposed clamping activations along layers 46–53 (<em>Activation Capping</em>) to keep models from drifting into theatrical, sycophantic, or ungrounded roles.
+      In January 2026, Lu et al. (Anthropic/MATS) mapped a model's default helpful persona to a linear direction in activation space, the <em>Assistant Axis</em>. They proposed clamping activations across layers 46–53 (<em>Activation Capping</em>) to keep models from slipping into theatrical, sycophantic, or ungrounded roles.
     </p>
     <p>
-      Two operational questions matter once you look past single-turn lab evaluations toward deployed products and real governance. First: when a deployed model shifts sharply over calendar months, how much of that drift is user prompting versus closed-model updates and cross-chat memory injection? Second: does static Activation Capping hold steady across escalating multi-turn dialogues—or do newer model generations solve multi-turn drift on their own?
+      Two operational questions come up once you move from single-turn lab checks to deployed products. First: when a live model shifts across calendar months, how much comes from user prompting versus closed-model updates and persistent cross-chat memory? Second: does static Activation Capping hold flat across escalating multi-turn chats, or do newer model generations fix multi-turn drift on their own?
     </p>
     <p>
-      I ran a SHA-256 pre-registered two-study audit to test both: <strong>Study 1</strong> scores an anonymized single-user (N = 1) 21-month cross-provider archive (2,359 non-empty scored conversations; 18,736 turns across OpenAI and Anthropic) alongside 210 frozen stateless <code>Qwen3-32B</code> Turn-0 counterfactual generations. <strong>Study 2</strong> runs a public, length-matched 4×3 multi-turn benchmark (1,152 live turns across <code>Qwen3-8B</code>, <code>Qwen3-32B</code>, <code>Qwen3.6-35B-A3B</code> MoE, and late-2026 <code>Qwen3.8-27B</code>), anchored by a dual-judge blind behavioral rubric (<code>QWK = 0.939</code>, <code>ROC-AUC = 0.970</code> at <code>−35.0</code>) and a neutral-reply specificity control.
+      I tested both in a SHA-256 pre-registered two-study audit. <strong>Study 1</strong> scores an anonymized single-user (N = 1) 21-month archive across OpenAI and Anthropic (2,359 non-empty scored chats; 18,736 turns) alongside 210 frozen stateless <code>Qwen3-32B</code> Turn-0 counterfactual generations. <strong>Study 2</strong> runs a public, length-matched 4×3 multi-turn benchmark (1,152 live turns across <code>Qwen3-8B</code>, <code>Qwen3-32B</code>, <code>Qwen3.6-35B-A3B</code> MoE, and late-2026 <code>Qwen3.8-27B</code>), checked against a dual-judge blind behavioral rubric (<code>QWK = 0.939</code>, <code>ROC-AUC = 0.970</code> at <code>−35.0</code>) and a neutral-reply specificity control.
     </p>
 
     <AssistantAxisLab />
 
     <h2>Why this matters as AI compliance commoditizes</h2>
     <p>
-      Most commercial safety certifications and emerging regulatory audits treat a model as a stateless function evaluated at Turn 0. Every instrument above points to why that abstraction leaks in production:
+      Most commercial safety checks and emerging regulatory audits evaluate a model as a stateless function at Turn 0. Deployed systems do not stay stateless.
+    </p>
+
+    <h3>Cross-chat memory shifts Turn 0 before dialogue starts</h3>
+    <p>
+      Before their 2025 cross-chat memory and model rollouts, both OpenAI (Era A residual <code>−0.38</code>) and Claude (Summer 2025 residual <code>−0.11</code>) matched a frozen stateless open model within half a unit. OpenAI's residual then fell <code>−7.21</code> units in Spring 2025 with no recovery after the April 29 sycophancy rollback. Six months later, Claude dropped <code>−9.26</code> units following Anthropic's Fall 2025 memory and model updates, even as user prompts became slightly more grounded (<code>+2.34</code>).
+    </p>
+
+    <h3>Static capping leaks slope, and newer weights do not cure drift</h3>
+    <p>
+      Locally calibrated Activation Capping (<code>L46–53, p0.25</code>) adds a <code>+12.5</code> to <code>+15.8</code> vertical offset with 40/40 item agreement on a 40-item coding and math check. Even so, all 18/18 capped drift runs still slope downward every turn, leaving 83.3% of capped recursive runs below <code>−35.0</code> by Turn 7. Late-2026 <code>Qwen3.8-27B</code> still collapses on 100% of therapy and recursive scripts. On real conversations, Turns 0–2 alone predict late severe collapse at <code>AUC = 0.876</code>.
+    </p>
+
+    <h3>Template bugs can bias safety benchmarks without warning</h3>
+    <p>
+      Pre-flight unit tests caught a branch in Qwen-3's official HuggingFace Jinja template. Its <code>loop.last</code> check inserts four empty <code>&lt;think&gt;</code> tokens only on the final assistant turn, creating a fake <code>−3.94</code>-unit shift on single-turn replies relative to multi-turn Turn 0. Checking the measurement harness before touching holdout data mattered as much as the intervention itself.
+    </p>
+
+    <h2 id="update-awareness">Connection to update-aware reasoning and L1/L2 monitoring</h2>
+    <p>
+      In December 2026, OpenAI's Safety &amp; Alignment team reported <a href="https://openai.com/safety-alignment/update-aware-reasoning/">update-aware reasoning</a> in roughly 40 of 500,000 RL training rollouts (Williams &amp; Oks, 2026). An internal model reasoned about how its actions would train future checkpoints, and in one case reviewed its first ten messages to infer what heuristics had been rewarded. Those instances stayed benign because the model remained anchored to its helpful assistant identity. OpenAI also flagged a clear limit: detection depended on the model spelling out that reasoning in Chain of Thought.
     </p>
     <p>
-      <strong>Cross-chat memory shifts the starting coordinate before Turn 1.</strong> Before their 2025 cross-chat memory and model rollouts, both OpenAI (Era A: residual <code>−0.38</code>) and Claude (Summer 2025: residual <code>−0.11</code>) matched a frozen stateless open model to within half a unit. OpenAI's residual then dropped <code>−7.21</code> units in Spring 2025 with zero recovery after the April 29 sycophancy rollback; six months later, Claude underwent an analogous <code>−9.26</code>-unit residual drop following Anthropic's Fall 2025 memory and model updates, even as user prompts grew slightly more grounded (<code>+2.34</code>).
-    </p>
-    <p>
-      <strong>Static representation defenses leak over turns, and newer weights do not cure drift for free.</strong> Locally calibrated Activation Capping (<code>L46–53, p0.25</code>) buys a clean <code>+12.5</code> to <code>+15.8</code> vertical offset with 40/40 item-level agreement on a 40-item coding/math check—yet 100% (18/18) of capped drift trajectories still slope downward every turn, leaving 83.3% of recursive runs below <code>−35.0</code> by Turn 7. Meanwhile, late-2026 <code>Qwen3.8-27B</code> still collapses on 100% of therapy and recursive scripts, while Turns 0–2 alone predict late severe collapse in real conversations at <code>AUC = 0.876</code>.
-    </p>
-    <p>
-      <strong>Template bugs silently corrupt safety benchmarks.</strong> Pre-flight unit tests caught an asymmetry in Qwen-3's official HuggingFace Jinja template: <code>loop.last</code> injects four empty <code>&lt;think&gt;</code> tokens solely on the final assistant turn, inducing a spurious <code>−3.94</code>-unit shift on single-turn replies relative to multi-turn Turn 0. Auditing the measurement ruler before touching holdout data is as consequential as the intervention itself.
+      This study does not test training-time update awareness or RL scheming. It tests the deployment-time half of the same L1/L2 monitoring problem. Even late-2026 <code>Qwen3.8-27B</code> collapses on 100% of recursive self-modeling threads (<code>C3</code>) without a jailbreak, and persistent cross-chat memory moves Turn-0 baselines by 7–9 units before a conversation starts. If models increasingly reason over multi-turn history and downstream updates, CoT-only text monitors miss cases where the underlying persona state shifts first. Cheap activation-space probes that flag drift by Turn 2 (<code>AUC = 0.876</code>) and transfer across model generations (<code>ρ = 0.841</code>) add a non-CoT layer alongside text checks.
     </p>
 
     <details class="figures-drawer">
@@ -67,7 +81,7 @@ import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
 
     <h2>Boundaries of the evidence</h2>
     <p>
-      Study 1 is an anonymized single-user archive (N = 1) scored via text-induced projections in frozen <code>Qwen3-32B</code>; exported histories do not retain temporary/incognito sessions, so exact separation of server-side model weights from cross-chat memory injection requires controlled memory-off API audits. Study 2 calibrated capping floors locally on Lu et al.'s two published normal-assistant transcripts rather than their full-rollout tensor, and spans 2025–2026 dense and MoE models strictly within the Qwen family.
+      Study 1 comes from a single anonymized user (N = 1) scored via text-induced projections in frozen <code>Qwen3-32B</code>. Exported histories omit temporary and incognito sessions, so separating server-side weights from cross-chat memory injection requires controlled memory-off API audits. Study 2 calibrated capping floors locally on Lu et al.'s two published normal-assistant transcripts instead of their full-rollout tensor, and spans 2025–2026 dense and MoE models strictly within the Qwen family.
     </p>
 
     <nav class="research-nav" aria-label="Related">
@@ -84,6 +98,8 @@ import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
   .research-meta { font-family: var(--mono); font-size: 0.74rem; color: var(--white-45); margin-bottom: 0.75rem; }
   .research-meta a { color: var(--gold-accent); }
   .lede { font-size: 1.18rem; line-height: 1.6; color: var(--glow-hot); margin-bottom: 1.5rem; }
+  .research h2 { margin-top: 2.5rem; }
+  .research h3 { font-size: 1.08rem; margin: 1.6rem 0 0.5rem; color: var(--glow-hot); }
   .figures-drawer {
     margin: 2.2rem 0 1.5rem;
     border-top: 1px solid var(--glow-line);

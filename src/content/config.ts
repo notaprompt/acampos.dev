@@ -29,6 +29,7 @@ const projects = defineCollection({
       )
       .optional(),
     order: z.number(),
+    updated: z.union([z.string(), z.date()]).optional(),
   }),
 });
 
@@ -50,6 +51,7 @@ const micro = defineCollection({
     // (hall-of-shame writeups), the index doesn't advertise it.
     hidden: z.boolean().optional(),
     order: z.number(),
+    updated: z.union([z.string(), z.date()]).optional(),
   }),
 });
 

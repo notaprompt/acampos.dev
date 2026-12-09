@@ -3,65 +3,59 @@ title: "An Assistant I Can Inspect"
 subtitle: "Building a local assistant taught me that memory is useful, maintenance is work, and a privacy promise has to survive the code."
 status: "published"
 date: "2026-07-22"
-updated: "2026-10-30"
+updated: "2026-12-09"
 ---
 
-For more than sixty-four hours, memory maintenance was overdue. The processes were alive. New material kept arriving. Nothing told me the work that was supposed to keep it useful had stopped happening.
+For more than sixty-four hours, memory maintenance was overdue. The processes were alive. New material kept arriving. Nothing told me the background job meant to keep that store usable had stopped running.
 
-That was a more instructive failure than a crash. A crash announces itself. This system could look healthy while quietly falling behind.
+That failure taught me more than a crash would have. A crash announces itself. This system looked healthy while stalling behind schedule.
 
-I call the collection of tools CREATURE. ForgeFrame is its memory engine. The names carry an affection for artificial life. Dreaming is the name for maintenance and associative recombination; an organ is a capability with a declared boundary. The vocabulary helps me reason about how the parts depend on one another. Whether any software has subjective experience is a separate question, beyond what these mechanisms establish.
+I call the setup [CREATURE](/projects/creature), and [ForgeFrame](/projects/forgeframe) is its memory engine (`@forgeframe/server` over MCP). The vocabulary comes from an interest in artificial life. Dreaming handles maintenance and associative recombination, and an organ is a capability with a declared boundary. That naming helps me map dependencies across parts. Whether software has subjective experience is a separate question outside these mechanisms.
 
-The practical question is what an assistant can do when its memory, dependencies, and decisions are within reach of the person using it.
+The practical question is simpler: what can an assistant do when its memory, model routes, and approvals stay where the user can inspect them?
 
 ## Keeping context without keeping everything
 
-I wanted continuity between sessions. I was tired of restating decisions and recovering the reasoning behind code I had already written. A longer chat history helped until it became another pile I had to search.
+I wanted continuity between sessions. Restating project decisions and recovering reasoning behind old code ate up time at the start of every thread. Longer chat logs helped until they became another pile I had to search.
 
-ForgeFrame stores memories in SQLite, with search and links between related records. Retrieval can reinforce a record. Links can strengthen when memories are used together. Less useful material loses strength over time. Records tagged as principles or voice receive special protection from automatic decay and consolidation.
+ForgeFrame stores records in SQLite using FTS5 keyword indexing alongside local embeddings for semantic search. Retrieval strengthens a record. Links strengthen when memories are pulled together. Unused items lose weight over time. Records tagged as principles or voice stay exempt from decay and automated merging.
 
-Those are policy choices. Protecting a principle from decay means a background job cannot quietly erase it. It also means I have given an old judgment a privileged place in future work. I still need to revisit it myself. A durable mistake is durable too.
+Those are policy choices with trade-offs. Exempting a principle stops a nightly job from erasing it. It also freezes an early judgment across future sessions. If I write a weak rule in March, it still steers retrieval in October unless I go back and edit it myself.
 
-The maintenance cycle has two kinds of work. One cleans up structure: weakening unused links, looking for duplicates, checking the graph. The other proposes associations between records that were not already connected. I call that second pass dreaming. A proposed association still needs scrutiny; the fact that a model found two passages evocative does not make their relationship true.
-
-The graph earns its place when it recovers a decision I would otherwise have lost. An interesting-looking graph is a much cheaper accomplishment.
+Maintenance runs on two tracks. One cleans up the graph by weakening stale edges, flagging duplicates, and checking structure. The other proposes links between records that were never recalled together, which I call dreaming. Those candidates need review because semantic similarity between two notes does not make their link true. A graph looks convincing on screen, yet it earns its keep only when it brings back an old constraint before I repeat a mistake.
 
 ## A boundary with an address
 
-Some of this context is personal. I want the private processing to run locally, while still being able to use cloud tools for work I choose to send out.
+Much of that stored context is private notes and drafts. I want private jobs to run locally, while leaving room to call cloud models on public tasks I choose to send out.
 
-That preference has a concrete expression in the local generation helper. It resolves a route, checks the destination host, and raises an error if the host is outside loopback. The dream generator has a similar check when it is constructed. A remote endpoint in a configuration file should produce a refusal, rather than a successful request I discover later.
+That split sits in code inside the local generation helper. Before sending a request, it resolves the target route and throws an error if the host falls outside loopback. The dream runner runs the same check at startup. A remote URL in a config file fails on construction before any packet leaves the machine.
 
-ForgeFrame also filters memory responses according to the caller's access tier. Local-only records are withheld from the cloud-facing tier. Sensitive records have a separate serving policy. These are individual enforcement points, and they deserve to be described individually.
+ForgeFrame also filters retrieved memories by caller tier. Local-only records stay hidden from cloud-facing callers, and sensitive entries follow separate serving rules.
 
-A hostname check proves where that helper will connect. It does not prove that every caller uses the helper. A sensitivity label only helps if the content is classified correctly. A public task can still contain a private detail copied into its instructions. I cannot turn a few guarded paths into a promise that the entire system is incapable of leaking.
-
-That gap is the hard engineering work. Every new route and every convenient shortcut creates another place to inspect. Ownership gives me access to the problem; it does not make the problem disappear.
+Each check guards one concrete path. A hostname check restricts where that helper connects, assuming no caller bypasses it. A sensitivity tag protects what gets classified correctly, yet a public prompt can still copy a private detail inline. Every convenience shortcut or new integration adds another boundary to test.
 
 ## The quiet failure
 
-The overdue maintenance led to the Keeper, a small service that reads internal conditions and arbitrates work against available resources. Consolidation pressure, GPU use, and my attention compete on the same machine.
+The sixty-four-hour stall led to the Keeper, a small scheduler that reads machine state and arbitrates background tasks. Memory consolidation, local GPU generation, and interactive work all share the same unified memory.
 
-A component can register a need. The Keeper can grant a window, deny it with a reason, or leave it waiting. Its log lets me reconstruct why a job did not run. That last part matters as much as the scheduling. Without a reason, a quiet system is difficult to distinguish from a broken one.
+Each component registers its request with the Keeper. The Keeper grants a time window, denies it with a reason, or queues it until GPU load clears. Its log shows why a pass stayed idle. Without that trace, an idle service looks indistinguishable from a stuck one.
 
-The sixty-four-hour incident became a replay test: given that starvation timeline, does the system register the overdue work and arrange a chance to drain it? A vague requirement to keep itself healthy became a sequence I could test: register the need, grant a window, run the work, and report the result.
+I turned that sixty-four-hour outage timeline into a unit replay test: given the same starvation window, does the scheduler queue the overdue pass and drain it once compute frees up? That shift turned a vague goal about self-maintenance into assertions I could check in code.
 
-I also learned to be careful about adding monitors. A healthy system should leave me alone. If keeping an assistant running becomes a second job, I have moved the work around and given it a nicer interface.
+Adding monitors brings its own drag. If keeping an assistant alive turns into daily systems administration, I have traded one chore for another.
 
 ## What I actually get back
 
-One useful application is drafting outreach. The system can prepare a note for an application or an introduction, then leave it in a queue for me to read. Reviewing a draft grounded in my own work costs less attention than starting from a blank page.
+One task that pays off is drafting outreach and notes grounded in prior work. Preparing a first pass from stored project history leaves a draft waiting in an approval queue for review.
 
-The review still matters. Instructions about my voice are instructions, not a copy of my judgment. A weighted profile can emphasize honesty or privacy without understanding those commitments as I do. I need to read the actual note, check the claim, and decide whether it should go to another person.
+That review stays mandatory. Style rules and voice tags describe how I try to write, yet they still guess on emphasis, framing, and claims. I have to verify every number and decide what goes out under my name.
 
-The same limit appears when I dispatch coding agents. More agents produce more results, and those results come back through me. I can parallelize work faster than I can absorb it. The bottleneck moves to review, integration, and deciding which work was worth doing in the first place.
-
-That is an operational problem with a commercial consequence. A system can stay busy all night and deliver very little that someone else can use. Saved context, running jobs, and completed subtasks are intermediate measures. I care whether the next application is ready, the fix holds, or the project is easier to maintain.
+The same bottleneck shows up when dispatching coding agents. Spawning multiple tasks produces diffs faster than one person can read and verify. Saved context, queued jobs, and finished subtasks are intermediate outputs. What matters is whether the application ships, the tests pass, and the codebase holds up tomorrow.
 
 ## The cost of keeping it
 
-Local models have limits. They share memory and compute with the machine I use for everything else. Dependencies break. A privacy boundary needs maintenance. I own those costs along with the data.
+Running local models carries real friction. Models share memory and GPU bandwidth with everything else open on the laptop. Dependencies break across updates, and privacy rules need upkeep whenever new tools get wired in.
 
-A managed service may be the sensible choice for work with different constraints. I use cloud tools for public work. My reason for building this version is personal: if a tool keeps an accumulating account of how I think, I want to be able to read it, correct it, and stop it.
+Hosted services fit work without those constraints, and I use cloud models on public research and code. I built a local memory layer for personal context because an accumulating model of how I think ought to remain readable, editable, and easy to turn off.
 
-Sovereignty, here, means having meaningful choices about those dependencies. I can replace a model without surrendering the memory, inspect a decision, or turn the system off. Keeping those choices available costs work. I want the capacity anyway.
+Sovereignty, here, is practical: I can swap models without surrendering my memory, read every stored rule, and trace why a snippet came back. Running persistent memory every day also led directly to an empirical question I could not answer from local logs alone: what happens to a deployed model's persona when context carries across chats? That work became [the Assistant Axis drift audit](/research/assistant-axis-drift).

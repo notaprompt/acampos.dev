@@ -27,6 +27,18 @@ const statusText = {
   absorbed: 'Continued in ForgeFrame',
   concept: 'Concept',
 };
+
+const formatUpdated = (value?: string | Date) => {
+  if (!value) return undefined;
+  const iso = value instanceof Date ? value.toISOString().slice(0, 10) : value;
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
+const updatedLabel = formatUpdated(entry.data.updated);
 ---
 
 <Page
@@ -57,6 +69,7 @@ const statusText = {
       <p class="tagline">{entry.data.tagline}</p>
       <div class="project-meta">
         <span>{statusText[entry.data.status]}</span>
+        {updatedLabel && <span>Updated {updatedLabel}</span>}
         {entry.data.repo && <a href={entry.data.repo}>Source</a>}
         {entry.data.demo && <a href={entry.data.demo}>Visit site</a>}
         {download && <a href={download}>Download</a>}

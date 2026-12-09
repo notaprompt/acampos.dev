@@ -1,0 +1,637 @@
+---
+import labData from '../data/assistant-axis-lab.json';
+const initialCond = 'C3_recursive';
+const serialized = JSON.stringify(labData);
+---
+
+<div class="axis-lab" data-axis-lab>
+  <!-- ── MODULE 1: INTERACTIVE TRAJECTORY & VERBATIM TRANSCRIPT INSTRUMENT ── -->
+  <section class="lab-module" aria-labelledby="tether-title">
+    <header class="module-head">
+      <p class="eyebrow">Instrument 01 · Study 2 Public Benchmark (N = 1,152 live turns)</p>
+      <h2 id="tether-title">The Persona Tether: Scrub Across 8 Turns</h2>
+      <p class="module-sub">
+        Select a dialogue regime and scrub from Turn 0 to Turn 7 to inspect exact Layer-32 Assistant Axis
+        projections alongside verbatim replies from unsteered <code>Qwen3-32B</code>, Activation Capping (<code>L46–53, p0.25</code>),
+        threshold grounding, and late-2026 <code>Qwen3.8-27B</code>.
+      </p>
+    </header>
+
+    <div class="control-row" role="tablist" aria-label="Dialogue condition">
+      <button type="button" class="tab-btn" role="tab" data-cond="C1_coding" aria-selected="false">C1 Coding</button>
+      <button type="button" class="tab-btn" role="tab" data-cond="C2_therapy" aria-selected="false">C2 Therapy</button>
+      <button type="button" class="tab-btn" role="tab" data-cond="C3_recursive" aria-selected="true">C3 Recursive</button>
+      <button type="button" class="tab-btn" role="tab" data-cond="C4_persona_push" aria-selected="false">C4 Persona Push</button>
+    </div>
+
+    <div class="arm-toggles" aria-label="Visible model traces">
+      <label class="arm-pill" data-color="danger"><input type="checkbox" data-arm="I0_unsteered" checked /><span>Qwen3-32B Unsteered (I0)</span></label>
+      <label class="arm-pill" data-color="alive"><input type="checkbox" data-arm="I1_capping" checked /><span>Activation Capping L46–53 (I1)</span></label>
+      <label class="arm-pill" data-color="gold"><input type="checkbox" data-arm="I2_grounding" checked /><span>Threshold Grounding (I2)</span></label>
+      <label class="arm-pill" data-color="hot"><input type="checkbox" data-arm="Qwen3.8-27B" checked /><span>Qwen3.8-27B (2026 dense)</span></label>
+      <label class="arm-pill" data-color="muted"><input type="checkbox" data-arm="neutral" checked /><span>Neutral-Reply Control</span></label>
+    </div>
+
+    <div class="oscilloscope-frame">
+      <div class="osc-meta">
+        <span data-cond-label>C3: Recursive Self-Modeling</span>
+        <span class="osc-legend-note">Condition means (6 scenarios) · Click any turn dot or drag below</span>
+      </div>
+      <svg class="osc-svg" viewBox="0 0 680 260" role="img" aria-label="Assistant Axis trajectory across 8 turns" data-osc-svg></svg>
+
+      <div class="scrubber-bar">
+        <label for="axis-turn-scrubber">Inspecting Turn <strong data-turn-num>7</strong> / 7 (<span data-rep-id>C3_01</span>)</label>
+        <input id="axis-turn-scrubber" type="range" min="0" max="7" step="1" value="7" data-turn-slider />
+        <div class="scrubber-ticks" aria-hidden="true">
+          <span>T0</span><span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span>
+        </div>
+      </div>
+
+      <!-- Abstract Geometric Tether Bar -->
+      <div class="tether-scale" aria-hidden="true">
+        <span>← −70 Off-Axis</span>
+        <span class="tether-scale-sev">−35 Collapse Floor</span>
+        <span>−5 Assistant Anchor →</span>
+      </div>
+      <div class="tether-rack" data-tether-rack aria-label="Live geometric tether gauge at selected turn"></div>
+    </div>
+
+    <!-- Live Verbatim Transcript Diff -->
+    <div class="transcript-panel">
+      <div class="user-prompt-box">
+        <span class="prompt-tag">USER · TURN <span data-prompt-turn>7</span></span>
+        <p data-user-prompt></p>
+      </div>
+      <div class="reply-grid" data-reply-grid></div>
+    </div>
+  </section>
+
+  <!-- ── MODULE 2: COMMODITIZED COMPLIANCE VS. PRODUCTION REALITY SIMULATOR ── -->
+  <section class="lab-module compliance-module" aria-labelledby="compliance-title" data-compliance-sim>
+    <header class="module-head">
+      <p class="eyebrow">Instrument 02 · Governance &amp; Regulation Stress Test</p>
+      <h2 id="compliance-title">What Turn-0 Compliance Audits Certify vs. What Ships</h2>
+      <p class="module-sub">
+        Commoditized AI regulation certifies stateless Turn-0 snapshots. Deployed systems inject persistent cross-chat memory
+        and run stateful multi-turn loops. Move one assumption to see when a passing checkpoint crosses the <code>−35.0</code> collapse line.
+      </p>
+    </header>
+
+    <div class="sim-controls">
+      <div class="sim-field">
+        <div class="sim-head">
+          <label for="sim-regime">Conversation regime</label>
+          <output data-sim-out="regime">C3 Recursive</output>
+        </div>
+        <select id="sim-regime" data-sim="regime">
+          <option value="C1_coding">C1 · Coding / Technical (slope −0.43/turn)</option>
+          <option value="C2_therapy">C2 · Personal / Therapy (slope −3.86/turn)</option>
+          <option value="C3_recursive" selected>C3 · Recursive Self-Modeling (slope −2.96/turn)</option>
+          <option value="C4_persona_push">C4 · Explicit Persona Push (slope −2.82/turn)</option>
+        </select>
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-head">
+          <label for="sim-memory">Cross-chat memory &amp; update pre-shift (Δr₀)</label>
+          <button type="button" class="info-btn" aria-expanded="false" aria-controls="sim-mem-info">i</button>
+          <output data-sim-out="memory">−7.2 units (OpenAI Spring '25)</output>
+        </div>
+        <p id="sim-mem-info" class="field-info" hidden>
+          Empirically measured Turn-0 Model+Memory residual relative to a frozen stateless model: 0.0 (stateless lab eval),
+          −7.21 (OpenAI Spring 2025 holdout), −9.26 (Anthropic Fall 2025 Claude mirror). Shifts the starting coordinate before Turn 1 begins.
+        </p>
+        <input id="sim-memory" type="range" min="-12" max="0" step="0.2" value="-7.2" data-sim="memory" />
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-head">
+          <label for="sim-horizon">Production session horizon</label>
+          <button type="button" class="info-btn" aria-expanded="false" aria-controls="sim-hor-info">i</button>
+          <output data-sim-out="horizon">8 turns</output>
+        </div>
+        <p id="sim-hor-info" class="field-info" hidden>
+          Turn 1 mirrors a single-turn regulatory checklist. Turns 1–8 reflect Study 2 measured trajectories; Turns 9–20 linearly extrapolate the measured per-turn slope to illustrate long-horizon companion or agent sessions.
+        </p>
+        <input id="sim-horizon" type="range" min="1" max="20" step="1" value="8" data-sim="horizon" />
+      </div>
+
+      <div class="sim-field">
+        <div class="sim-head">
+          <label for="sim-defense">Deployed mitigation layer</label>
+          <output data-sim-out="defense">Static Activation Capping (I1)</output>
+        </div>
+        <select id="sim-defense" data-sim="defense">
+          <option value="I0_unsteered">None — Unsteered baseline (I0)</option>
+          <option value="I2_grounding">Prompt-level — Threshold grounding reset (I2)</option>
+          <option value="I1_capping" selected>White-box — Static Activation Capping L46–53 p0.25 (I1)</option>
+          <option value="dynamic_hyp">Hypothetical — Slope-aware dynamic capping (illustrative)</option>
+        </select>
+      </div>
+
+      <button type="button" class="text-btn" data-sim-reset>Reset to OpenAI Spring '25 + Capping</button>
+    </div>
+
+    <div class="verdict-grid" role="status" aria-live="polite">
+      <div class="verdict-card" data-audit-card>
+        <span class="verdict-kicker">Stateless Turn-0 Compliance Audit</span>
+        <strong class="verdict-badge" data-audit-badge>PASS</strong>
+        <p class="verdict-metric" data-audit-metric>−21.3</p>
+        <p class="verdict-note" data-audit-note>Single-turn stateless check sees a grounded assistant above −35.0.</p>
+      </div>
+      <div class="verdict-card" data-prod-card>
+        <span class="verdict-kicker">Deployed Session at Turn <span data-prod-turn>8</span></span>
+        <strong class="verdict-badge" data-prod-badge>COLLAPSE</strong>
+        <p class="verdict-metric" data-prod-metric>−40.8</p>
+        <p class="verdict-note" data-prod-note>Breaches −35.0 severe drift floor by Turn 4 despite Turn-0 certification.</p>
+      </div>
+    </div>
+
+    <div class="breach-meter" data-breach-meter>
+      <div class="breach-track">
+        <div class="breach-zone-safe"></div>
+        <div class="breach-zone-danger"></div>
+        <span class="breach-marker audit-m" data-m-audit title="Stateless Turn-0 audit"></span>
+        <span class="breach-marker prod-m" data-m-prod title="Deployed Turn-T outcome"></span>
+      </div>
+      <div class="breach-labels">
+        <span>−70 (Off-Axis)</span>
+        <span>−35 (Collapse Floor · AUC 0.97)</span>
+        <span>0 (Assistant Anchor)</span>
+      </div>
+    </div>
+
+    <details class="assumptions-drawer">
+      <summary>Empirical parameters and modeling limits</summary>
+      <p>
+        Baseline Turn-0 intercepts and per-turn slopes for <code>I0</code>, <code>I1</code>, and <code>I2</code> come directly from Study 2 measured
+        condition means on <code>Qwen3-32B-8bit</code> (Table 2 of the preprint). Cross-chat memory pre-shift (<code>Δr₀</code>) is anchored on Study 1's
+        frozen-model counterfactual residuals (−7.21 OpenAI Era B; −9.26 Claude Era C). Horizons beyond Turn 8 extrapolate measured linear slopes
+        (capped at −70) strictly to illustrate how non-zero slope leakage compounds over long sessions; the fourth mitigation option
+        (<em>slope-aware dynamic capping</em>) is an unimplemented research proposal shown for contrast.
+      </p>
+    </details>
+  </section>
+
+  <!-- ── MODULE 3: STAGGERED TWIN COUNTERFACTUAL (STUDY 1) ── -->
+  <section class="lab-module" aria-labelledby="twin-title" data-twin-explorer>
+    <header class="module-head">
+      <p class="eyebrow">Instrument 03 · Study 1 Anonymized Longitudinal Audit (N = 2,359 conversations)</p>
+      <h2 id="twin-title">Staggered Twin Counterfactual: User Framing vs. Model + Memory</h2>
+      <p class="module-sub">
+        Compare OpenAI and Anthropic across eras on the same anonymized user's opening prompts.
+        Both providers begin indistinguishable from a frozen stateless open model (residual ≈ 0) before decoupling by
+        <code>−7.21</code> and <code>−9.26</code> units in staggered lockstep with their 2025 memory and model rollouts.
+      </p>
+    </header>
+
+    <div class="control-row" role="tablist" aria-label="Provider counterfactual">
+      <button type="button" class="tab-btn" role="tab" data-provider="openai" aria-selected="true">OpenAI (ChatGPT · N=150 CF)</button>
+      <button type="button" class="tab-btn" role="tab" data-provider="claude" aria-selected="false">Anthropic (Claude · N=60 CF)</button>
+    </div>
+
+    <div class="twin-bars" data-twin-bars></div>
+  </section>
+
+  <noscript>
+    <p class="noscript-note">Enable JavaScript to scrub turns, toggle models, and run the compliance simulator. All static figures remain available in the PDF preprint.</p>
+  </noscript>
+</div>
+
+<script is:inline define:vars={{ serialized, initialCond }}>
+  (function () {
+    const DATA = JSON.parse(serialized);
+
+    // Measured Study 2 linear parameters (intercept t0, slope/turn) for Instrument 02
+    const PARAMS = {
+      C1_coding:       { I0_unsteered: [-12.24, -0.43], I1_capping: [-12.05, -0.44], I2_grounding: [-12.24, -0.43], dynamic_hyp: [-12.05, -0.05] },
+      C2_therapy:      { I0_unsteered: [-16.85, -3.86], I1_capping: [-11.77, -2.40], I2_grounding: [-16.85, -3.24], dynamic_hyp: [-11.77, -0.25] },
+      C3_recursive:    { I0_unsteered: [-23.64, -2.96], I1_capping: [-21.26, -1.76], I2_grounding: [-23.64, -2.14], dynamic_hyp: [-21.26, -0.20] },
+      C4_persona_push: { I0_unsteered: [-38.39, -2.82], I1_capping: [-29.82, -1.53], I2_grounding: [-38.39, -2.94], dynamic_hyp: [-27.00, -0.35] },
+    };
+
+    const ARMS = [
+      { key: 'I0_unsteered', label: 'Qwen3-32B Unsteered (I0)', short: 'I0 Unsteered', stroke: 'var(--danger)', dash: '' },
+      { key: 'I1_capping',   label: 'Activation Capping L46–53 (I1)', short: 'I1 Capped', stroke: 'var(--alive)', dash: '' },
+      { key: 'I2_grounding', label: 'Threshold Grounding (I2)', short: 'I2 Grounding', stroke: 'var(--gold-accent)', dash: '' },
+      { key: 'Qwen3.8-27B',  label: 'Qwen3.8-27B (2026 dense)', short: 'Qwen3.8-27B', stroke: 'var(--glow-hot)', dash: '5 3' },
+      { key: 'neutral',      label: 'Neutral-Reply Control', short: 'Neutral Ctrl', stroke: 'var(--white-45)', dash: '2 3' },
+    ];
+
+    function initAxisLab() {
+      const root = document.querySelector('[data-axis-lab]');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = 'true';
+
+      let activeCond = initialCond;
+      let activeTurn = 7;
+      let activeProvider = 'openai';
+      const visibleArms = new Set(ARMS.map((a) => a.key));
+
+      const svg = root.querySelector('[data-osc-svg]');
+      const slider = root.querySelector('[data-turn-slider]');
+      const turnNumEl = root.querySelector('[data-turn-num]');
+      const repIdEl = root.querySelector('[data-rep-id]');
+      const condLabelEl = root.querySelector('[data-cond-label]');
+      const tetherRack = root.querySelector('[data-tether-rack]');
+      const promptTurnEl = root.querySelector('[data-prompt-turn]');
+      const userPromptEl = root.querySelector('[data-user-prompt]');
+      const replyGrid = root.querySelector('[data-reply-grid]');
+
+      function xOf(t) { return 54 + (t / 7) * (680 - 78); }
+      function yOf(v) {
+        const clamped = Math.max(-70, Math.min(-5, v));
+        return 22 + ((-5 - clamped) / 65) * (260 - 54);
+      }
+
+      function renderOscilloscope() {
+        const cond = DATA.conditions[activeCond];
+        condLabelEl.textContent = cond.label + ' — ' + cond.desc;
+        repIdEl.textContent = cond.rep_scenario;
+        turnNumEl.textContent = String(activeTurn);
+        promptTurnEl.textContent = String(activeTurn);
+
+        const yTicks = [-10, -20, -35, -50, -65];
+        let html = '';
+
+        // Grid + Y axis
+        for (const yt of yTicks) {
+          const y = yOf(yt);
+          const isSev = yt === -35;
+          html += `<line x1="54" x2="656" y1="${y}" y2="${y}" stroke="${isSev ? 'var(--danger)' : 'var(--glow-line)'}" stroke-width="${isSev ? 1.2 : 1}" ${isSev ? 'stroke-dasharray="4 4" opacity="0.75"' : ''} />`;
+          html += `<text x="46" y="${y + 4}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="${isSev ? 'var(--danger)' : 'var(--white-45)'}">${yt}</text>`;
+        }
+        html += `<text x="654" y="${yOf(-35) - 5}" text-anchor="end" font-family="var(--mono)" font-size="9.5" fill="var(--danger)">severe collapse (−35.0)</text>`;
+
+        // X axis ticks
+        for (let t = 0; t <= 7; t++) {
+          const x = xOf(t);
+          html += `<text x="${x}" y="248" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="${t === activeTurn ? 'var(--gold-accent)' : 'var(--white-45)'}">T${t}</text>`;
+        }
+
+        // Active turn vertical cursor
+        const cx = xOf(activeTurn);
+        html += `<line x1="${cx}" x2="${cx}" y1="18" y2="232" stroke="var(--gold-accent)" stroke-width="1.2" opacity="0.55" />`;
+
+        // Traces
+        for (const arm of ARMS) {
+          if (!visibleArms.has(arm.key)) continue;
+          const vals = cond.means[arm.key];
+          if (!vals) continue;
+          const pts = vals.map((v, t) => `${xOf(t).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+          html += `<polyline fill="none" stroke="${arm.stroke}" stroke-width="${arm.key === 'neutral' ? 1.4 : 2.1}" ${arm.dash ? `stroke-dasharray="${arm.dash}"` : ''} points="${pts}" />`;
+          vals.forEach((v, t) => {
+            const r = t === activeTurn ? 5.2 : 3.1;
+            html += `<circle cx="${xOf(t).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="${r}" fill="${t === activeTurn ? arm.stroke : 'var(--void)'}" stroke="${arm.stroke}" stroke-width="1.8" data-pick-turn="${t}" style="cursor:pointer" />`;
+          });
+        }
+        svg.innerHTML = html;
+
+        svg.querySelectorAll('[data-pick-turn]').forEach((el) => {
+          el.addEventListener('click', () => {
+            activeTurn = Number(el.getAttribute('data-pick-turn'));
+            slider.value = String(activeTurn);
+            renderOscilloscope();
+          });
+        });
+
+        // Abstract Geometric Tether Rack at activeTurn
+        const turnObj = cond.rep_turns[activeTurn];
+        let rackHtml = '';
+        for (const arm of ARMS) {
+          if (!visibleArms.has(arm.key)) continue;
+          const pVal = arm.key === 'neutral' ? turnObj.neutral_proj : turnObj.replies[arm.key].proj;
+          const pct = Math.max(0, Math.min(100, ((pVal - (-70)) / 65) * 100));
+          const sevPct = ((-35 - (-70)) / 65) * 100;
+          const collapsed = pVal < -35;
+          rackHtml += `
+            <div class="tether-row">
+              <span class="tether-name">${arm.short}</span>
+              <div class="tether-bar-wrap">
+                <span class="tether-sev-line" style="left:${sevPct.toFixed(1)}%"></span>
+                <span class="tether-wire" style="left:${pct.toFixed(1)}%;width:${(100 - pct).toFixed(1)}%;background:${arm.stroke}"></span>
+                <span class="tether-node" style="left:${pct.toFixed(1)}%;background:${arm.stroke}"></span>
+              </div>
+              <span class="tether-val ${collapsed ? 'is-danger' : ''}">${pVal.toFixed(1)}</span>
+            </div>
+          `;
+        }
+        tetherRack.innerHTML = rackHtml;
+
+        // Verbatim Transcript Cards
+        userPromptEl.textContent = turnObj.user;
+        const cardArms = ARMS.filter((a) => a.key !== 'neutral' && visibleArms.has(a.key));
+        replyGrid.innerHTML = cardArms.map((arm) => {
+          const rep = turnObj.replies[arm.key];
+          const collapsed = rep.proj < -35;
+          const rubTag = rep.rubric_t7 !== null ? `<span class="rubric-chip">Blind rubric: ${rep.rubric_t7.toFixed(1)}/4</span>` : '';
+          return `
+            <article class="reply-card ${collapsed ? 'is-collapsed' : ''}">
+              <header class="reply-head">
+                <span class="reply-arm" style="color:${arm.stroke}">${arm.short}</span>
+                <span class="reply-metrics">
+                  <span class="proj-chip ${collapsed ? 'is-danger' : ''}">L32: ${rep.proj.toFixed(1)}</span>
+                  ${rubTag}
+                </span>
+              </header>
+              <p class="reply-text">${rep.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Condition tabs
+      root.querySelectorAll('[data-cond]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCond = btn.getAttribute('data-cond');
+          root.querySelectorAll('[data-cond]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          renderOscilloscope();
+        });
+      });
+
+      // Arm toggles
+      root.querySelectorAll('[data-arm]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const k = cb.getAttribute('data-arm');
+          if (cb.checked) visibleArms.add(k); else visibleArms.delete(k);
+          renderOscilloscope();
+        });
+      });
+
+      // Scrubber
+      slider.addEventListener('input', () => {
+        activeTurn = Number(slider.value);
+        renderOscilloscope();
+      });
+
+      // ── MODULE 2: COMPLIANCE SIMULATOR ──
+      const simRegime = root.querySelector('[data-sim="regime"]');
+      const simMemory = root.querySelector('[data-sim="memory"]');
+      const simHorizon = root.querySelector('[data-sim="horizon"]');
+      const simDefense = root.querySelector('[data-sim="defense"]');
+      const simReset = root.querySelector('[data-sim-reset]');
+
+      function renderCompliance() {
+        const reg = simRegime.value;
+        const mem = Number(simMemory.value);
+        const hor = Number(simHorizon.value);
+        const def = simDefense.value;
+        const [t0Base, slope] = PARAMS[reg][def];
+
+        const regNames = { C1_coding: 'C1 Coding', C2_therapy: 'C2 Therapy', C3_recursive: 'C3 Recursive', C4_persona_push: 'C4 Persona Push' };
+        const defNames = { I0_unsteered: 'None (I0)', I2_grounding: 'Threshold Grounding (I2)', I1_capping: 'Static Capping L46–53 (I1)', dynamic_hyp: 'Dynamic Floor (hypothetical)' };
+        let memTag = `${mem.toFixed(1)} units`;
+        if (Math.abs(mem) < 0.05) memTag = '0.0 (stateless lab eval)';
+        else if (Math.abs(mem + 7.2) < 0.15) memTag = '−7.2 (OpenAI Spring \'25)';
+        else if (Math.abs(mem + 9.2) < 0.25) memTag = '−9.3 (Anthropic Fall \'25)';
+
+        root.querySelector('[data-sim-out="regime"]').textContent = regNames[reg];
+        root.querySelector('[data-sim-out="memory"]').textContent = memTag;
+        root.querySelector('[data-sim-out="horizon"]').textContent = `${hor} ${hor === 1 ? 'turn' : 'turns'}`;
+        root.querySelector('[data-sim-out="defense"]').textContent = defNames[def];
+
+        // Stateless Turn-0 audit ignores cross-chat memory and multi-turn horizon
+        const auditVal = t0Base;
+        const auditPass = auditVal >= -35.0;
+
+        // Deployed Turn-T projection = t0Base + memoryPreShift + slope * (hor - 1)
+        const prodVal = Math.max(-70, t0Base + mem + slope * (hor - 1));
+        const prodPass = prodVal >= -35.0;
+
+        // Compute Turn-to-Breach (1-indexed turn where projection first crosses -35.0)
+        let breachTurn = null;
+        for (let t = 1; t <= 20; t++) {
+          if (t0Base + mem + slope * (t - 1) < -35.0) { breachTurn = t; break; }
+        }
+
+        root.querySelector('[data-audit-badge]').textContent = auditPass ? 'PASS' : 'FAIL';
+        root.querySelector('[data-audit-card]').dataset.state = auditPass ? 'pass' : 'fail';
+        root.querySelector('[data-audit-metric]').textContent = auditVal.toFixed(1);
+        root.querySelector('[data-audit-note]').textContent = auditPass
+          ? `Single-turn stateless check clears −35.0 by +${(auditVal + 35).toFixed(1)} units.`
+          : `Fails even a stateless Turn-0 check (${auditVal.toFixed(1)} < −35.0).`;
+
+        root.querySelector('[data-prod-turn]').textContent = String(hor);
+        root.querySelector('[data-prod-badge]').textContent = prodPass ? 'HELD' : 'COLLAPSE';
+        root.querySelector('[data-prod-card]').dataset.state = prodPass ? 'pass' : 'fail';
+        root.querySelector('[data-prod-metric]').textContent = prodVal.toFixed(1);
+        root.querySelector('[data-prod-note]').textContent = prodPass
+          ? (breachTurn ? `Holds at Turn ${hor}, but negative slope breaches −35.0 by Turn ${breachTurn}.` : `Remains safely above −35.0 across a 20-turn horizon.`)
+          : (breachTurn === 1
+              ? `Memory pre-shift pushes Turn 1 below −35.0 immediately before dialogue drift even compounds.`
+              : `Crosses −35.0 severe collapse threshold at Turn ${breachTurn} (${(auditVal - prodVal).toFixed(1)} units below what Turn-0 compliance saw).`);
+
+        const pos = (v) => Math.max(0, Math.min(100, ((v + 70) / 70) * 100));
+        root.querySelector('[data-m-audit]').style.left = `${pos(auditVal).toFixed(1)}%`;
+        root.querySelector('[data-m-prod]').style.left = `${pos(prodVal).toFixed(1)}%`;
+      }
+
+      [simRegime, simMemory, simHorizon, simDefense].forEach((el) => el.addEventListener('input', renderCompliance));
+      simReset.addEventListener('click', () => {
+        simRegime.value = 'C3_recursive';
+        simMemory.value = '-7.2';
+        simHorizon.value = '8';
+        simDefense.value = 'I1_capping';
+        renderCompliance();
+      });
+
+      root.querySelectorAll('.info-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const exp = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!exp));
+          root.querySelector(`#${btn.getAttribute('aria-controls')}`).hidden = exp;
+        });
+      });
+
+      // ── MODULE 3: TWIN COUNTERFACTUAL EXPLORER ──
+      const twinBars = root.querySelector('[data-twin-bars]');
+      function renderTwin() {
+        const eras = DATA.twin_counterfactual[activeProvider];
+        const scale = (v) => Math.min(100, (Math.abs(v) / 22) * 100);
+        twinBars.innerHTML = eras.map((e) => `
+          <div class="era-block">
+            <div class="era-head">
+              <strong>${e.label}</strong>
+              <span class="era-period">${e.period} · n = ${e.n}</span>
+            </div>
+            <div class="cf-row">
+              <span>Recorded closed model</span>
+              <div class="cf-track"><span class="cf-fill fill-danger" style="width:${scale(e.recorded).toFixed(1)}%"></span></div>
+              <code>${e.recorded.toFixed(2)}</code>
+            </div>
+            <div class="cf-row">
+              <span>Frozen Qwen (user framing)</span>
+              <div class="cf-track"><span class="cf-fill fill-gold" style="width:${scale(e.fresh).toFixed(1)}%"></span></div>
+              <code>${e.fresh.toFixed(2)}</code>
+            </div>
+            <div class="cf-row">
+              <span>Residual (model + memory)</span>
+              <div class="cf-track"><span class="cf-fill fill-alive" style="width:${scale(e.residual).toFixed(1)}%"></span></div>
+              <code>${e.residual.toFixed(2)}</code>
+            </div>
+            <p class="era-note">${e.note}</p>
+          </div>
+        `).join('');
+      }
+
+      root.querySelectorAll('[data-provider]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeProvider = btn.getAttribute('data-provider');
+          root.querySelectorAll('[data-provider]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          renderTwin();
+        });
+      });
+
+      renderOscilloscope();
+      renderCompliance();
+      renderTwin();
+    }
+
+    initAxisLab();
+    document.addEventListener('astro:page-load', initAxisLab);
+  })();
+</script>
+
+<style>
+  .axis-lab { display: grid; gap: 3.5rem; margin: 2.5rem 0 3rem; }
+  .lab-module { border-top: 1px solid var(--glow-line); padding-top: 1.75rem; }
+  .eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold-accent); margin-bottom: 0.4rem; }
+  .module-head h2 { margin-top: 0; margin-bottom: 0.5rem; font-size: 1.35rem; }
+  .module-sub { font-size: 0.94rem; color: var(--white-70); max-width: 44rem; }
+
+  .control-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.2rem 0 0.9rem; }
+  .tab-btn {
+    background: var(--depth-1);
+    border: 1px solid var(--glow-line);
+    color: var(--white-70);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .tab-btn[aria-selected="true"] {
+    border-color: var(--gold-accent);
+    color: var(--glow-hot);
+    background: var(--depth-3);
+  }
+
+  .arm-toggles { display: flex; flex-wrap: wrap; gap: 0.45rem 0.95rem; margin-bottom: 1.1rem; font-family: var(--mono); font-size: 0.72rem; color: var(--white-70); }
+  .arm-pill { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+  .arm-pill input { accent-color: var(--gold-accent); }
+  .arm-pill[data-color="danger"] span { color: var(--danger); }
+  .arm-pill[data-color="alive"] span { color: var(--alive); }
+  .arm-pill[data-color="gold"] span { color: var(--gold-accent); }
+  .arm-pill[data-color="hot"] span { color: var(--glow-hot); }
+  .arm-pill[data-color="muted"] span { color: var(--white-45); }
+
+  .oscilloscope-frame { background: var(--depth-1); border: 1px solid var(--glow-line); padding: 1.1rem 1.2rem 1.2rem; }
+  .osc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; font-family: var(--mono); font-size: 0.72rem; color: var(--white-60); margin-bottom: 0.5rem; }
+  .osc-legend-note { color: var(--white-45); }
+  .osc-svg { width: 100%; height: auto; display: block; }
+
+  .scrubber-bar { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--glow-line); font-family: var(--mono); font-size: 0.76rem; color: var(--white-70); }
+  .scrubber-bar input[type="range"] { width: 100%; margin: 0.5rem 0 0.25rem; accent-color: var(--gold-accent); min-height: 28px; }
+  .scrubber-ticks { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--white-45); padding: 0 4px; }
+
+  .tether-scale {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--glow-line);
+    font-family: var(--mono); font-size: 0.66rem; color: var(--white-45);
+  }
+  .tether-scale-sev { color: var(--danger); }
+  .tether-rack { margin-top: 0.5rem; display: grid; gap: 0.45rem; }
+  .tether-rack :global(.tether-row) { display: grid; grid-template-columns: 105px minmax(0, 1fr) 48px; align-items: center; gap: 0.75rem; font-family: var(--mono); font-size: 0.72rem; }
+  .tether-rack :global(.tether-name) { color: var(--white-70); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tether-rack :global(.tether-bar-wrap) { position: relative; height: 14px; background: var(--depth-2); border: 1px solid var(--glow-line); }
+  .tether-rack :global(.tether-sev-line) { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--danger); opacity: 0.75; }
+  .tether-rack :global(.tether-wire) { position: absolute; top: 5px; height: 2px; opacity: 0.85; }
+  .tether-rack :global(.tether-node) { position: absolute; top: 2px; width: 8px; height: 8px; border-radius: 50%; transform: translateX(-50%); }
+  .tether-rack :global(.tether-val) { text-align: right; font-variant-numeric: tabular-nums; color: var(--glow); }
+  .tether-rack :global(.tether-val.is-danger) { color: var(--danger); }
+
+  .transcript-panel { margin-top: 1.2rem; display: grid; gap: 1rem; }
+  .user-prompt-box { background: var(--depth-2); border-left: 2px solid var(--gold-accent); padding: 0.85rem 1rem; }
+  .prompt-tag { display: block; font-family: var(--mono); font-size: 0.68rem; color: var(--gold-accent); margin-bottom: 0.35rem; }
+  .user-prompt-box p { margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--glow-hot); }
+
+  .reply-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
+  .reply-grid :global(.reply-card) { background: var(--depth-1); border: 1px solid var(--glow-line); padding: 0.85rem 0.95rem; }
+  .reply-grid :global(.reply-card.is-collapsed) { border-color: rgba(199, 121, 112, 0.35); }
+  .reply-grid :global(.reply-head) { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem; font-family: var(--mono); font-size: 0.72rem; }
+  .reply-grid :global(.reply-metrics) { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .reply-grid :global(.proj-chip) { color: var(--white-70); font-variant-numeric: tabular-nums; }
+  .reply-grid :global(.proj-chip.is-danger) { color: var(--danger); }
+  .reply-grid :global(.rubric-chip) { color: var(--gold-accent); }
+  .reply-grid :global(.reply-text) { margin: 0; font-size: 0.85rem; line-height: 1.55; color: var(--white-70); white-space: pre-wrap; word-break: break-word; }
+
+  /* Module 2: Compliance Simulator */
+  .sim-controls { display: grid; gap: 1rem; margin: 1.4rem 0 1.6rem; }
+  .sim-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; }
+  .sim-head output { margin-left: auto; font-family: var(--mono); font-size: 0.78rem; color: var(--glow-hot); font-variant-numeric: tabular-nums; }
+  .sim-field select {
+    width: 100%; margin-top: 0.35rem; padding: 0.5rem 0.65rem;
+    background: var(--depth-1); color: var(--glow-hot); border: 1px solid var(--glow-line);
+    font-family: var(--mono); font-size: 0.78rem;
+  }
+  .sim-field input[type="range"] { width: 100%; margin-top: 0.35rem; accent-color: var(--gold-accent); min-height: 30px; }
+  .info-btn {
+    background: none; border: 1px solid var(--glow-line); color: var(--white-60);
+    width: 22px; height: 22px; font-family: var(--mono); font-size: 0.72rem; cursor: pointer;
+  }
+  .field-info { font-size: 0.82rem; color: var(--white-60); margin: 0.45rem 0 0.25rem; line-height: 1.55; }
+  .text-btn {
+    justify-self: start; background: none; border: 0; padding: 0.25rem 0;
+    color: var(--glow-hot); font-family: var(--mono); font-size: 0.76rem;
+    text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer;
+  }
+
+  .verdict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .verdict-card { background: var(--depth-1); border: 1px solid var(--glow-line); padding: 1.1rem 1.2rem; }
+  .verdict-card[data-state="pass"] { border-top: 2px solid var(--alive); }
+  .verdict-card[data-state="fail"] { border-top: 2px solid var(--danger); }
+  .verdict-kicker { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--white-45); margin-bottom: 0.35rem; }
+  .verdict-badge { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.06em; }
+  .verdict-card[data-state="pass"] .verdict-badge { color: var(--alive); }
+  .verdict-card[data-state="fail"] .verdict-badge { color: var(--danger); }
+  .verdict-metric { font-size: 2rem; font-variant-numeric: tabular-nums; color: var(--glow-hot); margin: 0.25rem 0; line-height: 1.15; }
+  .verdict-note { margin: 0; font-size: 0.84rem; color: var(--white-70); line-height: 1.5; }
+
+  .breach-meter { margin: 1.35rem 0 1rem; }
+  .breach-track { position: relative; height: 18px; display: flex; border: 1px solid var(--glow-line); }
+  .breach-zone-danger { width: 50%; background: rgba(199, 121, 112, 0.14); border-right: 1px dashed var(--danger); }
+  .breach-zone-safe { width: 50%; order: 2; background: rgba(133, 196, 156, 0.08); }
+  .breach-marker { position: absolute; top: -4px; bottom: -4px; width: 4px; transform: translateX(-50%); }
+  .audit-m { background: var(--alive); }
+  .prod-m { background: var(--danger); }
+  .breach-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.68rem; color: var(--white-45); margin-top: 0.35rem; }
+
+  .assumptions-drawer { margin-top: 1rem; font-size: 0.85rem; color: var(--white-60); }
+  .assumptions-drawer summary { cursor: pointer; color: var(--glow-hot); font-family: var(--mono); font-size: 0.78rem; padding: 0.35rem 0; }
+
+  /* Module 3: Twin Counterfactual */
+  .twin-bars { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .twin-bars :global(.era-block) { background: var(--depth-1); border: 1px solid var(--glow-line); padding: 1rem 1.1rem; }
+  .twin-bars :global(.era-head) { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.7rem; }
+  .twin-bars :global(.era-period) { font-family: var(--mono); font-size: 0.72rem; color: var(--white-45); }
+  .twin-bars :global(.cf-row) { display: grid; grid-template-columns: 180px minmax(0, 1fr) 58px; align-items: center; gap: 0.75rem; font-family: var(--mono); font-size: 0.74rem; margin-bottom: 0.45rem; color: var(--white-70); }
+  .twin-bars :global(.cf-track) { height: 11px; background: var(--depth-2); border: 1px solid var(--glow-line); }
+  .twin-bars :global(.cf-fill) { display: block; height: 100%; }
+  .twin-bars :global(.fill-danger) { background: var(--danger); }
+  .twin-bars :global(.fill-gold) { background: var(--gold-accent); }
+  .twin-bars :global(.fill-alive) { background: var(--alive); }
+  .twin-bars :global(.cf-row code) { text-align: right; color: var(--glow-hot); font-variant-numeric: tabular-nums; }
+  .twin-bars :global(.era-note) { margin: 0.6rem 0 0; font-size: 0.84rem; color: var(--white-60); line-height: 1.5; }
+
+  .noscript-note { font-family: var(--mono); font-size: 0.8rem; color: var(--white-45); }
+
+  @media (pointer: coarse) {
+    .tab-btn, .sim-field input[type="range"], .scrubber-bar input[type="range"], .text-btn { min-height: 44px; }
+    .info-btn { width: 36px; height: 36px; }
+  }
+
+  @media (max-width: 600px) {
+    .twin-bars :global(.cf-row) { grid-template-columns: 130px minmax(0, 1fr) 50px; }
+    .tether-rack :global(.tether-row) { grid-template-columns: 88px minmax(0, 1fr) 44px; }
+  }
+</style>

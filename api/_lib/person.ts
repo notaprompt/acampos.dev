@@ -50,7 +50,7 @@ export const LINKS = {
   linkedin: 'https://linkedin.com/in/alexander-d-campos',
   x: 'https://x.com/flapfinned',
   writing: 'https://campos.works/writing',
-  research: 'https://campos.works/research/claims-capacity-collateral',
+  research: 'https://campos.works/research',
   resume: 'https://campos.works/resume',
 };
 

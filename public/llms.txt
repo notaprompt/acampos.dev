@@ -20,7 +20,11 @@ DEUCE: A tennis forecasting experiment that signs forecasts before outcomes are 
 
 ## Writing and background
 
-Research: https://campos.works/research/claims-capacity-collateral — “Claims, capacity, and collateral” follows the conversion from financial commitments to working compute, useful output, and cash. It is an exploratory working argument, not a validated investment finding. The longer private draft uses AI research and editing assistance; original project-level measurements are still being developed.
+Research index: https://campos.works/research
+
+“Decomposing longitudinal persona drift on the Assistant Axis”: https://campos.works/research/assistant-axis-drift (14-page PDF: https://campos.works/papers/assistant-axis-drift.pdf). A SHA-256 pre-registered two-study empirical audit extending Lu et al. (2026): Study 1 decomposes user framing vs. model/memory updates across an anonymized single-user (N = 1) 21-month cross-provider archive (2,359 scored conversations) via frozen stateless Qwen3-32B counterfactuals; Study 2 evaluates Activation Capping slope leakage and generational transfer across 1,152 live multi-turn benchmark turns on Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Includes interactive trajectory, compliance, and counterfactual explorers.
+
+“Claims, capacity, and collateral”: https://campos.works/research/claims-capacity-collateral — follows the conversion from financial commitments to working compute, useful output, and cash, with an interactive 36-month cash impairment scenario model. It is an exploratory working argument, not a validated investment finding. The longer private draft uses AI research and editing assistance; original project-level measurements are still being developed.
 
 Writing: https://campos.works/writing
 

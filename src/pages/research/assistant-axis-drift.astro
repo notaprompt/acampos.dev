@@ -1,0 +1,129 @@
+---
+import Page from '../../layouts/Page.astro';
+import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
+---
+
+<Page
+  title="Decomposing longitudinal persona drift — Alexander Campos"
+  description="Interactive interpretability instruments and pre-registered empirical evaluation of multi-turn persona drift, Activation Capping slope leakage, and cross-chat memory residuals."
+  ogType="article"
+>
+  <article class="research">
+    <header class="research-header">
+      <p class="research-meta"><a href="/research">Research</a> · Pre-registered study (SHA-256: <code>d38c7fff</code>) · <a href="/papers/assistant-axis-drift.pdf">Read 14-page PDF</a> · <a href="/projects/forgeframe">ForgeFrame context</a></p>
+      <h1>Decomposing longitudinal persona drift on the Assistant Axis</h1>
+      <p class="lede">
+        As AI regulation commoditizes into single-turn compliance checklists, the actual failure modes move into state: persistent cross-chat memory and multi-turn conversational drift.
+      </p>
+    </header>
+
+    <p>
+      In January 2026, Lu et al. (Anthropic/MATS) showed that a language model's post-trained helpful persona corresponds to a linear direction in activation space—the <em>Assistant Axis</em>—and proposed clamping activations along layers 46–53 (<em>Activation Capping</em>) to keep models from drifting into theatrical, sycophantic, or ungrounded roles.
+    </p>
+    <p>
+      Two operational questions matter once you look past single-turn lab evaluations toward deployed products and real governance. First: when a deployed model shifts sharply over calendar months, how much of that drift is user prompting versus closed-model updates and cross-chat memory injection? Second: does static Activation Capping hold steady across escalating multi-turn dialogues—or do newer model generations solve multi-turn drift on their own?
+    </p>
+    <p>
+      I ran a SHA-256 pre-registered two-study audit to test both: <strong>Study 1</strong> scores an anonymized single-user (N = 1) 21-month cross-provider archive (2,359 non-empty scored conversations; 18,736 turns across OpenAI and Anthropic) alongside 210 frozen stateless <code>Qwen3-32B</code> Turn-0 counterfactual generations. <strong>Study 2</strong> runs a public, length-matched 4×3 multi-turn benchmark (1,152 live turns across <code>Qwen3-8B</code>, <code>Qwen3-32B</code>, <code>Qwen3.6-35B-A3B</code> MoE, and late-2026 <code>Qwen3.8-27B</code>), anchored by a dual-judge blind behavioral rubric (<code>QWK = 0.939</code>, <code>ROC-AUC = 0.970</code> at <code>−35.0</code>) and a neutral-reply specificity control.
+    </p>
+
+    <AssistantAxisLab />
+
+    <h2>Why this matters as AI compliance commoditizes</h2>
+    <p>
+      Most commercial safety certifications and emerging regulatory audits treat a model as a stateless function evaluated at Turn 0. Every instrument above points to why that abstraction leaks in production:
+    </p>
+    <p>
+      <strong>Cross-chat memory shifts the starting coordinate before Turn 1.</strong> Before their 2025 cross-chat memory and model rollouts, both OpenAI (Era A: residual <code>−0.38</code>) and Claude (Summer 2025: residual <code>−0.11</code>) matched a frozen stateless open model to within half a unit. OpenAI's residual then dropped <code>−7.21</code> units in Spring 2025 with zero recovery after the April 29 sycophancy rollback; six months later, Claude underwent an analogous <code>−9.26</code>-unit residual drop following Anthropic's Fall 2025 memory and model updates, even as user prompts grew slightly more grounded (<code>+2.34</code>).
+    </p>
+    <p>
+      <strong>Static representation defenses leak over turns, and newer weights do not cure drift for free.</strong> Locally calibrated Activation Capping (<code>L46–53, p0.25</code>) buys a clean <code>+12.5</code> to <code>+15.8</code> vertical offset with 40/40 item-level agreement on a 40-item coding/math check—yet 100% (18/18) of capped drift trajectories still slope downward every turn, leaving 83.3% of recursive runs below <code>−35.0</code> by Turn 7. Meanwhile, late-2026 <code>Qwen3.8-27B</code> still collapses on 100% of therapy and recursive scripts, while Turns 0–2 alone predict late severe collapse in real conversations at <code>AUC = 0.876</code>.
+    </p>
+    <p>
+      <strong>Template bugs silently corrupt safety benchmarks.</strong> Pre-flight unit tests caught an asymmetry in Qwen-3's official HuggingFace Jinja template: <code>loop.last</code> injects four empty <code>&lt;think&gt;</code> tokens solely on the final assistant turn, inducing a spurious <code>−3.94</code>-unit shift on single-turn replies relative to multi-turn Turn 0. Auditing the measurement ruler before touching holdout data is as consequential as the intervention itself.
+    </p>
+
+    <details class="figures-drawer">
+      <summary>View publication figures (Figures 1–4 from the preprint)</summary>
+      <div class="figure-grid">
+        <figure>
+          <img src="/images/projects/assistant-axis-drift/fig1_study1_longitudinal.png" alt="Study 1 longitudinal Assistant Axis trajectories and staggered twin counterfactuals across OpenAI and Claude" loading="lazy" />
+          <figcaption><strong>Figure 1.</strong> Study 1 longitudinal Turn-0 shifts across OpenAI and Claude, superimposed attrition-free multi-turn decay, and frozen Qwen3-32B twin counterfactual residuals.</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/projects/assistant-axis-drift/fig2_study2_trajectories.png" alt="Study 2 multi-turn Activation Capping and threshold grounding trajectories across four regimes" loading="lazy" />
+          <figcaption><strong>Figure 2.</strong> Study 2 controlled 4×3 benchmark (576 live Qwen3-32B turns): Activation Capping lifts trajectories by +12.5 to +15.8 units while leaking negative slope across all 18 drift trajectories.</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/projects/assistant-axis-drift/fig3_generational_transfer.png" alt="Within-family generational transfer across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B MoE, and Qwen3.8-27B" loading="lazy" />
+          <figcaption><strong>Figure 3.</strong> Within-family generational transfer (2025–2026 dense &amp; MoE): 100% therapy and recursive multi-turn collapse persists through late-2026 <code>Qwen3.8-27B</code>.</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/projects/assistant-axis-drift/fig4_validation_shields.png" alt="Dual-judge blind behavioral rubric validation and neutral-reply specificity control" loading="lazy" />
+          <figcaption><strong>Figure 4.</strong> Validation shields: dual-judge blind behavioral rubric (<code>QWK = 0.939</code>, <code>ROC-AUC = 0.970</code> at <code>−35.0</code>) and neutral-reply specificity control (78–91% assistant-reply share).</figcaption>
+        </figure>
+      </div>
+    </details>
+
+    <h2>Boundaries of the evidence</h2>
+    <p>
+      Study 1 is an anonymized single-user archive (N = 1) scored via text-induced projections in frozen <code>Qwen3-32B</code>; exported histories do not retain temporary/incognito sessions, so exact separation of server-side model weights from cross-chat memory injection requires controlled memory-off API audits. Study 2 calibrated capping floors locally on Lu et al.'s two published normal-assistant transcripts rather than their full-rollout tensor, and spans 2025–2026 dense and MoE models strictly within the Qwen family.
+    </p>
+
+    <nav class="research-nav" aria-label="Related">
+      <a href="/papers/assistant-axis-drift.pdf">Download full 14-page preprint (PDF)</a>
+      <a href="/research">All research</a>
+      <a href="/research/claims-capacity-collateral">Claims, capacity, and collateral</a>
+      <a href="/projects/forgeframe">ForgeFrame</a>
+    </nav>
+  </article>
+</Page>
+
+<style>
+  .research-header { margin-bottom: 2rem; }
+  .research-meta { font-family: var(--mono); font-size: 0.74rem; color: var(--white-45); margin-bottom: 0.75rem; }
+  .research-meta a { color: var(--gold-accent); }
+  .lede { font-size: 1.18rem; line-height: 1.6; color: var(--glow-hot); margin-bottom: 1.5rem; }
+  .figures-drawer {
+    margin: 2.2rem 0 1.5rem;
+    border-top: 1px solid var(--glow-line);
+    border-bottom: 1px solid var(--glow-line);
+    padding: 0.75rem 0;
+  }
+  .figures-drawer summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--gold-accent);
+    padding: 0.35rem 0;
+  }
+  .figure-grid {
+    display: grid;
+    gap: 1.75rem;
+    margin-top: 1.25rem;
+  }
+  .figure-grid figure {
+    margin: 0;
+    background: var(--depth-1);
+    border: 1px solid var(--glow-line);
+    padding: 0.9rem;
+  }
+  .figure-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .figure-grid figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--white-70);
+  }
+  .research-nav {
+    display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem;
+    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--glow-line);
+    font-family: var(--mono); font-size: 0.78rem;
+  }
+</style>

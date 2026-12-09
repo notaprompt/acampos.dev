@@ -1,0 +1,117 @@
+---
+import Page from '../../layouts/Page.astro';
+
+const studies = [
+  {
+    href: '/research/assistant-axis-drift',
+    title: 'Decomposing longitudinal persona drift on the Assistant Axis',
+    meta: 'December 2026 · Pre-registered preprint · Interactive interpretability lab',
+    summary:
+      'Separating user framing from cross-chat memory and closed-model updates across a 21-month cross-provider archive, and testing Activation Capping slope leakage across 1,152 live multi-turn benchmark turns.',
+    links: [
+      { href: '/research/assistant-axis-drift', label: 'Open interactive lab' },
+      { href: '/papers/assistant-axis-drift.pdf', label: 'Read 14-page PDF' },
+    ],
+  },
+  {
+    href: '/research/claims-capacity-collateral',
+    title: 'Claims, capacity, and collateral',
+    meta: 'October 2026 · Working paper · Interactive impairment model',
+    summary:
+      'Following the distance between financial commitments to compute, working infrastructure, and cash earned from useful work — with an interactive 36-month cash sensitivity model for power delays, utilization, and realized pricing.',
+    links: [
+      { href: '/research/claims-capacity-collateral', label: 'Read working paper' },
+      { href: '/research/claims-capacity-collateral#impairment-scenarios', label: 'Open impairment model' },
+    ],
+  },
+];
+---
+
+<Page
+  title="research -- alexander campos"
+  description="Working research and interactive instruments on AI interpretability, longitudinal model behavior, and compute economics by Alexander Campos."
+>
+  <article class="research-index">
+    <header class="research-header">
+      <h1>Research</h1>
+      <p class="lede">
+        Empirical audits and working models on the systems around AI: where model behavior drifts once context becomes stateful, and where compute commitments meet physical and financial limits.
+      </p>
+    </header>
+
+    <div class="research-list">
+      {studies.map((study) => (
+        <section class="research-entry" aria-labelledby={`study-${study.href}`}>
+          <p class="entry-meta">{study.meta}</p>
+          <h2 id={`study-${study.href}`}>
+            <a href={study.href}>{study.title}</a>
+          </h2>
+          <p>{study.summary}</p>
+          <div class="entry-links">
+            {study.links.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </article>
+</Page>
+
+<style>
+  .research-header {
+    margin-bottom: 3rem;
+  }
+
+  .lede {
+    font-size: 1.15rem;
+    line-height: 1.65;
+    max-width: 42rem;
+  }
+
+  .research-list {
+    display: grid;
+    gap: 2.75rem;
+  }
+
+  .research-entry {
+    border-top: 1px solid var(--glow-line);
+    padding-top: 1.5rem;
+  }
+
+  .entry-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--white-45);
+    margin: 0 0 0.5rem;
+  }
+
+  .research-entry h2 {
+    font-size: 1.45rem;
+    line-height: 1.3;
+    margin: 0 0 0.6rem;
+  }
+
+  .research-entry h2 a {
+    color: var(--glow-hot);
+    border: 0;
+  }
+
+  .research-entry h2 a:hover {
+    color: var(--gold-accent);
+  }
+
+  .research-entry > p:not(.entry-meta) {
+    max-width: 64ch;
+    color: var(--white-70);
+    margin: 0 0 0.9rem;
+  }
+
+  .entry-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+</style>

@@ -55,7 +55,7 @@
     "linkedin": "https://linkedin.com/in/alexander-d-campos",
     "x": "https://x.com/flapfinned",
     "writing": "https://campos.works/writing",
-    "research": "https://campos.works/research/claims-capacity-collateral",
+    "research": "https://campos.works/research",
     "resume": "https://campos.works/resume"
   },
   "agent_endpoints": {
@@ -75,5 +75,5 @@
     "server_package": "@forgeframe/server",
     "install": "npx @forgeframe/server"
   },
-  "updated": "2026-10-30"
+  "updated": "2026-12-08"
 }

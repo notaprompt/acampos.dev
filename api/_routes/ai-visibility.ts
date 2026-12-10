@@ -10,9 +10,9 @@
 // here is close to zero.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { structured } from './_lib/models.js';
-import { nicheById, nicheOptions } from './_lib/niches.js';
-import { track, hashIp, clientIp, overRateLimit } from './_lib/db.js';
+import { structured } from '../_lib/models.js';
+import { nicheById, nicheOptions } from '../_lib/niches.js';
+import { track, hashIp, clientIp, overRateLimit } from '../_lib/db.js';
 
 interface Answer { businesses: string[] }
 

@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { neon } from '@neondatabase/serverless';
-import { adminHeaderMatches } from '../_lib/adminauth.js';
+import { adminHeaderMatches } from '../../_lib/adminauth.js';
 
 const sql = neon(process.env.DATABASE_URL || '');
 /**

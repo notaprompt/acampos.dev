@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Anthropic from '@anthropic-ai/sdk';
-import { freeProviders, type Provider } from './_lib/models.js';
-import { PERSON, PROJECTS } from './_lib/person.js';
+import { freeProviders, type Provider } from '../_lib/models.js';
+import { PERSON, PROJECTS } from '../_lib/person.js';
 
 // Oliver is a small guide grounded in public site copy. Visitor chat is sent
 // to the configured model providers; no private records are added here.

@@ -9,8 +9,8 @@
 // history, and Referer headers. Fails closed when unset.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql, ensureSchema, dbConfigured } from '../_lib/db.js';
-import { adminHeaderMatches } from '../_lib/adminauth.js';
+import { sql, ensureSchema, dbConfigured } from '../../_lib/db.js';
+import { adminHeaderMatches } from '../../_lib/adminauth.js';
 
 const STATUSES = ['new', 'reading', 'contacted', 'replied', 'call_booked', 'won', 'lost', 'ignored'] as const;
 

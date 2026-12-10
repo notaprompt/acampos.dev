@@ -16,8 +16,8 @@
 // link is the authorisation.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp } from '../_lib/db.js';
-import { nicheOptions } from '../_lib/niches.js';
+import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp } from '../../_lib/db.js';
+import { nicheOptions } from '../../_lib/niches.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });

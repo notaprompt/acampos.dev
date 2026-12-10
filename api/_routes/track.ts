@@ -10,7 +10,7 @@
 // fixed set of scalar fields. It can never be used to write arbitrary rows.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { track, hashIp, clientIp, overRateLimit, dbConfigured } from './_lib/db.js';
+import { track, hashIp, clientIp, overRateLimit, dbConfigured } from '../_lib/db.js';
 
 /** The only kinds a browser may write. Anything else is dropped silently. */
 const ALLOWED = new Set([

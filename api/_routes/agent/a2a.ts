@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { PERSON, PROJECTS, CAPABILITIES, LINKS } from '../_lib/person.js';
+import { PERSON, PROJECTS, CAPABILITIES, LINKS } from '../../_lib/person.js';
 
 // ── A2A Protocol v0.2 types ──────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { PERSON, PROJECTS, CAPABILITIES, LINKS, DISCOVERY } from '../_lib/person.js';
+import { PERSON, PROJECTS, CAPABILITIES, LINKS, DISCOVERY } from '../../_lib/person.js';
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   res.setHeader('Content-Type', 'application/json');

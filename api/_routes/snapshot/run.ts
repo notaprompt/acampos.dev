@@ -9,13 +9,13 @@
 // in the network tab.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { crawl, scoreParts, healthScore, type CrawlResult, type PartScore } from '../_lib/crawl.js';
-import { detectNiche, nicheById, nicheOptions } from '../_lib/niches.js';
-import { gatherPresence, presenceFindings, deriveLocality, type PresenceResult } from '../_lib/presence.js';
-import { frontierMirror, type FrontierMirror } from '../_lib/frontier.js';
-import { analyze, type ModelReport } from '../_lib/analyze.js';
-import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit, shareToken } from '../_lib/db.js';
-import { adminHeaderMatches, ownerCookieMatches } from '../_lib/adminauth.js';
+import { crawl, scoreParts, healthScore, type CrawlResult, type PartScore } from '../../_lib/crawl.js';
+import { detectNiche, nicheById, nicheOptions } from '../../_lib/niches.js';
+import { gatherPresence, presenceFindings, deriveLocality, type PresenceResult } from '../../_lib/presence.js';
+import { frontierMirror, type FrontierMirror } from '../../_lib/frontier.js';
+import { analyze, type ModelReport } from '../../_lib/analyze.js';
+import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit, shareToken } from '../../_lib/db.js';
+import { adminHeaderMatches, ownerCookieMatches } from '../../_lib/adminauth.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });

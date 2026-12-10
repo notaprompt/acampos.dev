@@ -11,7 +11,7 @@
 // in 22191 has no booking form" identifies a specific business by arithmetic.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql, ensureSchema, dbConfigured } from './_lib/db.js';
+import { sql, ensureSchema, dbConfigured } from '../_lib/db.js';
 
 /** Below this, a category is suppressed rather than published. */
 const MIN_SAMPLE = 5;

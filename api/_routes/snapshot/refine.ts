@@ -16,13 +16,13 @@
 // would be a way to read findings without ever giving an email.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { scoreParts, healthScore, type CrawlResult, type PartScore } from '../_lib/crawl.js';
-import { nicheById, nicheOptions } from '../_lib/niches.js';
-import { gatherPresence, presenceFindings, type PresenceResult } from '../_lib/presence.js';
-import { frontierMirror } from '../_lib/frontier.js';
-import { analyze, type ModelReport } from '../_lib/analyze.js';
-import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit } from '../_lib/db.js';
-import { constantTimeEqual } from '../_lib/adminauth.js';
+import { scoreParts, healthScore, type CrawlResult, type PartScore } from '../../_lib/crawl.js';
+import { nicheById, nicheOptions } from '../../_lib/niches.js';
+import { gatherPresence, presenceFindings, type PresenceResult } from '../../_lib/presence.js';
+import { frontierMirror } from '../../_lib/frontier.js';
+import { analyze, type ModelReport } from '../../_lib/analyze.js';
+import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit } from '../../_lib/db.js';
+import { constantTimeEqual } from '../../_lib/adminauth.js';
 
 const MAX_REFINES = 6;
 

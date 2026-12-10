@@ -7,8 +7,8 @@
 // whole design — the report is not hidden in the page, it was never sent.
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyEmail, verifyName } from '../_lib/email.js';
-import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit } from '../_lib/db.js';
+import { verifyEmail, verifyName } from '../../_lib/email.js';
+import { sql, ensureSchema, dbConfigured, track, hashIp, clientIp, overRateLimit } from '../../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });

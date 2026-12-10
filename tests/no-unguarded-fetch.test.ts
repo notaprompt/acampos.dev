@@ -25,9 +25,9 @@ const EXEMPT: Record<string, string> = {
   '_lib/presence.ts': 'fetches only rdap.org, Brave, Yelp, and Google Places — all hardcoded hosts',
   '_lib/frontier.ts': 'fetches only the Brave Search API — hardcoded host',
   '_lib/ssrf.ts': 'this IS the guard',
-  'audit/score.ts': 'fetches only the configured inference gateway (OLIVER_BASE_URL / OpenRouter) — hardcoded host',
-  'oliver.ts': 'fetches only the configured inference gateway (OLIVER_BASE_URL / OpenRouter) — hardcoded host',
-  'seen.ts': 'fetches only ip-api.com for geo lookup — hardcoded host',
+  '_routes/audit/score.ts': 'fetches only the configured inference gateway (OLIVER_BASE_URL / OpenRouter) — hardcoded host',
+  '_routes/oliver.ts': 'fetches only the configured inference gateway (OLIVER_BASE_URL / OpenRouter) — hardcoded host',
+  '_routes/seen.ts': 'fetches only ip-api.com for geo lookup — hardcoded host',
 };
 
 /**
@@ -119,7 +119,7 @@ test('admin endpoints compare tokens in constant time', () => {
     /timingSafeEqual/,
     'the shared admin check must compare in constant time'
   );
-  for (const rel of ['leads/export.ts', 'admin/pipeline.ts', 'admin/visitors.ts']) {
+  for (const rel of ['_routes/leads/export.ts', '_routes/admin/pipeline.ts', '_routes/admin/visitors.ts']) {
     const src = readFileSync(join(API_DIR, rel), 'utf8');
     assert.match(src, /adminHeaderMatches/, `${rel} must use the shared constant-time header check`);
   }
@@ -144,7 +144,7 @@ test('no endpoint accepts a secret from the query string', () => {
 });
 
 test('admin auth goes through the shared helper', () => {
-  for (const rel of ['leads/export.ts', 'admin/pipeline.ts']) {
+  for (const rel of ['_routes/leads/export.ts', '_routes/admin/pipeline.ts']) {
     const src = readFileSync(join(API_DIR, rel), 'utf8');
     assert.match(src, /adminHeaderMatches/, `${rel} must use the shared constant-time header check`);
   }

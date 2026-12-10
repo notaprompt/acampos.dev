@@ -8,8 +8,8 @@
 // ?since=2026-01-01  ?status=new  ?niche=hvac  ?limit=500
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sql, ensureSchema, dbConfigured } from '../_lib/db.js';
-import { adminHeaderMatches } from '../_lib/adminauth.js';
+import { sql, ensureSchema, dbConfigured } from '../../_lib/db.js';
+import { adminHeaderMatches } from '../../_lib/adminauth.js';
 
 function csvCell(v: unknown): string {
   if (v == null) return '';

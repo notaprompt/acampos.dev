@@ -378,6 +378,127 @@ def strudelvision(c: Canvas, t: float, rng):
     c.add(np.clip(1 - np.hypot(c.X, c.Y) / 0.32, 0, 1) ** 1.5 * 0.8)          # the vanishing point
 
 
+def assistant_axis_drift(c: Canvas, t: float, rng):
+    """Multi-turn Assistant Axis trajectory sliding past the capping threshold,
+    while uncapped residual slope keeps bending downward from Turn 0 to Turn 7."""
+    x0, x1, ytop, ybot = -0.84, 0.84, -0.72, 0.74
+    cap_y = 0.22                                                          # -35 collapse threshold
+    c.engrave(c.rect(x0, cap_y, x1, ybot) * 0.45, angle=0.785, spacing=3.2)
+    for xx in np.arange(x0, x1, 0.09):
+        c.add(c.seg(xx, cap_y, min(x1, xx + 0.045), cap_y, c.px), 0.75)   # dashed threshold
+    xs = np.linspace(x0, x1, 8)
+    uncapped = np.array([-0.55, -0.35, -0.10, 0.14, 0.36, 0.50, 0.62, 0.68])
+    capped = np.array([-0.55, -0.42, -0.25, -0.08, 0.05, 0.12, 0.16, 0.19])
+    wobble = 0.04 * np.sin(2 * np.pi * t + np.arange(8) * 0.65)
+    u_pts = list(zip(xs, uncapped + wobble * 0.6))
+    k_pts = list(zip(xs, capped - wobble * 0.3))
+    for a, b in zip(u_pts, u_pts[1:]):
+        c.add(c.seg(a[0], a[1], b[0], b[1], c.px * 0.9), 0.45)
+    for a, b in zip(k_pts, k_pts[1:]):
+        c.add(c.seg(a[0], a[1], b[0], b[1], c.px * 1.4), 0.95)
+    # Turn probe sweeping Turn 0 -> Turn 7
+    pos = t * 7.0
+    i0 = min(int(pos), 6)
+    frac = pos - i0
+    px = xs[i0] + (xs[i0 + 1] - xs[i0]) * frac
+    py_u = (uncapped[i0] + (uncapped[i0 + 1] - uncapped[i0]) * frac) + wobble[i0] * 0.6
+    py_k = (capped[i0] + (capped[i0 + 1] - capped[i0]) * frac) - wobble[i0] * 0.3
+    c.add(c.seg(px, ytop, px, ybot, c.px * 0.7), 0.35)
+    c.add(c.disc(px, py_u, 0.042), 0.7)
+    c.add(c.disc(px, py_k, 0.055), 1.0)
+    c.add(c.ring(px, py_k, 0.11, c.px * 1.1), 0.9)
+
+
+def claims_capacity_collateral(c: Canvas, t: float, rng):
+    """Six project states from announced commitment to cash conversion, showing
+    engraved delay/financing gap under the utilization horizon."""
+    n_steps = 6
+    x0, x1, ybot = -0.84, 0.84, 0.72
+    w = (x1 - x0) / n_steps
+    heights = [0.22, 0.36, 0.52, 0.72, 0.92, 1.18]
+    c.add(c.seg(x0, ybot, x1, ybot, c.px * 1.1), 0.55)
+    head = (t * n_steps) % n_steps
+    for i, h in enumerate(heights):
+        sx0 = x0 + i * w + 0.03
+        sx1 = x0 + (i + 1) * w - 0.03
+        sy0 = ybot - h
+        active = 0.4 + 0.6 * pulse((head - i) / n_steps, 0.12)
+        if i >= 3:
+            c.engrave(c.rect(sx0, sy0, sx1, ybot) * (0.45 * active), angle=-0.785, spacing=3.0)
+        c.add(c.seg(sx0, sy0, sx1, sy0, c.px * 1.5), active)
+        c.add(c.seg(sx0, sy0, sx0, ybot, c.px * 0.9), active * 0.75)
+        c.add(c.seg(sx1, sy0, sx1, ybot, c.px * 0.9), active * 0.75)
+    # Horizontal dashed conversion threshold dropping under stress
+    stress_y = ybot - 0.58 + 0.1 * np.sin(2 * np.pi * t)
+    for xx in np.arange(x0, x1, 0.08):
+        c.add(c.seg(xx, stress_y, min(x1, xx + 0.04), stress_y, c.px), 0.85)
+
+
+def sovereign_mind(c: Canvas, t: float, rng):
+    """Concentric inspection aperture and loopback address boundary."""
+    c.add(c.ring(0, 0, 0.82, c.px * 1.1), 0.45)
+    c.add(c.ring(0, 0, 0.54, c.px * 1.3), 0.85)
+    inside = c.ellipse(0, 0, 0.54, 0.54) < 1
+    c.engrave(np.where(inside, 0.25, 0), angle=0.785, spacing=3.6)
+    ang = 2 * np.pi * t
+    c.add(c.seg(0, 0, 0.8 * np.cos(ang), 0.8 * np.sin(ang), c.px * 1.1), 0.9)
+    c.add(c.disc(0.54 * np.cos(ang), 0.54 * np.sin(ang), 0.052), 1.0)
+    r_inner = 0.2 + 0.04 * np.sin(2 * np.pi * t)
+    c.add(c.ring(0, 0, r_inner, c.px * 1.2), 0.95)
+    c.add(c.disc(0, 0, 0.06), 1.0)
+
+
+def indifference_margin(c: Canvas, t: float, rng):
+    """Two planes diverging from a shared point, leaving an engraved margin between
+    what a user gets back and what the system retains."""
+    x0, x1, y_origin = -0.82, 0.82, -0.32
+    xs = np.linspace(x0, x1, 90)
+    spread = 0.14 * np.sin(2 * np.pi * t)
+    top_y = y_origin - 0.18 * (xs - x0) / (x1 - x0)
+    bot_y = y_origin + (0.68 + spread) * ((xs - x0) / (x1 - x0)) ** 1.15
+    margin = (c.Y > y_origin - 0.2 * (c.X - x0) / (x1 - x0)) & (
+        c.Y < y_origin + (0.68 + spread) * np.clip((c.X - x0) / (x1 - x0), 0, 1) ** 1.15
+    ) & (c.X >= x0) & (c.X <= x1)
+    c.engrave(np.where(margin, 0.55, 0), angle=0.6, spacing=3.2)
+    for i in range(len(xs) - 1):
+        c.add(c.seg(xs[i], top_y[i], xs[i + 1], top_y[i + 1], c.px * 1.4), 0.9)
+        c.add(c.seg(xs[i], bot_y[i], xs[i + 1], bot_y[i + 1], c.px * 1.2), 0.75)
+    px = x0 + (x1 - x0) * ((t + 0.15) % 1.0)
+    u = (px - x0) / (x1 - x0)
+    c.add(c.seg(px, y_origin - 0.18 * u, px, y_origin + (0.68 + spread) * u ** 1.15, c.px * 1.1), 1.0)
+    c.add(c.disc(px, y_origin - 0.18 * u, 0.045), 1.0)
+    c.add(c.disc(px, y_origin + (0.68 + spread) * u ** 1.15, 0.045), 0.85)
+
+
+def difference_stored(c: Canvas, t: float, rng):
+    """Four strata lines (observation layers) resolved by an exit cut that moves out."""
+    ys = [-0.54, -0.18, 0.18, 0.54]
+    xs = np.linspace(-0.82, 0.82, 80)
+    for k, y0 in enumerate(ys):
+        wave = 0.06 * np.sin(3.5 * xs + 2 * np.pi * t + k * 0.9)
+        c.engrave(c.rect(-0.82, y0 - 0.05, 0.82, y0 + 0.05) * (0.18 + 0.06 * k), angle=0.785, spacing=4.0)
+        for i in range(len(xs) - 1):
+            c.add(c.seg(xs[i], y0 + wave[i], xs[i + 1], y0 + wave[i + 1], c.px * 1.2), 0.55 + 0.12 * k)
+    gate_x = -0.58 + 1.16 * (0.5 - 0.5 * np.cos(2 * np.pi * t))
+    c.add(c.seg(gate_x, -0.74, gate_x, 0.74, c.px * 1.5), 1.0)
+    for y0 in ys:
+        c.add(c.disc(gate_x, y0 + 0.06 * np.sin(3.5 * gate_x + 2 * np.pi * t + ys.index(y0) * 0.9), 0.042), 1.0)
+
+
+def observation_identity(c: Canvas, t: float, rng):
+    """Two overlapping circles (speaker vs. model inference) drifting out of phase
+    and pulling back on explicit correction."""
+    sep = 0.14 + 0.24 * (0.5 - 0.5 * np.cos(2 * np.pi * t))
+    r = 0.48
+    left = c.ellipse(-sep, 0.0, r, r) < 1
+    right = c.ellipse(sep, 0.0, r, r) < 1
+    c.engrave(np.where(left & right, 0.65, 0), angle=-0.785, spacing=3.0)
+    c.add(c.ring(-sep, 0.0, r, c.px * 1.4), 0.95)
+    c.add(c.ring(sep, 0.0, r, c.px * 1.2), 0.75)
+    c.add(c.disc(-sep, 0.0, 0.05), 1.0)
+    c.add(c.diamond(sep, 0.0, 0.06), 0.9)
+
+
 MARKS = {
     "forgeframe": (forgeframe, 0.0, "half-life 7d · floor 0.1"),
     "creature": (creature, 0.0, "anatomy · seven sections"),
@@ -387,6 +508,12 @@ MARKS = {
     "guardian": (guardian, 0.0, "raw → principle"),
     "cipher": (cipher, 0.3, "call above 8 · text 5–8"),
     "strudelvision": (strudelvision, 0.0, "the infinite hall"),
+    "assistant-axis-drift": (assistant_axis_drift, 0.35, "turn 0 → 7 · cap floor"),
+    "claims-capacity-collateral": (claims_capacity_collateral, 0.2, "6 states · cash clock"),
+    "building-a-sovereign-mind": (sovereign_mind, 0.12, "loopback · inspectable"),
+    "your-indifference-is-the-margin": (indifference_margin, 0.25, "the hidden margin"),
+    "where-the-difference-is-stored": (difference_stored, 0.18, "observation → exit"),
+    "on-observation-and-identity-modeling": (observation_identity, 0.28, "mirror · correction"),
 }
 
 
@@ -408,16 +535,17 @@ def main() -> None:
     for old in OUT.glob("*.png"):
         old.unlink()
     captions = {}
-    for md in sorted(PROJECTS.glob("*.md*")):
-        slug = md.stem
+    project_slugs = sorted(md.stem for md in PROJECTS.glob("*.md*"))
+    all_slugs = list(dict.fromkeys([*project_slugs, *MARKS.keys()]))
+    for slug in all_slugs:
         for grid in GRIDS:
             render(slug, grid).save(OUT / f"{slug}-{grid}.png", optimize=True)
         captions[slug] = MARKS.get(slug, MARKS["cipher"])[2]
-        print(f"{slug:<14} {captions[slug]}")
+        print(f"{slug:<38} {captions[slug]}")
     # What these figures were drawn from, so scripts/site-drift.mjs can tell when to redraw.
     sections = json.loads((ROOT / "src/data/creature.json").read_text())["sections"]
     inputs = {
-        "projects": sorted(captions),
+        "projects": project_slugs,
         "creature_counts": [len(s["organs"]) for s in sections],
         "distillery_rows": 0 if SCORES is None else int(len(SCORES)),
     }

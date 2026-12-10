@@ -20,6 +20,7 @@ import Page from '../layouts/Page.astro';
         <a href="#operations-exp">Operations</a>
         <a href="#skills">Skills</a>
         <a href="#education">Education</a>
+        <a href="/alexander-campos-resume.pdf" class="grab-resume-btn" download>Grab resume (PDF)</a>
       </nav>
     </header>
 
@@ -121,7 +122,19 @@ import Page from '../layouts/Page.astro';
   .subtitle { font-size: 1.1rem; color: var(--white-70); margin-bottom: 0.75rem; }
   .location { color: var(--white-60); font-size: 0.95rem; margin-bottom: 0.25rem; }
   .contact-line { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
-  .resume-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.78rem; }
+  .resume-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.78rem; }
+  .grab-resume-btn {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--gold-accent) 45%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--gold-accent) 8%, transparent);
+    color: var(--gold-accent);
+  }
+  .grab-resume-btn:hover {
+    border-color: var(--gold-accent);
+    background: color-mix(in srgb, var(--gold-accent) 16%, transparent);
+    color: var(--glow-hot);
+  }
   section { scroll-margin-top: 2.5rem; }
   .summary { color: var(--white-70); }
   .resume section + section { margin-top: 3rem; }

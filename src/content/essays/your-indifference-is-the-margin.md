@@ -38,15 +38,15 @@ That is a durable asymmetry. “You agreed to it” can be formally true while t
 
 A business can make money from reducing that burden. It can also make money from keeping parts of the exchange difficult to inspect. Both possibilities belong in the analysis. If I assume every useful service is an extraction scheme, I lose the ability to distinguish a fair exchange from a bad one.
 
-I want to ask more specific questions. Does this data help deliver the feature I asked for? Is the retention period connected to that use? Can the business explain why it needs the inference, rather than only why the inference might be valuable?
+I want to ask more specific questions. Does this data help deliver the feature I asked for? Is the retention period connected to that use? Can the business explain why it needs the inference, or only why the inference might be valuable?
 
 ## Seeing has limits
 
 My first instinct was that looking closely would change the balance of power. There is truth in that: finding an incorrect profile or an unexpected permission gives me something concrete to challenge.
 
-But a dashboard does not guarantee influence. A company can show me a category and offer no meaningful way to correct it. A deletion button can be hard to find. An export can give me a pile of files without a useful way to move my work elsewhere.
+But a dashboard does not guarantee influence. A company can show me a category and offer no real way to correct it. A deletion button can be hard to find. An export can give me a pile of files without a useful way to move my work elsewhere.
 
-Transparency has to connect to an action the person can take. Otherwise it risks becoming another product surface that reassures them while leaving the underlying relationship intact.
+Transparency has to connect to an action the person can take. Otherwise it risks becoming another product screen that reassures them while leaving the underlying relationship intact.
 
 That is relevant to my own work. A change log in Reframed helps a person inspect a rewrite. It does not prove the rewrite is accurate. A local memory store gives me access to the records. It does not prove the summaries are fair. I need the next part too: rejection, correction, and a way to carry the correction forward.
 

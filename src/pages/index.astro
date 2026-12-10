@@ -8,7 +8,7 @@ const selected = ['forgeframe', 'creature', 'reframed'].map((slug) => projects.f
 const essays = (await getCollection('essays'))
   .filter((e) => e.data.status === 'published')
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 3);
+  .slice(0, 4);
 ---
 
 <Page title="Alexander Campos" description="Empirical AI evaluation, local inference boundaries, and regulated financial operations by Alexander Campos.">
@@ -30,16 +30,22 @@ const essays = (await getCollection('essays'))
     <p class="intro-links"><a href="/work">Work and experience</a><a href="/resume">Resume</a><a href="/about">More about me</a></p>
   </section>
 
-  <section class="home-section" aria-labelledby="current-research">
+  <section class="home-section first-showcase" aria-labelledby="current-research">
     <h2 id="current-research">What I’m thinking about</h2>
-    <div class="writing-list">
-      <a href="/research/assistant-axis-drift" class="entry">
-        <h3>Decomposing longitudinal persona drift on the Assistant Axis</h3>
-        <p>Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.</p>
+    <div class="work-list">
+      <a href="/research/assistant-axis-drift" class="entry research-card">
+        <DitherThumb slug="assistant-axis-drift" button glow />
+        <div>
+          <h3>Decomposing longitudinal persona drift on the Assistant Axis</h3>
+          <p>Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.</p>
+        </div>
       </a>
-      <a href="/research/claims-capacity-collateral" class="entry">
-        <h3>Claims, capacity, and collateral</h3>
-        <p>Following the distance between promised compute, working infrastructure, and the useful work that pays for it, with an interactive impairment scenario model.</p>
+      <a href="/research/claims-capacity-collateral" class="entry research-card">
+        <DitherThumb slug="claims-capacity-collateral" button glow />
+        <div>
+          <h3>Claims, capacity, and collateral</h3>
+          <p>Following the distance between promised compute, working infrastructure, and the useful work that pays for it, with an interactive impairment scenario model.</p>
+        </div>
       </a>
     </div>
     <p class="more"><a href="/research">All research</a></p>
@@ -50,7 +56,7 @@ const essays = (await getCollection('essays'))
     <div class="work-list">
       {selected.map((p) => (
         <a href={`/projects/${p.slug}`} class="entry project-card">
-          <DitherThumb slug={p.slug} />
+          <DitherThumb slug={p.slug} button />
           <div>
             <h3>{p.data.title}</h3>
             <p>{p.data.tagline}</p>
@@ -65,9 +71,12 @@ const essays = (await getCollection('essays'))
     <h2 id="writing">Writing</h2>
     <div class="writing-list">
       {essays.map((e) => (
-        <a href={`/writing/${e.slug}`} class="entry">
-          <h3>{e.data.title}</h3>
-          <p>{e.data.subtitle}</p>
+        <a href={`/writing/${e.slug}`} class="entry writing-card">
+          <DitherThumb slug={e.slug} button />
+          <div>
+            <h3>{e.data.title}</h3>
+            <p>{e.data.subtitle}</p>
+          </div>
         </a>
       ))}
     </div>
@@ -88,18 +97,35 @@ const essays = (await getCollection('essays'))
   .intro-links a, .more a { font-family: var(--mono); font-size: 0.75rem; }
   .home-section { margin-top: 3.3rem; }
   .home-section > h2 { margin: 0 0 1.6rem; font-size: 1.5rem; }
+  .first-showcase {
+    padding-left: 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--gold-accent) 45%, transparent);
+  }
+  .first-showcase > h2 {
+    color: var(--gold-accent);
+  }
   .work-list, .writing-list { display: grid; gap: 1.65rem; }
   .entry { display: block; border: 0; text-decoration: none; }
   .entry h3 { font-size: 1.2rem; margin: 0 0 0.35rem; }
   .entry p { color: var(--white-60); margin: 0; max-width: 63ch; font-size: 1rem; line-height: 1.65; }
   .entry:hover { border: 0; text-decoration: none; }
   .entry:hover h3 { color: var(--gold-accent); }
-  .project-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+  .project-card,
+  .research-card,
+  .writing-card {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: center;
+  }
   .more { margin: 1.25rem 0 0; }
   .closing { max-width: 64ch; }
   @media (max-width: 480px) {
     .home-section { margin-top: 2.6rem; }
-    .project-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
-    .project-card :global(.dither-thumb) { width: 48px; height: 48px; }
+    .first-showcase { padding-left: 0.85rem; }
+    .project-card,
+    .research-card,
+    .writing-card { grid-template-columns: 62px minmax(0, 1fr); gap: 1rem; }
+    :is(.project-card, .research-card, .writing-card) :global(.dither-thumb) { width: 48px; height: 48px; }
   }
 </style>

@@ -18,13 +18,14 @@ import DitherThumb from '../components/DitherThumb.astro';
       <a href="#operations">Operations</a>
       <a href="/projects">All projects</a>
       <a href="/resume">Resume</a>
+      <a href="/alexander-campos-resume.pdf" download>Grab resume (PDF)</a>
     </nav>
 
     <section id="software">
       <h2>Independent software &amp; research</h2>
 
       <div class="build-card">
-        <DitherThumb slug="forgeframe" size={64} />
+        <DitherThumb slug="forgeframe" size={64} button glow />
         <div class="build-body">
           <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
           <p>
@@ -38,7 +39,7 @@ import DitherThumb from '../components/DitherThumb.astro';
       </div>
 
       <div class="build-card">
-        <DitherThumb slug="guardian" size={64} />
+        <DitherThumb slug="assistant-axis-drift" size={64} button glow />
         <div class="build-body">
           <h3><a href="/research/assistant-axis-drift">Model evaluation &amp; interpretability</a></h3>
           <p>
@@ -53,7 +54,7 @@ import DitherThumb from '../components/DitherThumb.astro';
       </div>
 
       <div class="build-card">
-        <DitherThumb slug="reframed" size={64} />
+        <DitherThumb slug="reframed" size={64} button />
         <div class="build-body">
           <h3><a href="/projects/reframed">Reframed</a></h3>
           <p>
@@ -104,7 +105,7 @@ import DitherThumb from '../components/DitherThumb.astro';
   .note { font-size: 0.85rem; color: var(--white-60); margin-top: 1.25rem; }
   .build-card {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 78px minmax(0, 1fr);
     gap: 1.2rem;
     align-items: start;
     margin: 1.85rem 0;
@@ -119,7 +120,7 @@ import DitherThumb from '../components/DitherThumb.astro';
   .ops-list strong { color: var(--glow-hot); font-weight: 600; }
   .work-nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.6rem; font-size: 0.85rem; }
   @media (max-width: 480px) {
-    .build-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
+    .build-card { grid-template-columns: 62px minmax(0, 1fr); gap: 1rem; }
     .build-card :global(.dither-thumb) { width: 48px; height: 48px; }
   }
 </style>

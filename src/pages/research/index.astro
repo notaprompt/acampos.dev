@@ -1,8 +1,10 @@
 ---
 import Page from '../../layouts/Page.astro';
+import DitherThumb from '../../components/DitherThumb.astro';
 
 const studies = [
   {
+    slug: 'assistant-axis-drift',
     href: '/research/assistant-axis-drift',
     title: 'Decomposing longitudinal persona drift on the Assistant Axis',
     meta: 'December 2026 · Pre-registered preprint · Interactive interpretability lab',
@@ -15,6 +17,7 @@ const studies = [
     ],
   },
   {
+    slug: 'claims-capacity-collateral',
     href: '/research/claims-capacity-collateral',
     title: 'Claims, capacity, and collateral',
     meta: 'October 2026 · Working paper · Interactive impairment model',
@@ -46,17 +49,22 @@ const studies = [
 
     <div class="research-list">
       {studies.map((study) => (
-        <section class="research-entry" aria-labelledby={`study-${study.href}`}>
-          <p class="entry-meta">{study.meta}</p>
-          <p class="entry-stats">{study.stats}</p>
-          <h2 id={`study-${study.href}`}>
-            <a href={study.href}>{study.title}</a>
-          </h2>
-          <p>{study.summary}</p>
-          <div class="entry-links">
-            {study.links.map((link) => (
-              <a href={link.href}>{link.label}</a>
-            ))}
+        <section class="research-entry research-card" aria-labelledby={`study-${study.href}`}>
+          <a href={study.href} class="thumb-link" aria-label={study.title}>
+            <DitherThumb slug={study.slug} size={64} button glow />
+          </a>
+          <div class="research-body">
+            <p class="entry-meta">{study.meta}</p>
+            <p class="entry-stats">{study.stats}</p>
+            <h2 id={`study-${study.href}`}>
+              <a href={study.href}>{study.title}</a>
+            </h2>
+            <p>{study.summary}</p>
+            <div class="entry-links">
+              {study.links.map((link) => (
+                <a href={link.href}>{link.label}</a>
+              ))}
+            </div>
           </div>
         </section>
       ))}
@@ -82,7 +90,23 @@ const studies = [
 
   .research-entry {
     border-top: 1px solid var(--glow-line);
-    padding-top: 1.5rem;
+    padding-top: 1.75rem;
+  }
+
+  .research-card {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .thumb-link {
+    display: inline-block;
+    border: 0;
+  }
+
+  .research-body {
+    min-width: 0;
   }
 
   .entry-meta {
@@ -110,11 +134,11 @@ const studies = [
     border: 0;
   }
 
-  .research-entry h2 a:hover {
+  .research-card:hover h2 a {
     color: var(--gold-accent);
   }
 
-  .research-entry > p:not(.entry-meta) {
+  .research-body > p:not(.entry-meta):not(.entry-stats) {
     max-width: 64ch;
     color: var(--white-70);
     margin: 0 0 0.9rem;
@@ -126,5 +150,17 @@ const studies = [
     gap: 0.5rem 1.4rem;
     font-family: var(--mono);
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 480px) {
+    .research-card {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .research-card :global(.dither-thumb) {
+      width: 48px;
+      height: 48px;
+    }
   }
 </style>

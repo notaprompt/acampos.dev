@@ -21,8 +21,8 @@ const statusText = {
 ---
 
 <Page
-  title="projects -- alexander campos"
-  description="Products, personal infrastructure, and experiments by Alexander Campos. What each does, the decisions behind it, and where it stands."
+  title="Projects · Alexander Campos"
+  description="Software, agent infrastructure, evaluation tooling, and prototypes by Alexander Campos."
 >
   <article class="projects">
     <h1>Projects</h1>
@@ -82,8 +82,10 @@ const statusText = {
               <h3><a href={`/projects/${entry.slug}`}>{entry.data.title}</a></h3>
               <p>{entry.data.tagline}</p>
               <div class="project-meta">
+                <span>{statusText[entry.data.status]}</span>
                 {entry.data.repo && <a href={entry.data.repo}>Source</a>}
                 {entry.data.download && <a href={entry.data.download}>Download</a>}
+                <a href={`/projects/${entry.slug}`}>Notes</a>
               </div>
             </li>
           ))}

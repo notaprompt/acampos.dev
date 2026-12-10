@@ -531,7 +531,7 @@
   // ── Spawn Oliver in his room ────────────────────────────────
   function spawnInRoom(name) {
     var isOliver = name.toLowerCase() === 'oliver';
-    var startOpen = window.innerWidth > 1180;
+    var startOpen = window.innerWidth > 1240 && !window.location.pathname.startsWith('/hall');
     var roomOpen = startOpen;
 
     // ── Interaction state flag ──

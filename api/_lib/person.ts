@@ -15,8 +15,20 @@ export const PROJECTS = [
   {
     name: 'ForgeFrame',
     url: 'https://campos.works/projects/forgeframe',
-    description: 'Open-source agent memory over MCP, using SQLite and FTS5. Supports retrieval, use-based strengthening, decay, and protected principles.',
+    description: 'Localhost PII/secret scrubbing proxy, provenance ledger, code-enforced sensitivity rules, and 11-harness memory exporter over MCP.',
     status: 'active',
+  },
+  {
+    name: 'Assistant Axis Drift',
+    url: 'https://campos.works/research/assistant-axis-drift',
+    description: 'Pre-registered multi-turn persona drift audit separating user framing from memory and model updates across 2,359 chats and 1,152 MLX turns.',
+    status: 'shipped',
+  },
+  {
+    name: 'Assay',
+    url: 'https://campos.works/projects/assay',
+    description: 'TypeScript rubric workbench with compiler-enforced authorship guards for adversarial model evaluations.',
+    status: 'shipped',
   },
   {
     name: 'CREATURE',
@@ -29,12 +41,6 @@ export const PROJECTS = [
     url: 'https://reframed.works',
     description: "A live resume tool with several analytical perspectives and signed records of text changes. Its receipts document editing; they do not prove a claim is true.",
     status: 'shipped',
-  },
-  {
-    name: 'DEUCE',
-    url: 'https://campos.works/projects/deuce',
-    description: 'A tennis forecasting experiment that signs forecasts before outcomes are known so calibration can be evaluated. Paper only; no capital at risk.',
-    status: 'active',
   },
 ];
 

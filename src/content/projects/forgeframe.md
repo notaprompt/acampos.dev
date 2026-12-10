@@ -5,7 +5,7 @@ status: "active"
 stack: ["TypeScript", "Node.js", "MCP Protocol", "SQLite", "FTS5", "Ollama", "WebGL2"]
 repo: "https://github.com/notaprompt/forgeframe-mcp"
 updated: 2026-12-09
-order: 2
+order: 1
 screenshots:
   - src: "/images/projects/assistant-axis-drift/fig1_study1_longitudinal.png"
     caption: "Study 1 (anonymized N=1 archive, 2,359 scored conversations): staggered longitudinal Turn-0 shifts across OpenAI and Claude, superimposed attrition-free multi-turn decay, and frozen Qwen3-32B twin counterfactual residuals."

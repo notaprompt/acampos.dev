@@ -1,120 +1,98 @@
 ---
 import Page from '../layouts/Page.astro';
+import DitherThumb from '../components/DitherThumb.astro';
 ---
 
-<Page title="Work — Alexander Campos" description="Independent AI software, evaluation infrastructure, and regulated financial operations, plus a small-business workflow prototype.">
+<Page title="Work · Alexander Campos" description="Independent AI software, model evaluation, and regulated financial operations by Alexander Campos.">
   <article class="work">
     <h1>Work</h1>
-    <p class="lede">From a model response to something someone can use.</p>
+    <p class="lede">Inspectable boundaries across weights, agent runtime, and production controls.</p>
     <p>
-      I build AI products and the infrastructure around them: applications,
-      memory, model routing, and workflows that turn output into a completed
-      job. I’m interested in what becomes practical as intelligence gets cheaper,
-      and what still stands between an answer and a result.
+      I work across regulated financial operations and independent AI systems.
+      Most of what I build tests what breaks once models hold persistent state,
+      talk to external tools, or move into consequential workflows.
     </p>
 
     <nav class="work-nav" aria-label="On this page">
       <a href="#software">Software &amp; research</a>
       <a href="#operations">Operations</a>
-      <a href="#orellana">Orellana</a>
+      <a href="/projects">All projects</a>
       <a href="/resume">Resume</a>
     </nav>
 
     <section id="software">
       <h2>Independent software &amp; research</h2>
-      <div class="build">
-        <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
-        <p>
-          An inference boundary proxy and user-owned memory layer for coding agents
-          (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a>).
-          It scrubs PII and secrets on localhost before requests leave the machine,
-          writes a disk provenance ledger, enforces local-only sensitivity rules in code,
-          and exports persistent context across 11 agent harnesses.
-        </p>
+
+      <div class="build-card">
+        <DitherThumb slug="forgeframe" size={64} />
+        <div class="build-body">
+          <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
+          <p>
+            An inference boundary proxy and user-owned memory layer for coding agents
+            (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a>).
+            It scrubs PII and secrets on localhost before requests leave the machine,
+            writes a disk provenance ledger, enforces local-only sensitivity rules in code,
+            and exports persistent context across 11 agent harnesses.
+          </p>
+        </div>
       </div>
-      <div class="build">
-        <h3><a href="/research/assistant-axis-drift">Model evaluation &amp; interpretability</a></h3>
-        <p>
-          I ran a pre-registered multi-turn persona drift audit across 2,359 scored
-          OpenAI and Claude conversations plus 1,152 public MLX turns, separating
-          user framing from cross-chat memory and model updates. Alongside that research,
-          I write adversarial finance evaluation tasks under contract and built Assay,
-          a TypeScript rubric workbench that enforces human authorship at compile time.
-        </p>
+
+      <div class="build-card">
+        <DitherThumb slug="guardian" size={64} />
+        <div class="build-body">
+          <h3><a href="/research/assistant-axis-drift">Model evaluation &amp; interpretability</a></h3>
+          <p>
+            I ran a pre-registered multi-turn persona drift audit across 2,359 scored
+            OpenAI and Claude conversations plus 1,152 public MLX turns, separating
+            user framing from cross-chat memory and model updates. Alongside that research,
+            I write adversarial finance evaluation tasks under contract and built
+            <a href="https://github.com/notaprompt/assay">Assay</a>, a TypeScript rubric
+            workbench that enforces human authorship at compile time.
+          </p>
+        </div>
       </div>
-      <div class="build">
-        <h3><a href="/projects/reframed">Reframed</a></h3>
-        <p>
-          A resume tool built around a simple concern: useful editing can quietly
-          change what someone meant. It shows the changes so the applicant can
-          decide what stays, and issues a signed record of the text comparison.
-          I built the application, billing, storage, and model routing.
-          The product is live. The next question is repeat use.
-        </p>
+
+      <div class="build-card">
+        <DitherThumb slug="reframed" size={64} />
+        <div class="build-body">
+          <h3><a href="/projects/reframed">Reframed</a></h3>
+          <p>
+            A resume tool built around a direct concern: useful editing can quietly
+            change what someone meant. It shows the changes so the applicant can
+            decide what stays, and issues a signed record of the text comparison.
+            I built the application, billing, storage, and model routing.
+          </p>
+        </div>
       </div>
-      <p><a href="/projects">All projects</a>, including personal experiments and work I’ve parked.</p>
+
+      <p><a href="/projects">All projects</a>, including CREATURE, DEUCE, Assay, Golem, and earlier client prototypes.</p>
     </section>
 
     <section id="operations">
       <h2>Operations background</h2>
-      <p>
-        I own integration standards for 38+ suppliers. I validated system-to-system
-        specifications for approximately 300 maintenance codes and consolidated a
-        roughly 400-page guide covering file layouts, transaction identifiers, and
-        field requirements.
-      </p>
-      <p>
-        I built a monitoring pipeline for 300+ daily file transmissions. It cut
-        manual monitoring by 78% and established two production controls. I also
-        led the rollout of transaction-level monitoring across approximately
-        19 million monthly records, building the SQL logic and delivering
-        QuickSight views for investigating exceptions.
-      </p>
-      <p>
-        When a logic failure affected 20,000+ accounts, I investigated and
-        resolved it using SQL, implemented remediation, and added monitoring.
-      </p>
-      <p class="note">Roles and dates are on <a href="/resume">my resume</a>.</p>
-    </section>
-
-    <section id="orellana">
-      <h2>Orellana Landscaping</h2>
-      <p>
-        Earlier prototype case study: a quoting and invoicing system built for a
-        landscaping business in Virginia. It turns field notes into English
-        proposals (with Spanish aliases for entering service names), handles
-        check-payment recording and recurring invoice runs, and pairs a demo
-        accounting backend with a QuickBooks adapter.
-      </p>
-      <p>
-        The design places payment and financing options right beside the proposal
-        price where a customer decides, gates accounting writes behind preview and
-        confirmation, and makes invoice runs resumable so sent items are never
-        duplicated. Production rollout remains unverified.
-      </p>
+      <ul class="ops-list">
+        <li>
+          <strong>Monitoring &amp; data scale:</strong> Built an automated feed pipeline covering 300+ daily file transmissions (78% drop in manual checks, two production controls) and shipped transaction-level SQL and QuickSight monitoring across ~19 million monthly records.
+        </li>
+        <li>
+          <strong>Supplier standards:</strong> Consolidated a ~400-page integration guide into validated system specifications spanning 38+ external suppliers and ~300 maintenance codes.
+        </li>
+        <li>
+          <strong>Incident remediation:</strong> Isolated and resolved a core SQL logic defect affecting 20,000+ accounts and added recurring exception monitoring.
+        </li>
+      </ul>
+      <p class="note">Full timeline and technical history are on <a href="/resume">my resume</a>.</p>
     </section>
 
     <section>
       <h2>What I’m paying attention to</h2>
       <p>
-        My working thesis is that abundant intelligence moves the scarce part of
-        a business. Prediction, software, and information become easier to produce.
-        Turning them into consequential outcomes still depends on capital, physical
-        infrastructure, data, permissions, distribution, and institutions.
-      </p>
-      <p>
-        I want to build at those conversion points: find a useful capability,
-        understand what keeps it from earning its keep, and build the missing
-        piece. Who controls the capacity, captures the value, and carries the
-        risk matters as much as what the model can do.
-      </p>
-      <p>
-        I’m exploring those questions in
+        Abundant intelligence lowers the cost of generating predictions and code,
+        pushing real leverage toward capital, physical power, permissions, and
+        audit records. I’m mapping those conversion points in
         <a href="/research/claims-capacity-collateral">Claims, capacity, and collateral</a>.
-        The aim is to build things I can understand, own, and make dependable,
-        while leaving the people who use them more capable.
+        If that overlaps with your work, <a href="mailto:alex@campos.works">write to me</a>.
       </p>
-      <p>If that overlaps with something you’re working on, <a href="mailto:alex@campos.works">write to me</a>.</p>
     </section>
   </article>
 </Page>
@@ -123,10 +101,25 @@ import Page from '../layouts/Page.astro';
   .lede { font-size: 1.3rem; line-height: 1.5; color: var(--glow-hot); max-width: 50ch; }
   section { margin-top: 3rem; scroll-margin-top: 3rem; }
   section > h2 { margin-top: 0; }
-  .note { font-size: 0.85rem; color: var(--white-60); }
-  .build { margin: 1.7rem 0; }
-  .build h3 { margin: 0 0 0.5rem; }
-  .build h3 a { color: var(--glow-hot); }
-  .build h3 a:hover { color: var(--gold-accent); }
+  .note { font-size: 0.85rem; color: var(--white-60); margin-top: 1.25rem; }
+  .build-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: start;
+    margin: 1.85rem 0;
+  }
+  .build-body { min-width: 0; }
+  .build-card h3 { margin: 0 0 0.45rem; }
+  .build-card h3 a { color: var(--glow-hot); }
+  .build-card h3 a:hover { color: var(--gold-accent); }
+  .build-body p { margin: 0; color: var(--white-70); }
+  .ops-list { padding-left: 1.2rem; margin: 1.25rem 0 0; display: grid; gap: 0.9rem; }
+  .ops-list li { color: var(--white-70); }
+  .ops-list strong { color: var(--glow-hot); font-weight: 600; }
   .work-nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.6rem; font-size: 0.85rem; }
+  @media (max-width: 480px) {
+    .build-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
+    .build-card :global(.dither-thumb) { width: 48px; height: 48px; }
+  }
 </style>

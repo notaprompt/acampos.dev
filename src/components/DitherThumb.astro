@@ -50,14 +50,14 @@ const text = (marks.captions as Record<string, string>)[slug];
     from { -webkit-mask-position: 0 0; mask-position: 0 0; }
     to { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
   }
-  :is(a, div).project-card:hover .dither-thumb,
-  :is(a, div).project-card:focus-within .dither-thumb,
+  :is(a, div, li):is(.project-card, .project-entry, .build-card):hover .dither-thumb,
+  :is(a, div, li):is(.project-card, .project-entry, .build-card):focus-within .dither-thumb,
   a.project-card:focus-visible .dither-thumb {
     opacity: 1;
     animation: dither-play 1.8s steps(12, jump-none) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    :is(a, div).project-card:hover .dither-thumb,
-    :is(a, div).project-card:focus-within .dither-thumb { animation: none; }
+    :is(a, div, li):is(.project-card, .project-entry, .build-card):hover .dither-thumb,
+    :is(a, div, li):is(.project-card, .project-entry, .build-card):focus-within .dither-thumb { animation: none; }
   }
 </style>

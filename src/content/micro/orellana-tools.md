@@ -3,7 +3,7 @@ title: "Orellana Tools"
 tagline: "A prototype for proposals, invoice preparation, and payment recording for a landscaping business."
 status: "active"
 stack: ["Python", "MCP", "QuickBooks API", "uv", "FastAPI"]
-order: 3
+order: 4
 ---
 
 I built this prototype for Orellana Landscaping in Woodbridge, Virginia, around the work between a field job and getting paid: preparing a proposal, drafting an invoice, and matching a payment to the right balance.

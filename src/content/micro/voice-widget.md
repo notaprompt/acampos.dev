@@ -4,7 +4,7 @@ tagline: "On-device transcription. Click lips, speak, text on clipboard. Audio n
 status: "shipped"
 stack: ["Swift", "whisper.cpp", "macOS"]
 repo: "https://github.com/notaprompt/voice-widget"
-order: 1
+order: 3
 ---
 
 Built it because I got tired of dictation tools that phone home. Floating desktop widget — zipped lips idle on screen. Click to record, ear listens. Click to stop, whisper transcribes locally. Text auto-copies to clipboard. Lips come back.

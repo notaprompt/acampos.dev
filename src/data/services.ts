@@ -114,7 +114,7 @@ export const PARTS: BusinessPart[] = [
       {
         claim:
           'Six years running regulated operations where a missed handoff is an audit finding, not an inconvenience — 300+ daily regulatory transmissions across a $600M+ file exchange network.',
-        evidence: 'Capital One, Senior Process Manager',
+        evidence: 'Top-10 U.S. card issuer, Senior Process Manager',
         href: '/resume',
       },
     ],
@@ -236,7 +236,7 @@ export const PARTS: BusinessPart[] = [
       {
         claim:
           'A monitoring layer I built for a $600M+ regulatory file exchange cut manual monitoring by 78%.',
-        evidence: 'Capital One',
+        evidence: 'Top-10 U.S. card issuer',
         href: '/resume',
       },
     ],
@@ -319,7 +319,7 @@ export const PARTS: BusinessPart[] = [
       {
         claim:
           'Resolved a 20,000+ account logic failure by building an investigative SQL framework, isolating root cause, and documenting the failure taxonomy so it could not recur silently.',
-        evidence: 'Capital One',
+        evidence: 'Top-10 U.S. card issuer',
         href: '/resume',
       },
     ],
@@ -360,7 +360,7 @@ export const PARTS: BusinessPart[] = [
       {
         claim:
           'Automated business reviews across 3 teams and 6 operational vectors; the standardized one-pagers became the department\'s quarterly review format.',
-        evidence: 'Capital One',
+        evidence: 'Top-10 U.S. card issuer',
         href: '/resume',
       },
     ],

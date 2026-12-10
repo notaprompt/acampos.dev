@@ -6,7 +6,7 @@ This personal portfolio contains projects, writing, working research, and a resu
 
 ## Selected projects
 
-ForgeFrame: Open-source agent memory over MCP, using SQLite and FTS5. Supports retrieval, use-based strengthening, decay, and protected principles. Project notes: https://campos.works/projects/forgeframe
+ForgeFrame: Boundary-first agent infrastructure over MCP (`@forgeframe/server`): localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, NREM/REM memory graph, and an 11-harness config exporter. Project notes: https://campos.works/projects/forgeframe
 
 CREATURE: A personal agent system running on one machine: memory, model routing, scheduled jobs, and approval queues. An experiment in making context, permissions, and failures inspectable. Names such as “dreams” describe scheduled maintenance or model-generated associations; they are not evidence of consciousness or independent intent. Project: https://campos.works/projects/creature. The component inventory at https://campos.works/creature is a frozen snapshot from August 10, 2026, with self-reported operating labels and known limitations.
 
@@ -14,7 +14,9 @@ Reframed: A live resume tool with several analytical perspectives and signed rec
 
 Distillery: A phone-to-laptop reading workflow. Shared links are analyzed by a local model against recorded interests and principles; selected material is added to memory. Project notes: https://campos.works/projects/distillery
 
-Orellana Tools: A quoting and accounting prototype for a landscaping business in Virginia, with demo workflows, a QuickBooks adapter, and confirmation before accounting writes. Spanish aliases support service entry; generated proposals are English. Production usage is unverified. Case study: https://campos.works/work#orellana
+Assay: TypeScript evaluation workbench with compiler-enforced authorship boundaries (`Foil`) blocking model-generated text from shipped benchmark fields. Project notes: https://campos.works/projects/assay
+
+Golem: Local MLX activation probing, Assistant Axis projection, and activation capping toolkit on Apple Silicon. Project notes: https://campos.works/projects/golem
 
 DEUCE: A tennis forecasting experiment that signs forecasts before outcomes are known so calibration can be evaluated. Paper only; no capital at risk. The ledger keeps misses available for review alongside correct forecasts. Project notes: https://campos.works/projects/deuce
 

@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 ---
 
-<Page title="resume -- alexander campos" description="Alexander Campos: regulated financial operations, empirical AI evaluation, and local inference infrastructure.">
+<Page title="Resume · Alexander Campos" description="Alexander Campos: regulated financial operations, empirical AI evaluation, and local inference infrastructure.">
   <article class="resume">
     <header class="masthead">
       <h1>Alexander Campos</h1>
@@ -12,8 +12,15 @@ import Page from '../layouts/Page.astro';
         <a href="mailto:alex@campos.works">alex@campos.works</a>
         <a href="https://linkedin.com/in/alexander-d-campos">LinkedIn</a>
         <a href="https://github.com/notaprompt">GitHub</a>
+        <a href="https://x.com/flapfinned">X (@flapfinned)</a>
         <a href="https://campos.works">campos.works</a>
       </p>
+      <nav class="resume-nav" aria-label="Resume sections">
+        <a href="#ai-research">AI &amp; research</a>
+        <a href="#operations-exp">Operations</a>
+        <a href="#skills">Skills</a>
+        <a href="#education">Education</a>
+      </nav>
     </header>
 
     <section class="summary">
@@ -22,7 +29,7 @@ import Page from '../layouts/Page.astro';
       </p>
     </section>
 
-    <section>
+    <section id="ai-research">
       <h2>AI evaluation, research &amp; systems</h2>
       <div class="role">
         <ul>
@@ -34,7 +41,7 @@ import Page from '../layouts/Page.astro';
       </div>
     </section>
 
-    <section>
+    <section id="operations-exp">
       <h2>Operations &amp; financial services experience</h2>
 
       <div class="role">
@@ -46,14 +53,11 @@ import Page from '../layouts/Page.astro';
           <p class="title">Senior Process Manager, Card Operations &amp; Controls</p>
         </div>
         <ul>
-          <li><strong>Monitoring and controls:</strong> Built a monitoring pipeline tracking 300+ daily file transmissions, reducing manual monitoring by 78% and establishing two production controls.</li>
-          <li><strong>Monitoring development:</strong> Identified gaps in file-level tracking and led delivery of transaction-level SQL monitoring across ~19 million monthly records. Defined the roadmap, aligned Data Analytics validation, and shipped QuickSight views for exception investigation.</li>
-          <li><strong>Merger integration testing:</strong> Served as operations SME across five UAT waves (~600 scenarios per wave), interpreting SQL, validating expected core-system results, and identifying defects across QA and production.</li>
-          <li><strong>Supplier integration standards:</strong> Consolidated a ~400-page legacy guide into validated system specifications covering 38+ suppliers, file layouts, transaction identifiers, and ~300 maintenance codes.</li>
-          <li><strong>Root-cause analysis:</strong> Diagnosed and resolved a core SQL logic defect affecting 20,000+ accounts, adding recurring monitoring.</li>
-          <li><strong>QA alignment:</strong> Merged duplicate validation workflows across two internal QA teams and briefed incoming senior leadership during post-merger transition.</li>
-          <li><strong>Incident response:</strong> Led business-side impact assessment after an infrastructure change disrupted cross-team reporting; partnered with Engineering, vendor, and security to build an assessment framework adopted by peer teams.</li>
-          <li><strong>Workflow automation and handoff:</strong> Replaced manual research in sensitive escalations with a 10-point cross-account query, keeping human sign-off and documenting the workflow for team handoff.</li>
+          <li><strong>Automated monitoring &amp; SQL scale:</strong> Built an automated feed pipeline across 300+ daily transmissions (78% drop in manual checks, two production controls) and shipped transaction-level SQL and QuickSight exception monitoring spanning ~19 million monthly records.</li>
+          <li><strong>Merger integration testing:</strong> Served as operations SME across five UAT waves (~600 scenarios per wave), validating core-system SQL results and merging duplicate validation workflows across two internal QA teams for senior leadership.</li>
+          <li><strong>Supplier integration standards:</strong> Consolidated a ~400-page legacy guide into validated system specifications covering 38+ external suppliers, file layouts, transaction identifiers, and ~300 maintenance codes.</li>
+          <li><strong>Root-cause &amp; incident response:</strong> Diagnosed and resolved a core SQL logic defect affecting 20,000+ accounts, and partnered with engineering and security teams on a post-incident impact framework adopted by peer teams.</li>
+          <li><strong>Human-gated escalation automation:</strong> Replaced manual research in sensitive escalations with a 10-point cross-account query while keeping explicit human sign-off and audit documentation.</li>
         </ul>
       </div>
 
@@ -76,7 +80,7 @@ import Page from '../layouts/Page.astro';
       <p class="note">Full employer history and 1-page PDF resume available on request via <a href="mailto:alex@campos.works">alex@campos.works</a>.</p>
     </section>
 
-    <section>
+    <section id="skills">
       <h2>Skills</h2>
 
       <h3>Program &amp; Operations</h3>
@@ -95,7 +99,7 @@ import Page from '../layouts/Page.astro';
       <p class="skills">third-party risk, change control, BSA/AML/KYC, SCRA, TILA/Reg Z, FDCPA/Reg F, NCUA, CFPB</p>
     </section>
 
-    <section>
+    <section id="education">
       <h2>Education &amp; certifications</h2>
       <p>
         <strong>B.S. Business Administration, Management and Operations</strong>, George Mason University, December 2024.
@@ -117,6 +121,8 @@ import Page from '../layouts/Page.astro';
   .subtitle { font-size: 1.1rem; color: var(--white-70); margin-bottom: 0.75rem; }
   .location { color: var(--white-60); font-size: 0.95rem; margin-bottom: 0.25rem; }
   .contact-line { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
+  .resume-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.78rem; }
+  section { scroll-margin-top: 2.5rem; }
   .summary { color: var(--white-70); }
   .resume section + section { margin-top: 3rem; }
   .resume h2 { margin: 0 0 1.5rem; }

@@ -42,14 +42,13 @@ const sections = [
 ];
 ---
 
-<Page title="influences -- alexander campos" description="People whose work shaped how I think about what I build.">
+<Page title="Influences · Alexander Campos" description="People whose work shaped how I think about what I build.">
   <article>
     <h1>Influences</h1>
 
     <p class="influences-intro">
       A few of the people I return to when thinking about systems, responsibility,
-      and how to build. These notes describe what I take from their work, not a claim
-      that they would agree with mine.
+      and how to build. These notes reflect what I take from their work; they carry no claim that they would agree with mine.
     </p>
 
     {sections.map(section => (
@@ -58,9 +57,7 @@ const sections = [
         <ul class="influence-list">
           {section.people.map(person => (
             <li>
-              <strong>{person.name}</strong>
-              <span class="influence-dash">. </span>
-              <span class="influence-note">{person.note}</span>
+              <strong>{person.name}.</strong> <span class="influence-note">{person.note}</span>
             </li>
           ))}
         </ul>

@@ -4,14 +4,14 @@ import DitherThumb from '../components/DitherThumb.astro';
 import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects');
-const selected = ['reframed', 'forgeframe', 'creature'].map((slug) => projects.find((p) => p.slug === slug)!);
+const selected = ['forgeframe', 'creature', 'reframed'].map((slug) => projects.find((p) => p.slug === slug)!);
 const essays = (await getCollection('essays'))
   .filter((e) => e.data.status === 'published')
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
   .slice(0, 3);
 ---
 
-<Page title="Alexander Campos" description="Software, operations, and writing about the systems we depend on. Work and research by Alexander Campos, Virginia.">
+<Page title="Alexander Campos" description="Empirical AI evaluation, local inference boundaries, and regulated financial operations by Alexander Campos.">
   <section class="intro">
     <h1>Alexander Campos</h1>
     <p class="lede">I work on the gap between what software can do and what people can actually use.</p>
@@ -39,7 +39,7 @@ const essays = (await getCollection('essays'))
       </a>
       <a href="/research/claims-capacity-collateral" class="entry">
         <h3>Claims, capacity, and collateral</h3>
-        <p>Following the distance between promised compute, working infrastructure, and the useful work that pays for it — with an interactive impairment scenario model.</p>
+        <p>Following the distance between promised compute, working infrastructure, and the useful work that pays for it, with an interactive impairment scenario model.</p>
       </a>
     </div>
     <p class="more"><a href="/research">All research</a></p>
@@ -75,7 +75,7 @@ const essays = (await getCollection('essays'))
   </section>
 
   <section class="home-section closing">
-    <p>There are also <a href="/work#orellana">tools for a landscaping business</a>, some <a href="/influences">books</a>, and the music playing here. Oliver is the dog.</p>
+    <p>There are also some <a href="/influences">books</a>, the music playing here, and Oliver the dog.</p>
     <p>If something here overlaps with what you’re working on, <a href="mailto:alex@campos.works">write to me</a>.</p>
   </section>
 </Page>

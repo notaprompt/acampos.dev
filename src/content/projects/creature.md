@@ -5,7 +5,7 @@ status: "active"
 stack: ["TypeScript", "Python", "Ollama", "MCP", "SQLite/FTS5", "Local model routing"]
 screenshots: []
 updated: 2026-08-08
-order: 3
+order: 2
 ---
 
 I wanted agents that could carry context between tasks and do useful work on my machine. That meant dealing with permissions, private information, background jobs, and limited compute. CREATURE is the personal system I built around those constraints, using [ForgeFrame](/projects/forgeframe) for memory.

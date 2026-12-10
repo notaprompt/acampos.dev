@@ -1,7 +1,7 @@
 {
   "$schema": "https://agentjson.org/schema/v1.json",
   "version": "2.0",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "name": "Alexander Campos",
   "alternateName": "campos.works",
   "url": "https://campos.works",
@@ -15,8 +15,20 @@
     {
       "name": "ForgeFrame",
       "url": "https://campos.works/projects/forgeframe",
-      "description": "Open-source agent memory over MCP, using SQLite and FTS5. Supports retrieval, use-based strengthening, decay, and protected principles.",
+      "description": "Localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced sensitivity rules, and 11-harness memory exporter over MCP.",
       "status": "active"
+    },
+    {
+      "name": "Assistant Axis Drift",
+      "url": "https://campos.works/research/assistant-axis-drift",
+      "description": "Pre-registered multi-turn persona drift audit separating user framing from memory and model updates across 2,359 chats and 1,152 MLX turns.",
+      "status": "shipped"
+    },
+    {
+      "name": "Assay",
+      "url": "https://campos.works/projects/assay",
+      "description": "TypeScript rubric workbench enforcing human authorship boundaries at compile time for adversarial model evaluations.",
+      "status": "shipped"
     },
     {
       "name": "CREATURE",

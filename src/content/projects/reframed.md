@@ -4,7 +4,7 @@ tagline: "Resume tailoring with two versions, a visible change log, and the appl
 status: "shipped"
 stack: ["Next.js", "TypeScript", "Anthropic", "Neon Postgres", "Upstash Redis", "Stripe", "React PDF"]
 demo: "https://reframed.works"
-order: 1
+order: 3
 screenshots:
   - src: "/images/projects/reframed-landing.jpg"
     caption: "The public product and its sample resume comparison. This is a demonstration of the workflow, not a customer outcome."

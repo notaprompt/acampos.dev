@@ -6,6 +6,7 @@ const studies = [
     href: '/research/assistant-axis-drift',
     title: 'Decomposing longitudinal persona drift on the Assistant Axis',
     meta: 'December 2026 · Pre-registered preprint · Interactive interpretability lab',
+    stats: '2,359 scored chats · 1,152 MLX turns · Zenodo DOI',
     summary:
       'Separating user framing from cross-chat memory and closed-model updates across a 21-month cross-provider archive, and testing Activation Capping slope leakage across 1,152 live multi-turn benchmark turns.',
     links: [
@@ -17,8 +18,9 @@ const studies = [
     href: '/research/claims-capacity-collateral',
     title: 'Claims, capacity, and collateral',
     meta: 'October 2026 · Working paper · Interactive impairment model',
+    stats: '36-month cashflow sensitivity · 6 project states',
     summary:
-      'Following the distance between financial commitments to compute, working infrastructure, and cash earned from useful work — with an interactive 36-month cash sensitivity model for power delays, utilization, and realized pricing.',
+      'Following the distance between financial commitments to compute, working infrastructure, and cash earned from useful work, with an interactive 36-month cash sensitivity model for power delays, utilization, and realized pricing.',
     links: [
       { href: '/research/claims-capacity-collateral', label: 'Read working paper' },
       { href: '/research/claims-capacity-collateral#impairment-scenarios', label: 'Open impairment model' },
@@ -28,14 +30,17 @@ const studies = [
 ---
 
 <Page
-  title="research -- alexander campos"
+  title="Research · Alexander Campos"
   description="Working research and interactive instruments on AI interpretability, longitudinal model behavior, and compute economics by Alexander Campos."
 >
   <article class="research-index">
     <header class="research-header">
       <h1>Research</h1>
       <p class="lede">
-        Empirical audits and working models on the systems around AI: where model behavior drifts once context becomes stateful, and where compute commitments meet physical and financial limits.
+        Two active lines of inquiry right now: measuring how long chats, memory edits,
+        and model updates bend persona stability over months, and tracing how
+        compute contracts hit substations, utilization, and financing clocks. Both
+        studies ship with interactive tools so you can test the numbers yourself.
       </p>
     </header>
 
@@ -43,6 +48,7 @@ const studies = [
       {studies.map((study) => (
         <section class="research-entry" aria-labelledby={`study-${study.href}`}>
           <p class="entry-meta">{study.meta}</p>
+          <p class="entry-stats">{study.stats}</p>
           <h2 id={`study-${study.href}`}>
             <a href={study.href}>{study.title}</a>
           </h2>
@@ -83,7 +89,14 @@ const studies = [
     font-family: var(--mono);
     font-size: 0.72rem;
     color: var(--white-45);
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.25rem;
+  }
+
+  .entry-stats {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--gold-accent);
+    margin: 0 0 0.55rem;
   }
 
   .research-entry h2 {

@@ -131,7 +131,7 @@
   var audioCtx = null;
   var analyser = null;
   var sourceNode = null;
-  var panelOpen = window.innerWidth > 1180;
+  var panelOpen = window.innerWidth > 1240 && !window.location.pathname.startsWith('/hall');
   var startOpen = panelOpen;
   var peaks = [];
   var peakDecay = [];
@@ -2002,8 +2002,6 @@
   }
 
   fetchWeather();
-  fetchStock();
-  setInterval(fetchStock, 60000);
 
   // ── Init — never interrupt audio that's already playing ──
   // Detect if audio is already loaded with a src (playing OR paused mid-track)

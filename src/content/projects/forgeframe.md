@@ -3,7 +3,7 @@ title: "ForgeFrame"
 tagline: "Persistent memory for agents, with local storage, retrieval, and a record of where context came from."
 status: "active"
 stack: ["TypeScript", "Node.js", "MCP Protocol", "SQLite", "FTS5", "Ollama", "WebGL2"]
-repo: "https://www.npmjs.com/package/@forgeframe/server"
+repo: "https://github.com/notaprompt/forgeframe-mcp"
 updated: 2026-12-09
 order: 2
 screenshots:
@@ -23,7 +23,7 @@ ForgeFrame started as the local memory layer I built to make that context manage
 
 ## Earlier architecture
 
-I first built the store on SQLite and full-text search so every memory record and its source stayed inspectable on disk. Local embeddings handled semantic lookup, with keyword search as a fallback, exposed over MCP as [@forgeframe/server](https://www.npmjs.com/package/@forgeframe/server).
+I first built the store on SQLite and full-text search so every memory record and its source stayed inspectable on disk. Local embeddings handled semantic lookup, with keyword search as a fallback, exposed over MCP as [@forgeframe/server](https://www.npmjs.com/package/@forgeframe/server) (source on [GitHub](https://github.com/notaprompt/forgeframe-mcp)).
 
 From the start, memories lost strength over time and gained strength when retrieved together. Principles and voice references stayed exempt from decay so background jobs could not wipe durable rules.
 

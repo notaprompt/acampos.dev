@@ -23,23 +23,35 @@ import Page from '../layouts/Page.astro';
     </section>
 
     <section>
-      <h2>Experience</h2>
+      <h2>AI evaluation, research &amp; systems</h2>
+      <div class="role">
+        <ul>
+          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/papers/assistant-axis-drift.pdf">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25028742">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
+          <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
+          <li><strong>Inference boundary, provenance &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter (Hermes, OpenCode, OpenClaw, Amp, fx, Pi, omp, Claude Code, Codex, Gemini CLI, Cursor), paired with <a href="https://github.com/notaprompt/creature-dreams">creature-dreams</a>, <a href="https://github.com/notaprompt/golem">Golem</a>, <a href="https://github.com/notaprompt/vaultql">VaultQL</a>, <a href="https://github.com/notaprompt/guardian">Guardian</a>, and solo full-stack app <a href="https://reframed.works">Reframed</a> (Next.js, TypeScript, Postgres).</li>
+          <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Operations &amp; financial services experience</h2>
 
       <div class="role">
         <div class="role-header">
           <div class="role-top">
-            <h3 class="org">Capital One</h3>
-            <span class="dates">Richmond, VA · June 2025 - Present</span>
+            <h3 class="org">Top-10 U.S. Card Issuer</h3>
+            <span class="dates">Virginia · June 2025 - Present</span>
           </div>
-          <p class="title">Senior Process Manager, Card Legal Recoveries Operations</p>
+          <p class="title">Senior Process Manager, Card Operations &amp; Controls</p>
         </div>
         <ul>
           <li><strong>Monitoring and controls:</strong> Built a monitoring pipeline tracking 300+ daily file transmissions, reducing manual monitoring by 78% and establishing two production controls.</li>
           <li><strong>Monitoring development:</strong> Identified gaps in file-level tracking and led delivery of transaction-level SQL monitoring across ~19 million monthly records. Defined the roadmap, aligned Data Analytics validation, and shipped QuickSight views for exception investigation.</li>
-          <li><strong>Discover integration testing:</strong> Served as Legal Recoveries SME across five UAT waves (~600 scenarios per wave), interpreting SQL, validating expected core-system results, and identifying defects across QA and production.</li>
+          <li><strong>Merger integration testing:</strong> Served as operations SME across five UAT waves (~600 scenarios per wave), interpreting SQL, validating expected core-system results, and identifying defects across QA and production.</li>
           <li><strong>Supplier integration standards:</strong> Consolidated a ~400-page legacy guide into validated system specifications covering 38+ suppliers, file layouts, transaction identifiers, and ~300 maintenance codes.</li>
           <li><strong>Root-cause analysis:</strong> Diagnosed and resolved a core SQL logic defect affecting 20,000+ accounts, adding recurring monitoring.</li>
-          <li><strong>QA alignment:</strong> Merged duplicate validation workflows across two internal QA teams and briefed incoming Discover senior leadership during merger transition.</li>
+          <li><strong>QA alignment:</strong> Merged duplicate validation workflows across two internal QA teams and briefed incoming senior leadership during post-merger transition.</li>
           <li><strong>Incident response:</strong> Led business-side impact assessment after an infrastructure change disrupted cross-team reporting; partnered with Engineering, vendor, and security to build an assessment framework adopted by peer teams.</li>
           <li><strong>Workflow automation and handoff:</strong> Replaced manual research in sensitive escalations with a 10-point cross-account query, keeping human sign-off and documenting the workflow for team handoff.</li>
         </ul>
@@ -61,18 +73,7 @@ import Page from '../layouts/Page.astro';
         </ul>
       </div>
 
-    </section>
-
-    <section>
-      <h2>AI evaluation, research &amp; systems</h2>
-      <div class="role">
-        <ul>
-          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/papers/assistant-axis-drift.pdf">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25028742">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
-          <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
-          <li><strong>Inference boundary, provenance &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter (Hermes, OpenCode, OpenClaw, Amp, fx, Pi, omp, Claude Code, Codex, Gemini CLI, Cursor), paired with <a href="https://github.com/notaprompt/creature-dreams">creature-dreams</a>, <a href="https://github.com/notaprompt/golem">Golem</a>, <a href="https://github.com/notaprompt/vaultql">VaultQL</a>, <a href="https://github.com/notaprompt/guardian">Guardian</a>, and solo full-stack app <a href="https://reframed.works">Reframed</a> (Next.js, TypeScript, Postgres).</li>
-          <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>
-        </ul>
-      </div>
+      <p class="note">Full employer history and 1-page PDF resume available on request via <a href="mailto:alex@campos.works">alex@campos.works</a>.</p>
     </section>
 
     <section>
@@ -129,4 +130,5 @@ import Page from '../layouts/Page.astro';
   .role strong { color: var(--glow-hot); font-weight: 600; }
   .resume h3:not(.org) { font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
   .skills { color: var(--white-70); margin-bottom: 1rem; }
+  .note { font-size: 0.9rem; color: var(--white-60); margin-top: 1rem; }
 </style>

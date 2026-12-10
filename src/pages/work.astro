@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 ---
 
-<Page title="Work — Alexander Campos" description="Independent software, agent infrastructure, and a landscaping workflow prototype, informed by a background delivering systems in regulated finance.">
+<Page title="Work — Alexander Campos" description="Independent AI software, evaluation infrastructure, and regulated financial operations, plus a small-business workflow prototype.">
   <article class="work">
     <h1>Work</h1>
     <p class="lede">From a model response to something someone can use.</p>
@@ -14,14 +14,34 @@ import Page from '../layouts/Page.astro';
     </p>
 
     <nav class="work-nav" aria-label="On this page">
-      <a href="#software">Software</a>
-      <a href="#orellana">Orellana</a>
+      <a href="#software">Software &amp; research</a>
       <a href="#operations">Operations</a>
+      <a href="#orellana">Orellana</a>
       <a href="/resume">Resume</a>
     </nav>
 
     <section id="software">
-      <h2>Independent software</h2>
+      <h2>Independent software &amp; research</h2>
+      <div class="build">
+        <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
+        <p>
+          An inference boundary proxy and user-owned memory layer for coding agents
+          (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a>).
+          It scrubs PII and secrets on localhost before requests leave the machine,
+          writes a disk provenance ledger, enforces local-only sensitivity rules in code,
+          and exports persistent context across 11 agent harnesses.
+        </p>
+      </div>
+      <div class="build">
+        <h3><a href="/research/assistant-axis-drift">Model evaluation &amp; interpretability</a></h3>
+        <p>
+          I ran a pre-registered multi-turn persona drift audit across 2,359 scored
+          OpenAI and Claude conversations plus 1,152 public MLX turns, separating
+          user framing from cross-chat memory and model updates. Alongside that research,
+          I write adversarial finance evaluation tasks under contract and built Assay,
+          a TypeScript rubric workbench that enforces human authorship at compile time.
+        </p>
+      </div>
       <div class="build">
         <h3><a href="/projects/reframed">Reframed</a></h3>
         <p>
@@ -32,55 +52,7 @@ import Page from '../layouts/Page.astro';
           The product is live. The next question is repeat use.
         </p>
       </div>
-      <div class="build">
-        <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
-        <p>
-          Open-source memory software for agents. It stores records locally,
-          tracks their origin, and changes retrieval priority with use and time.
-          I use it in my own tools and publish the code so other people can
-          inspect it and run it themselves.
-        </p>
-      </div>
-      <div class="build">
-        <h3>Model routing and evaluation</h3>
-        <p>
-          I route requests across models and providers, with fallbacks when one
-          fails. Picking a cheaper model only helps if it still completes the
-          task: retries, review, and bad output belong in the cost calculation.
-          I also do paid adversarial evaluation work in finance, designing cases
-          and rubrics that distinguish plausible answers from defensible ones.
-        </p>
-      </div>
       <p><a href="/projects">All projects</a>, including personal experiments and work I’ve parked.</p>
-    </section>
-
-    <section id="orellana">
-      <h2>Orellana Landscaping</h2>
-      <p>
-        I built a quoting and invoicing prototype for a landscaping business
-        in Woodbridge, Virginia. The problem was the work between a job in the
-        field, a proposal, and a clean invoice in the books.
-      </p>
-      <p>
-        The prototype turns field notes into a proposal and supports invoice
-        creation, check-payment recording, and recurring invoice runs. There is
-        a demo accounting backend and an adapter for QuickBooks. Spanish aliases
-        help enter service names; the generated proposals are currently in English.
-      </p>
-      <h3>A small change to the proposal</h3>
-      <p>
-        I put payment options and a financing application link beside the price
-        in the proposal. That information is useful while someone is deciding
-        whether to take the job. Hiding it on an invoice means it arrives after
-        the decision it could have helped.
-      </p>
-      <h3>What makes it usable</h3>
-      <p>
-        Accounting writes require a preview and confirmation. Invoice runs can
-        resume after an interruption and skip items already sent. Those are
-        implemented safeguards. Production use and an effect on sales remain
-        unverified; this is a prototype case study.
-      </p>
     </section>
 
     <section id="operations">
@@ -103,6 +75,23 @@ import Page from '../layouts/Page.astro';
         resolved it using SQL, implemented remediation, and added monitoring.
       </p>
       <p class="note">Roles and dates are on <a href="/resume">my resume</a>.</p>
+    </section>
+
+    <section id="orellana">
+      <h2>Orellana Landscaping</h2>
+      <p>
+        Earlier prototype case study: a quoting and invoicing system built for a
+        landscaping business in Virginia. It turns field notes into English
+        proposals (with Spanish aliases for entering service names), handles
+        check-payment recording and recurring invoice runs, and pairs a demo
+        accounting backend with a QuickBooks adapter.
+      </p>
+      <p>
+        The design places payment and financing options right beside the proposal
+        price where a customer decides, gates accounting writes behind preview and
+        confirmation, and makes invoice runs resumable so sent items are never
+        duplicated. Production rollout remains unverified.
+      </p>
     </section>
 
     <section>

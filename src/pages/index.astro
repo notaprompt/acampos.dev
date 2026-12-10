@@ -1,6 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import DitherThumb from '../components/DitherThumb.astro';
+import PdfPreview from '../components/PdfPreview.astro';
 import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects');
@@ -33,13 +34,27 @@ const essays = (await getCollection('essays'))
   <section class="home-section first-showcase" aria-labelledby="current-research">
     <h2 id="current-research">What I’m thinking about</h2>
     <div class="work-list">
-      <a href="/research/assistant-axis-drift" class="entry research-card">
-        <DitherThumb slug="assistant-axis-drift" button glow />
-        <div>
-          <h3>Decomposing longitudinal persona drift on the Assistant Axis</h3>
-          <p>Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.</p>
+      <div class="research-item-group">
+        <a href="/research/assistant-axis-drift" class="entry research-card">
+          <DitherThumb slug="assistant-axis-drift" button glow />
+          <div>
+            <h3>Decomposing longitudinal persona drift on the Assistant Axis</h3>
+            <p>Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.</p>
+          </div>
+        </a>
+        <div class="home-inline-preview">
+          <PdfPreview
+            id="home-preprint-preview"
+            title="Decomposing Longitudinal Persona Drift on the Assistant Axis"
+            summaryLabel="Read full 14-page preprint inline"
+            pdfUrl="/papers/assistant-axis-drift.pdf"
+            pagesDir="/papers/pages/assistant-axis-drift"
+            pageCount={14}
+            collapsible={true}
+            defaultOpen={false}
+          />
         </div>
-      </a>
+      </div>
       <a href="/research/claims-capacity-collateral" class="entry research-card">
         <DitherThumb slug="claims-capacity-collateral" button glow />
         <div>
@@ -118,6 +133,7 @@ const essays = (await getCollection('essays'))
     gap: 1.2rem;
     align-items: center;
   }
+  .home-inline-preview { margin-left: calc(64px + 1.2rem); margin-top: 0.45rem; }
   .more { margin: 1.25rem 0 0; }
   .closing { max-width: 64ch; }
   @media (max-width: 480px) {
@@ -127,5 +143,6 @@ const essays = (await getCollection('essays'))
     .research-card,
     .writing-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
     :is(.project-card, .research-card, .writing-card) :global(.dither-thumb) { width: 48px; height: 48px; }
+    .home-inline-preview { margin-left: 0; }
   }
 </style>

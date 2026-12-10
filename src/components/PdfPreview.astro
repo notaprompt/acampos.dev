@@ -1,0 +1,481 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  summaryLabel?: string;
+  pdfUrl: string;
+  pagesDir: string;
+  pageCount: number;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+}
+
+const {
+  id = 'pdf-preview',
+  title,
+  pdfUrl,
+  pagesDir,
+  pageCount,
+  summaryLabel = `Preview full PDF inline (${pageCount} ${pageCount === 1 ? 'page' : 'pages'})`,
+  collapsible = false,
+  defaultOpen = true,
+} = Astro.props;
+
+const pages = Array.from({ length: pageCount }, (_, i) => {
+  const num = String(i + 1).padStart(2, '0');
+  return {
+    index: i + 1,
+    num,
+    url: `${pagesDir}/page-${num}.webp`,
+  };
+});
+
+const deferImages = collapsible && !defaultOpen;
+---
+
+<div class="pdf-preview-root" id={id} data-pdf-preview data-page-count={pageCount}>
+  {collapsible ? (
+    <details class="pdf-drawer" open={defaultOpen ? true : undefined}>
+      <summary class="pdf-drawer-summary">
+        <span class="summary-caret" aria-hidden="true">▸</span>
+        <span class="summary-text">{summaryLabel}</span>
+        <span class="summary-badge">{pageCount} {pageCount === 1 ? 'page' : 'pages'} · inline</span>
+      </summary>
+      <div class="pdf-frame" data-pdf-frame>
+        <div class="pdf-toolbar" role="toolbar" aria-label={`${title} reader controls`}>
+          <div class="toolbar-left">
+            <span class="doc-title" title={title}>{title}</span>
+            {pageCount > 1 && (
+              <div class="page-controls">
+                <button type="button" class="tool-btn" data-pdf-prev aria-label="Previous page">‹</button>
+                <label class="sr-only" for={`${id}-select`}>Jump to page</label>
+                <select id={`${id}-select`} class="page-select" data-pdf-select>
+                  {pages.map((p) => (
+                    <option value={p.index}>Page {p.index} / {pageCount}</option>
+                  ))}
+                </select>
+                <button type="button" class="tool-btn" data-pdf-next aria-label="Next page">›</button>
+              </div>
+            )}
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="tool-btn" data-pdf-zoom aria-pressed="false">Zoom +</button>
+            <button type="button" class="tool-btn" data-pdf-expand aria-pressed="false">Expand</button>
+            <a href={pdfUrl} target="_blank" rel="noopener" class="tool-link">Open PDF ↗</a>
+            <a href={pdfUrl} download class="tool-link muted-link">Save</a>
+          </div>
+        </div>
+
+        <div class="pdf-stage" data-pdf-stage tabindex="0" aria-label={`${title} pages`}>
+          {pages.map((p) => (
+            <figure class="pdf-sheet" data-page={p.index}>
+              <img
+                src={deferImages ? undefined : p.url}
+                data-src={deferImages ? p.url : undefined}
+                alt={`${title} — Page ${p.index} of ${pageCount}`}
+                loading={p.index <= 2 && !deferImages ? 'eager' : 'lazy'}
+                decoding="async"
+                width="1530"
+                height="1980"
+              />
+              {pageCount > 1 && (
+                <figcaption class="sheet-folio">Page {p.index} of {pageCount}</figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </details>
+  ) : (
+    <div class="pdf-frame" data-pdf-frame>
+      <div class="pdf-toolbar" role="toolbar" aria-label={`${title} reader controls`}>
+        <div class="toolbar-left">
+          <span class="doc-title" title={title}>{title}</span>
+          {pageCount > 1 && (
+            <div class="page-controls">
+              <button type="button" class="tool-btn" data-pdf-prev aria-label="Previous page">‹</button>
+              <label class="sr-only" for={`${id}-select`}>Jump to page</label>
+              <select id={`${id}-select`} class="page-select" data-pdf-select>
+                {pages.map((p) => (
+                  <option value={p.index}>Page {p.index} / {pageCount}</option>
+                ))}
+              </select>
+              <button type="button" class="tool-btn" data-pdf-next aria-label="Next page">›</button>
+            </div>
+          )}
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="tool-btn" data-pdf-zoom aria-pressed="false">Zoom +</button>
+          <button type="button" class="tool-btn" data-pdf-expand aria-pressed="false">Expand</button>
+          <a href={pdfUrl} target="_blank" rel="noopener" class="tool-link">Open PDF ↗</a>
+          <a href={pdfUrl} download class="tool-link muted-link">Save</a>
+        </div>
+      </div>
+
+      <div class="pdf-stage" data-pdf-stage tabindex="0" aria-label={`${title} pages`}>
+        {pages.map((p) => (
+          <figure class="pdf-sheet" data-page={p.index}>
+            <img
+              src={p.url}
+              alt={`${title} — Page ${p.index} of ${pageCount}`}
+              loading={p.index <= 2 ? 'eager' : 'lazy'}
+              decoding="async"
+              width="1530"
+              height="1980"
+            />
+            {pageCount > 1 && (
+              <figcaption class="sheet-folio">Page {p.index} of {pageCount}</figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+  function initPdfPreviews() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-pdf-preview]');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const drawer = root.querySelector<HTMLDetailsElement>('details.pdf-drawer');
+      const frame = root.querySelector<HTMLElement>('[data-pdf-frame]');
+      const stage = root.querySelector<HTMLElement>('[data-pdf-stage]');
+      const select = root.querySelector<HTMLSelectElement>('[data-pdf-select]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-pdf-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-pdf-next]');
+      const zoomBtn = root.querySelector<HTMLButtonElement>('[data-pdf-zoom]');
+      const expandBtn = root.querySelector<HTMLButtonElement>('[data-pdf-expand]');
+      const pageCount = Number(root.dataset.pageCount || '1');
+      if (!frame || !stage) return;
+
+      const hydrateDeferredImages = () => {
+        stage.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+          const url = img.getAttribute('data-src');
+          if (url) {
+            img.src = url;
+            img.removeAttribute('data-src');
+          }
+        });
+      };
+
+      if (drawer) {
+        if (drawer.open) hydrateDeferredImages();
+        drawer.addEventListener('toggle', () => {
+          if (drawer.open) hydrateDeferredImages();
+        });
+      }
+
+      const checkHashOpen = () => {
+        if (window.location.hash === `#${root.id}` && drawer && !drawer.open) {
+          drawer.open = true;
+          hydrateDeferredImages();
+        }
+      };
+      checkHashOpen();
+      window.addEventListener('hashchange', checkHashOpen);
+
+      let currentPage = 1;
+      const scrollToPage = (targetPage: number) => {
+        const clamped = Math.max(1, Math.min(pageCount, targetPage));
+        const sheet = stage.querySelector<HTMLElement>(`[data-page="${clamped}"]`);
+        if (!sheet) return;
+        currentPage = clamped;
+        if (select) select.value = String(clamped);
+        const top = sheet.offsetTop - stage.offsetTop - 12;
+        stage.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      };
+
+      prevBtn?.addEventListener('click', () => scrollToPage(currentPage - 1));
+      nextBtn?.addEventListener('click', () => scrollToPage(currentPage + 1));
+      select?.addEventListener('change', () => scrollToPage(Number(select.value)));
+
+      if (pageCount > 1 && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            let best: { page: number; ratio: number } | null = null;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const pg = Number((entry.target as HTMLElement).dataset.page || '1');
+                if (!best || entry.intersectionRatio > best.ratio) {
+                  best = { page: pg, ratio: entry.intersectionRatio };
+                }
+              }
+            }
+            if (best) {
+              currentPage = best.page;
+              if (select && document.activeElement !== select) {
+                select.value = String(best.page);
+              }
+            }
+          },
+          { root: stage, threshold: [0.25, 0.5, 0.75] }
+        );
+        stage.querySelectorAll<HTMLElement>('.pdf-sheet').forEach((sheet) => observer.observe(sheet));
+      }
+
+      zoomBtn?.addEventListener('click', () => {
+        const zoomed = frame.classList.toggle('is-zoomed');
+        zoomBtn.setAttribute('aria-pressed', String(zoomed));
+        zoomBtn.textContent = zoomed ? 'Fit' : 'Zoom +';
+      });
+
+      const setExpanded = (expanded: boolean) => {
+        frame.classList.toggle('is-expanded', expanded);
+        document.body.style.overflow = expanded ? 'hidden' : '';
+        if (expandBtn) {
+          expandBtn.setAttribute('aria-pressed', String(expanded));
+          expandBtn.textContent = expanded ? 'Close ✕' : 'Expand';
+        }
+      };
+
+      expandBtn?.addEventListener('click', () => {
+        setExpanded(!frame.classList.contains('is-expanded'));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && frame.classList.contains('is-expanded')) {
+          setExpanded(false);
+        }
+      });
+    });
+  }
+
+  initPdfPreviews();
+  document.addEventListener('astro:page-load', initPdfPreviews);
+</script>
+
+<style>
+  .pdf-preview-root {
+    margin: 1.15rem 0 1.5rem;
+  }
+
+  .pdf-drawer {
+    border: 1px solid var(--glow-line);
+    border-radius: 6px;
+    background: var(--depth-1);
+    overflow: hidden;
+  }
+
+  .pdf-drawer-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--gold-accent);
+    user-select: none;
+    transition: background 140ms ease;
+  }
+
+  .pdf-drawer-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pdf-drawer-summary:hover {
+    background: var(--glow-dim);
+  }
+
+  .summary-caret {
+    display: inline-block;
+    transition: transform 160ms ease;
+    color: var(--gold-accent);
+  }
+
+  .pdf-drawer[open] > .pdf-drawer-summary {
+    border-bottom: 1px solid var(--glow-line);
+  }
+
+  .pdf-drawer[open] > .pdf-drawer-summary .summary-caret {
+    transform: rotate(90deg);
+  }
+
+  .summary-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .summary-badge {
+    color: var(--white-45);
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .pdf-frame {
+    border: 1px solid var(--glow-line);
+    border-radius: 6px;
+    background: var(--depth-1);
+    overflow: hidden;
+  }
+
+  .pdf-drawer .pdf-frame {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pdf-frame.is-expanded {
+    position: fixed;
+    inset: 2.5vh 2.5vw;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--gold-accent);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.82);
+    background: var(--void);
+  }
+
+  .pdf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--depth-2);
+    border-bottom: 1px solid var(--glow-line);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+  }
+
+  .toolbar-left,
+  .toolbar-right,
+  .page-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .doc-title {
+    color: var(--white-70);
+    max-width: 26ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-btn,
+  .page-select {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--glow-hot);
+    background: var(--depth-3);
+    border: 1px solid var(--glow-line);
+    border-radius: 4px;
+    padding: 0.22rem 0.52rem;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+
+  .tool-btn:hover,
+  .page-select:hover {
+    border-color: var(--gold-accent);
+    color: var(--gold-accent);
+  }
+
+  .tool-link {
+    color: var(--gold-accent);
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--gold-accent) 42%, transparent);
+    border-radius: 4px;
+    padding: 0.2rem 0.52rem;
+    line-height: 1.3;
+  }
+
+  .tool-link:hover {
+    background: color-mix(in srgb, var(--gold-accent) 14%, transparent);
+    border-color: var(--gold-accent);
+  }
+
+  .muted-link {
+    color: var(--white-60);
+    border-color: var(--glow-line);
+  }
+
+  .pdf-stage {
+    max-height: 78vh;
+    overflow: auto;
+    padding: 1rem;
+    background: var(--depth-1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pdf-frame.is-expanded .pdf-stage {
+    max-height: none;
+    flex: 1;
+    padding: 1.4rem;
+  }
+
+  .pdf-sheet {
+    margin: 0;
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .pdf-frame.is-expanded .pdf-sheet {
+    max-width: 960px;
+  }
+
+  .pdf-frame.is-zoomed .pdf-stage {
+    align-items: flex-start;
+  }
+
+  .pdf-frame.is-zoomed .pdf-sheet {
+    width: 138%;
+    max-width: none;
+  }
+
+  .pdf-sheet img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+    background: #ffffff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+  }
+
+  .sheet-folio {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--white-45);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 600px) {
+    .doc-title {
+      display: none;
+    }
+    .pdf-stage {
+      padding: 0.55rem;
+      max-height: 72vh;
+    }
+    .pdf-frame.is-expanded {
+      inset: 0;
+      border-radius: 0;
+    }
+  }
+</style>

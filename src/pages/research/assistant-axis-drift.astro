@@ -1,6 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
+import PdfPreview from '../../components/PdfPreview.astro';
 ---
 
 <Page
@@ -10,7 +11,7 @@ import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
 >
   <article class="research">
     <header class="research-header">
-      <p class="research-meta"><a href="/research">Research</a> · Pre-registered study (SHA-256: <code>d38c7fff</code>) · <a href="https://doi.org/10.5281/zenodo.25028742">DOI: 10.5281/zenodo.25028742</a> · <a href="/papers/assistant-axis-drift.pdf">Read 14-page PDF</a> · <a href="/projects/forgeframe">ForgeFrame context</a></p>
+      <p class="research-meta"><a href="/research">Research</a> · Pre-registered study (SHA-256: <code>d38c7fff</code>) · <a href="https://doi.org/10.5281/zenodo.25028742">DOI: 10.5281/zenodo.25028742</a> · <a href="#pdf-preview">Read 14-page PDF inline</a> · <a href="/projects/forgeframe">ForgeFrame context</a></p>
       <h1>Decomposing longitudinal persona drift on the Assistant Axis</h1>
       <p class="lede">
         As AI regulation commoditizes into single-turn compliance checklists, the actual failure modes move into state: persistent cross-chat memory and multi-turn conversational drift.
@@ -79,13 +80,24 @@ import AssistantAxisLab from '../../components/AssistantAxisLab.astro';
       </div>
     </details>
 
+    <h2 id="full-preprint">Full 14-page preprint</h2>
+    <PdfPreview
+      id="pdf-preview"
+      title="Decomposing Longitudinal Persona Drift on the Assistant Axis (14 pages)"
+      pdfUrl="/papers/assistant-axis-drift.pdf"
+      pagesDir="/papers/pages/assistant-axis-drift"
+      pageCount={14}
+      collapsible={false}
+    />
+
     <h2>Boundaries of the evidence</h2>
     <p>
       Study 1 comes from a single anonymized user (N = 1) scored via text-induced projections in frozen <code>Qwen3-32B</code>. Exported histories omit temporary and incognito sessions, so separating server-side weights from cross-chat memory injection requires controlled memory-off API audits. Study 2 calibrated capping floors locally on Lu et al.'s two published normal-assistant transcripts instead of their full-rollout tensor, and spans 2025–2026 dense and MoE models strictly within the Qwen family.
     </p>
 
     <nav class="research-nav" aria-label="Related">
-      <a href="/papers/assistant-axis-drift.pdf">Download full 14-page preprint (PDF)</a>
+      <a href="#pdf-preview">Read 14-page preprint above</a>
+      <a href="/papers/assistant-axis-drift.pdf" target="_blank" rel="noopener">Open raw PDF ↗</a>
       <a href="https://doi.org/10.5281/zenodo.25028742">Zenodo archive (DOI: 10.5281/zenodo.25028742)</a>
       <a href="/research">All research</a>
       <a href="/research/claims-capacity-collateral">Claims, capacity, and collateral</a>

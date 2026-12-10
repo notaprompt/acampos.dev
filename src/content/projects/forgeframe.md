@@ -1,6 +1,6 @@
 ---
 title: "ForgeFrame"
-tagline: "Persistent memory for agents, with local storage, retrieval, and a record of where context came from."
+tagline: "Your agents remember, and you can prove what they sent: local PII scrubbing proxy, code-enforced sensitivity rules, and user-owned memory."
 status: "active"
 stack: ["TypeScript", "Node.js", "MCP Protocol", "SQLite", "FTS5", "Ollama", "WebGL2"]
 repo: "https://github.com/notaprompt/forgeframe-mcp"
@@ -17,9 +17,9 @@ screenshots:
     caption: "Post-registration validation shields: dual-judge blind behavioral rubric (QWK = 0.939, ROC-AUC = 0.970 at -35.0) and neutral-reply specificity control showing 78-91% of drift originates in generated assistant replies."
 ---
 
-An agent that loses context between sessions makes the user repeat the work of explaining a project. Saving every conversation helps with recall, yet old assumptions and incidental details soon crowd out what still matters.
+Agent vendors have no incentive to block credentials, personal data, or private notes from leaving your machine. Every major harness already stores memory inside its own silo, leaving users without portable state or proof of what crossed outbound.
 
-ForgeFrame started as the local memory layer I built to make that context manageable for [CREATURE](/projects/creature) and [Distillery](/projects/distillery). What began as inspectable SQLite recall over MCP has since shifted toward a harder question raised by daily use: what does carrying persistent memory across chats actually do to a model's behavior? Read [the December 2026 empirical evaluation](#empirical-evaluation-longitudinal-persona-drift) or open the interactive [Assistant Axis drift lab](/research/assistant-axis-drift).
+ForgeFrame puts an enforced boundary at localhost: it scrubs personal data and secrets before cloud calls, rehydrates replies locally, logs what crossed, and backs that boundary with user-owned SQLite memory across [CREATURE](/projects/creature) and [Distillery](/projects/distillery). What began as inspectable local control soon raised a harder empirical question: what does carrying persistent state across chats actually do to a model's behavior? Read [the December 2026 empirical evaluation](#empirical-evaluation-longitudinal-persona-drift) or open the interactive [Assistant Axis drift lab](/research/assistant-axis-drift).
 
 ## Earlier architecture
 
@@ -49,14 +49,14 @@ To measure that mechanism empirically, I ran a SHA-256 pre-registered two-study 
 
 The limits of the evidence stay explicit: Study 1 comes from one anonymized user and cannot separate server-side weights from cross-chat memory without controlled memory-off API logs. Study 2's open-weight sweep stays within the Qwen family and calibrated its `p0.25` floor locally from Lu et al.'s two normal-assistant transcripts.
 
-## 2027 architecture: NREM/REM consolidation, sovereignty proxy, and 11-harness export
+## 2027 architecture: inference boundary, provenance, and 11-harness export
 
-Because commercial coding harnesses fragment memory inside vendor-specific stores and unpaid pilot tiers log upstream context, the public [notaprompt/forgeframe-mcp](https://github.com/notaprompt/forgeframe-mcp) release separates memory consolidation and safety boundaries from any single client:
+Because coding harnesses fragment context across separate vendors and unpaid pilot tiers log outbound prompts, the public [notaprompt/forgeframe-mcp](https://github.com/notaprompt/forgeframe-mcp) release leads with boundary controls while keeping memory portable underneath:
 
-- **Two-stage NREM/REM offline consolidation (`dream-nrem.ts`, `dream-rem.ts`, `dream-seeding.ts`, `dream-curriculum.ts`):** Sleep pressure (`>= 20`) triggers NREM Hebbian decay, cluster scanning, deduplication proposals, and valence backfill. Deeper sleep pressure (`>= 50`) runs REM anti-Hebbian recombination across disconnected graph clusters while excluding self-generated and constitutional memories to curb recursive self-reinforcement, then emits grounded preference pairs for local LoRA tuning. Empirical replay results and 48-hour correction logs live in [notaprompt/creature-dreams](https://github.com/notaprompt/creature-dreams).
+- **Outbound scrubbing proxy, provenance ledger & `<50ms` Loom router (`packages/proxy`, `sovereignty.ts`, `loom/policy.ts`):** Scrubs PII and secrets before outbound calls, rehydrates replies on return, logs what crossed to disk, enforces `public`, `sensitive`, and `local-only` sensitivity rules in code, and compiles approved policies into deterministic sub-50ms hook routing decisions.
+- **11-harness sovereign exporter (`forgeframe export --harness`):** Writes non-destructive configs, optional proxy env wiring (`--include-proxy`), and sensitivity-filtered briefs across Hermes, Amp, Vercel `fx`, `omp`, OpenClaw, OpenCode, Pi, Claude Code, Codex CLI, Gemini CLI, and Cursor, blocking `local-only` and redacting `sensitive` records for unpaid-pilot targets unless `--paid-api` is passed.
+- **Two-stage NREM/REM offline consolidation (`dream-nrem.ts`, `dream-rem.ts`, `dream-seeding.ts`, `dream-curriculum.ts`):** Sleep pressure (`>= 20`) triggers NREM Hebbian decay, cluster scanning, deduplication proposals, and valence backfill. Deeper sleep pressure (`>= 50`) runs REM anti-Hebbian recombination across disconnected graph clusters while excluding self-generated and constitutional memories, then emits grounded preference pairs for local LoRA tuning. Empirical replay results and 48-hour correction logs live in [notaprompt/creature-dreams](https://github.com/notaprompt/creature-dreams).
 - **Epistemic drift, bounded construal, and contradictions (`drift.ts`, `construal-radius.ts`, `contradictions.ts`):** Measures cluster shift across time windows, expands recall neighborhoods with a Castanheira et al. (2026) / Ho et al. (2022) bounded-radius operator, and flags conflicting principle records without auto-resolving tensions unreviewed.
-- **Outbound sovereignty proxy & `<50ms` Loom router (`sovereignty.ts`, `packages/proxy`, `loom/policy.ts`):** Enforces `public`, `sensitive`, and `local-only` sensitivity boundaries at a localhost scrubbing proxy alongside single-scan deterministic hook routing under 50ms p95.
-- **11-harness sovereign exporter (`forgeframe export --harness`):** Writes non-destructive configs and sensitivity-filtered briefs across Hermes, Amp, Vercel `fx`, `omp`, OpenClaw, OpenCode, Pi, Claude Code, Codex CLI, Gemini CLI, and Cursor, defaulting unpaid pilot harnesses to strict `local-only` blocking and `sensitive` redaction unless `--paid-api` is passed.
 
 ***
 

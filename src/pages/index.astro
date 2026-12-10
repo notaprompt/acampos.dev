@@ -114,7 +114,7 @@ const essays = (await getCollection('essays'))
   .research-card,
   .writing-card {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-columns: 64px minmax(0, 1fr);
     gap: 1.2rem;
     align-items: center;
   }
@@ -125,7 +125,7 @@ const essays = (await getCollection('essays'))
     .first-showcase { padding-left: 0.85rem; }
     .project-card,
     .research-card,
-    .writing-card { grid-template-columns: 62px minmax(0, 1fr); gap: 1rem; }
+    .writing-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
     :is(.project-card, .research-card, .writing-card) :global(.dither-thumb) { width: 48px; height: 48px; }
   }
 </style>

@@ -124,16 +124,13 @@ import Page from '../layouts/Page.astro';
   .contact-line { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
   .resume-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.78rem; }
   .grab-resume-btn {
-    padding: 0.25rem 0.65rem;
-    border: 1px solid color-mix(in srgb, var(--gold-accent) 45%, transparent);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--gold-accent) 8%, transparent);
     color: var(--gold-accent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--gold-accent) 30%, transparent);
+    transition: color 0.2s ease, text-shadow 0.2s ease;
   }
   .grab-resume-btn:hover {
-    border-color: var(--gold-accent);
-    background: color-mix(in srgb, var(--gold-accent) 16%, transparent);
     color: var(--glow-hot);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--gold-accent) 65%, transparent);
   }
   section { scroll-margin-top: 2.5rem; }
   .summary { color: var(--white-70); }

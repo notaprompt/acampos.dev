@@ -105,7 +105,7 @@ import DitherThumb from '../components/DitherThumb.astro';
   .note { font-size: 0.85rem; color: var(--white-60); margin-top: 1.25rem; }
   .build-card {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-columns: 64px minmax(0, 1fr);
     gap: 1.2rem;
     align-items: start;
     margin: 1.85rem 0;
@@ -120,7 +120,7 @@ import DitherThumb from '../components/DitherThumb.astro';
   .ops-list strong { color: var(--glow-hot); font-weight: 600; }
   .work-nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.6rem; font-size: 0.85rem; }
   @media (max-width: 480px) {
-    .build-card { grid-template-columns: 62px minmax(0, 1fr); gap: 1rem; }
+    .build-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
     .build-card :global(.dither-thumb) { width: 48px; height: 48px; }
   }
 </style>

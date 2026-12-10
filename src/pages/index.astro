@@ -1,7 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
 import DitherThumb from '../components/DitherThumb.astro';
-import PdfPreview from '../components/PdfPreview.astro';
 import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects');
@@ -43,16 +42,11 @@ const essays = (await getCollection('essays'))
           </div>
         </a>
         <div class="home-inline-preview">
-          <PdfPreview
-            id="home-preprint-preview"
-            title="Decomposing Longitudinal Persona Drift on the Assistant Axis"
-            summaryLabel="Read full 14-page preprint inline"
-            pdfUrl="/papers/assistant-axis-drift.pdf"
-            pagesDir="/papers/pages/assistant-axis-drift"
-            pageCount={14}
-            collapsible={true}
-            defaultOpen={false}
-          />
+          <a href="/research/assistant-axis-drift#pdf-preview" class="home-preprint-link">
+            <span class="pill-arrow" aria-hidden="true">▸</span>
+            <span class="pill-label">Read full 14-page preprint</span>
+            <span class="pill-meta">14 pages · open access</span>
+          </a>
         </div>
       </div>
       <a href="/research/claims-capacity-collateral" class="entry research-card">
@@ -133,7 +127,28 @@ const essays = (await getCollection('essays'))
     gap: 1.2rem;
     align-items: center;
   }
-  .home-inline-preview { margin-left: calc(64px + 1.2rem); margin-top: 0.45rem; }
+  .home-inline-preview { margin-left: calc(64px + 1.2rem); margin-top: 0.6rem; }
+  .home-preprint-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--glow-line);
+    border-radius: 6px;
+    background: var(--depth-1);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--gold-accent);
+    text-decoration: none;
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+  .home-preprint-link:hover {
+    background: var(--glow-dim);
+    border-color: color-mix(in srgb, var(--gold-accent) 55%, transparent);
+    text-decoration: none;
+  }
+  .pill-label { flex: 1; min-width: 0; }
+  .pill-meta { color: var(--white-45); font-size: 0.7rem; white-space: nowrap; }
   .more { margin: 1.25rem 0 0; }
   .closing { max-width: 64ch; }
   @media (max-width: 480px) {

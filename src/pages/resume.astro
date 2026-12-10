@@ -21,20 +21,19 @@ import PdfPreview from '../components/PdfPreview.astro';
         <a href="#operations-exp">Operations</a>
         <a href="#skills">Skills</a>
         <a href="#education">Education</a>
-        <a href="#pdf-preview" class="grab-resume-btn">Preview PDF</a>
-        <a href="/alexander-campos-resume.pdf" download>Save PDF</a>
+        <a href="/alexander-campos-resume.pdf" class="grab-resume-btn" download>Grab resume (PDF)</a>
       </nav>
     </header>
 
     <PdfPreview
       id="pdf-preview"
       title="Alexander Campos · 1-Page Resume"
-      summaryLabel="1-page typeset resume preview"
+      summaryLabel="View 1-page typeset PDF resume inline"
       pdfUrl="/alexander-campos-resume.pdf"
       pagesDir="/papers/pages/resume"
       pageCount={1}
       collapsible={true}
-      defaultOpen={true}
+      defaultOpen={false}
     />
 
     <section class="summary">
@@ -47,7 +46,7 @@ import PdfPreview from '../components/PdfPreview.astro';
       <h2>AI evaluation, research &amp; systems</h2>
       <div class="role">
         <ul>
-          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/research/assistant-axis-drift#pdf-preview">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25028742">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
+          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/research/assistant-axis-drift#pdf-preview">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25067068">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
           <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
           <li><strong>Inference boundary, provenance &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter (Hermes, OpenCode, OpenClaw, Amp, fx, Pi, omp, Claude Code, Codex, Gemini CLI, Cursor), paired with <a href="https://github.com/notaprompt/creature-dreams">creature-dreams</a>, <a href="https://github.com/notaprompt/golem">Golem</a>, <a href="https://github.com/notaprompt/vaultql">VaultQL</a>, <a href="https://github.com/notaprompt/guardian">Guardian</a>, and solo full-stack app <a href="https://reframed.works">Reframed</a> (Next.js, TypeScript, Postgres).</li>
           <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>

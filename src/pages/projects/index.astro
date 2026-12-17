@@ -18,6 +18,19 @@ const statusText = {
   absorbed: 'Continued in ForgeFrame',
   concept: 'Concept',
 };
+
+const lineage = [
+  { attempt: 'TRIM', question: 'How does recursive self-modeling form and shift a person’s identity over time?' },
+  { attempt: 'Guardian', href: '/projects/guardian', question: 'Can a local workspace hold context across sessions and make a model’s reframing visible?' },
+  { attempt: 'ForgeFrame', href: '/projects/forgeframe', question: 'Can one person own the memory, sensitivity rules, and data boundary that their agents run on?' },
+  { attempt: 'Reframed', href: '/projects/reframed', question: 'Can a model sharpen someone’s writing without changing what they actually meant or did?' },
+  { attempt: 'CREATURE', href: '/projects/creature', question: 'Can local agents consolidate notes offline and handle background work behind explicit approval gates?' },
+  { attempt: 'Mirror', href: '/creature', question: 'Can a strictly local profile track commitments and blindspots with receipts while staying inspectable?' },
+  { attempt: 'Herald', href: '/creature', question: 'Can outside news and reading enter local context as reviewable proposals without publishing on its own?' },
+  { attempt: 'Learn Loop', href: 'https://github.com/notaprompt/learn-loop', question: 'Can an agent quiz you from your own notes and target confident mistakes before explaining the answer?' },
+  { attempt: 'Assistant Axis', href: '/research/assistant-axis-drift', question: 'Can we measure how model behavior shifts across long multi-turn runs and persistent memory updates?' },
+  { attempt: 'Lares', question: 'Can a scrubbing proxy, inspectable Markdown memory, and rewindable runs fit inside a quiet Mac tool?' },
+];
 ---
 
 <Page
@@ -31,6 +44,33 @@ const statusText = {
       job, keeping context across sessions, finding useful reading, and testing a
       forecast.
     </p>
+
+    <section class="lineage-section" id="questions" aria-labelledby="lineage-heading">
+      <h2 id="lineage-heading">Questions behind the builds</h2>
+      <p class="lineage-note">
+        These started as separate prototypes over a few years, some shipped and
+        some stopped. Looking back, most of them were testing pieces of the same
+        problem.
+      </p>
+      <table class="lineage-table">
+        <thead>
+          <tr>
+            <th scope="col">Attempt</th>
+            <th scope="col">The question</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lineage.map((row) => (
+            <tr>
+              <th scope="row">
+                {row.href ? <a href={row.href}>{row.attempt}</a> : <span>{row.attempt}</span>}
+              </th>
+              <td>{row.question}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
 
     <ul class="project-list">
       {projects.map(project => (
@@ -102,6 +142,80 @@ const statusText = {
 <style>
   .intro {
     max-width: 39rem;
+  }
+
+  .lineage-section {
+    margin: 2.5rem 0 3.25rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .lineage-section > h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+  }
+
+  .lineage-note {
+    color: var(--white-60);
+    max-width: 58ch;
+    margin: 0 0 1.35rem;
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .lineage-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .lineage-table thead th {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--white-45);
+    padding: 0 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--glow-line);
+  }
+
+  .lineage-table thead th:last-child {
+    padding-right: 0;
+  }
+
+  .lineage-table tbody tr {
+    transition: background 140ms ease;
+  }
+
+  .lineage-table tbody tr:hover {
+    background: var(--glow-trace);
+  }
+
+  .lineage-table tbody th,
+  .lineage-table tbody td {
+    padding: 0.68rem 1rem 0.68rem 0;
+    border-bottom: 1px solid var(--glow-line);
+    vertical-align: baseline;
+    line-height: 1.55;
+  }
+
+  .lineage-table tbody th {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--glow-hot);
+    white-space: nowrap;
+    width: 9.5rem;
+  }
+
+  .lineage-table tbody th a {
+    color: var(--gold-accent);
+  }
+
+  .lineage-table tbody td {
+    font-size: 0.96rem;
+    color: var(--glow);
+    padding-right: 0;
   }
 
   .project-list,
@@ -183,6 +297,36 @@ const statusText = {
     margin-top: 3.5rem;
     font-family: var(--mono);
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 560px) {
+    .lineage-table thead {
+      display: none;
+    }
+
+    .lineage-table,
+    .lineage-table tbody,
+    .lineage-table tr,
+    .lineage-table tbody th,
+    .lineage-table tbody td {
+      display: block;
+      width: 100%;
+    }
+
+    .lineage-table tr {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--glow-line);
+    }
+
+    .lineage-table tbody th,
+    .lineage-table tbody td {
+      border-bottom: 0;
+      padding: 0;
+    }
+
+    .lineage-table tbody th {
+      margin-bottom: 0.2rem;
+    }
   }
 
   @media (max-width: 480px) {

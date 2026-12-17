@@ -164,7 +164,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   </script>
 
   <!-- Persistent audio element — survives page transitions -->
-  <audio id="music-player-audio" preload="metadata" transition:persist="audio"></audio>
+  <audio id="music-player-audio" preload="none" transition:persist="audio"></audio>
 
   <!-- Islands — loaded after page is interactive -->
   <script is:inline src="/islands/desk-scene.js"></script>

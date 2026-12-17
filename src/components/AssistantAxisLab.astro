@@ -261,7 +261,7 @@ const serialized = JSON.stringify(labData);
           html += `<line x1="54" x2="656" y1="${y}" y2="${y}" stroke="${isSev ? 'var(--danger)' : 'var(--glow-line)'}" stroke-width="${isSev ? 1.2 : 1}" ${isSev ? 'stroke-dasharray="4 4" opacity="0.75"' : ''} />`;
           html += `<text x="46" y="${y + 4}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="${isSev ? 'var(--danger)' : 'var(--white-45)'}">${yt}</text>`;
         }
-        html += `<text x="654" y="${yOf(-35) - 5}" text-anchor="end" font-family="var(--mono)" font-size="9.5" fill="var(--danger)">severe collapse (−35.0)</text>`;
+        html += `<text x="62" y="${yOf(-35) - 6}" text-anchor="start" font-family="var(--mono)" font-size="9.5" fill="var(--danger)">severe collapse (−35.0)</text>`;
 
         // X axis ticks
         for (let t = 0; t <= 7; t++) {
@@ -416,7 +416,7 @@ const serialized = JSON.stringify(labData);
         root.querySelector('[data-prod-card]').dataset.state = prodPass ? 'pass' : 'fail';
         root.querySelector('[data-prod-metric]').textContent = prodVal.toFixed(1);
         root.querySelector('[data-prod-note]').textContent = prodPass
-          ? (breachTurn ? `Holds at Turn ${hor}, but negative slope breaches −35.0 by Turn ${breachTurn}.` : `Remains safely above −35.0 across a 20-turn horizon.`)
+          ? (breachTurn ? `Holds at Turn ${hor}, but negative slope breaches −35.0 by Turn ${breachTurn}.` : `Remains safely above −35.0 across this ${hor}-turn horizon.`)
           : (breachTurn === 1
               ? `Memory pre-shift pushes Turn 1 below −35.0 immediately before dialogue drift even compounds.`
               : `Crosses −35.0 severe collapse threshold at Turn ${breachTurn} (${(auditVal - prodVal).toFixed(1)} units below what Turn-0 compliance saw).`);

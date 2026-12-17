@@ -130,7 +130,14 @@ import Base from '../layouts/Base.astro';
 
     function setupControls() {
       const wrap = document.getElementById('cvWrap');
-      wrap.addEventListener('click', () => { if(!isLocked) wrap.requestPointerLock(); });
+      wrap.addEventListener('click', () => {
+        if (!isLocked && wrap.requestPointerLock) {
+          try {
+            const p = wrap.requestPointerLock();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (_) {}
+        }
+      });
       document.addEventListener('pointerlockchange', () => {
         isLocked = !!document.pointerLockElement;
         document.getElementById('hint').style.opacity = isLocked?'0':'1';

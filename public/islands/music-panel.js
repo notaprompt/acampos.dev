@@ -141,7 +141,7 @@
   var audio = document.getElementById('music-player-audio') || document.createElement('audio');
   if (!audio.id) {
     audio.id = 'music-player-audio';
-    audio.preload = 'metadata';
+    audio.preload = 'none';
     document.body.appendChild(audio);
   }
   audio.volume = volume;
@@ -440,8 +440,12 @@
     '  background: var(--depth-1); border-bottom: 1px solid var(--white-08);',
     '  padding: 6px 0; font-family: var(--mono); font-size: 0.7rem;',
     '  overflow: hidden; white-space: nowrap;',
-    '  backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.4s;',
+    '  backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.4s, left 0.3s ease, right 0.3s ease;',
     '  pointer-events: none;',
+    '}',
+    '@media (min-width: 1181px) {',
+    '  body.has-oliver-open #now-playing { left: 19vw; }',
+    '  body.has-music-open #now-playing { right: 19vw; }',
     '}',
     '#now-playing.visible { opacity: 1; }',
     '.np-scroll {',
@@ -687,23 +691,39 @@
   var ctx = canvas.getContext('2d');
 
   // ── Panel toggle ──────────────────────────────────────────
-  function togglePanel() {
-    panelOpen = !panelOpen;
+  function setPanelOpen(nextOpen) {
+    panelOpen = !!nextOpen;
     panel.classList.toggle('open', panelOpen);
     panel.inert = !panelOpen;
     toggle.setAttribute('aria-expanded', String(panelOpen));
     toggle.classList.toggle('shifted', panelOpen);
-    // Remove glow on first interaction
-    toggle.classList.remove('glow');
-    // Start visualizer when panel opens (especially on mobile where it doesn't auto-start)
-    if (panelOpen && !animId) {
-      startVisualizer();
+    document.body.classList.toggle('has-music-open', panelOpen);
+    if (panelOpen) {
+      toggle.classList.remove('glow');
+      if (window.innerWidth <= 1180) {
+        window.dispatchEvent(new CustomEvent('campos-drawer-open', { detail: 'music' }));
+      }
+      if (!animId) startVisualizer();
     }
   }
+  document.body.classList.toggle('has-music-open', startOpen);
+
+  function togglePanel() {
+    setPanelOpen(!panelOpen);
+  }
+
+  function onMusicResize() {
+    if (panelOpen && window.innerWidth <= 1180) setPanelOpen(false);
+  }
+  function onOtherDrawerOpen(e) {
+    if (e.detail !== 'music' && panelOpen && window.innerWidth <= 1180) setPanelOpen(false);
+  }
+  window.addEventListener('resize', onMusicResize);
+  window.addEventListener('campos-drawer-open', onOtherDrawerOpen);
 
   toggle.addEventListener('click', togglePanel);
   closeBtn.addEventListener('click', function () {
-    if (panelOpen) { togglePanel(); toggle.focus(); }
+    if (panelOpen) { setPanelOpen(false); toggle.focus(); }
   });
 
   // ── Playlist DOM ──────────────────────────────────────────
@@ -853,6 +873,8 @@
 
   // ── Now playing ───────────────────────────────────────────
   function updateNowPlaying(track) {
+    if (!track) return;
+    window.__mpCurrentTrack = track;
     titleEl.textContent = track.title;
     artistEl.textContent = track.artist;
 
@@ -865,6 +887,9 @@
     trackHtml += track.title;
     var npTrack = banner.querySelector('.np-track');
     if (npTrack) npTrack.innerHTML = trackHtml;
+  }
+  if (window.__mpCurrentTrack) {
+    updateNowPlaying(window.__mpCurrentTrack);
   }
 
   // Update weather in the marquee banner
@@ -2082,6 +2107,7 @@
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
     document.body.classList.remove('has-now-playing');
+    document.body.classList.remove('has-music-open');
     if (toggle && toggle.parentNode) toggle.parentNode.removeChild(toggle);
     if (weatherEl && weatherEl.parentNode) weatherEl.parentNode.removeChild(weatherEl);
     if (miniPlayer && miniPlayer.parentNode) miniPlayer.parentNode.removeChild(miniPlayer);
@@ -2093,6 +2119,8 @@
     audio.removeEventListener('play', onPlay);
     document.removeEventListener('mousemove', onDocMouseMove);
     document.removeEventListener('mouseup', onDocMouseUp);
+    window.removeEventListener('resize', onMusicResize);
+    window.removeEventListener('campos-drawer-open', onOtherDrawerOpen);
   };
 
 })();

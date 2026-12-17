@@ -428,7 +428,12 @@ function setupControls() {
     const wrap = document.getElementById('cvWrap');
 
     wrap.addEventListener('click', () => {
-        if (mode === 'free' && !isLocked) wrap.requestPointerLock();
+        if (mode === 'free' && !isLocked && wrap.requestPointerLock) {
+            try {
+                const p = wrap.requestPointerLock();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (_) {}
+        }
     });
 
     document.addEventListener('pointerlockchange', () => {

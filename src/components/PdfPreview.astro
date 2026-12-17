@@ -259,6 +259,10 @@ const deferImages = collapsible && !defaultOpen;
     overflow: hidden;
   }
 
+  .pdf-drawer:has(.pdf-frame.is-zoomed) {
+    overflow: visible;
+  }
+
   .pdf-drawer-summary {
     list-style: none;
     display: flex;
@@ -429,13 +433,36 @@ const deferImages = collapsible && !defaultOpen;
     max-width: 960px;
   }
 
+  .pdf-frame.is-zoomed:not(.is-expanded) {
+    width: min(92vw, 940px);
+    max-width: 92vw;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+
   .pdf-frame.is-zoomed .pdf-stage {
-    align-items: flex-start;
+    align-items: center;
   }
 
   .pdf-frame.is-zoomed .pdf-sheet {
-    width: 138%;
-    max-width: none;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  @media (max-width: 760px) {
+    .pdf-frame.is-zoomed:not(.is-expanded) {
+      width: 100%;
+      max-width: 100%;
+      margin-left: 0;
+      transform: none;
+    }
+    .pdf-frame.is-zoomed .pdf-stage {
+      align-items: flex-start;
+    }
+    .pdf-frame.is-zoomed .pdf-sheet {
+      width: 138%;
+      max-width: none;
+    }
   }
 
   .pdf-sheet img {

@@ -756,7 +756,22 @@
       toggle.setAttribute('aria-expanded', String(roomOpen));
       toggle.classList.toggle('shifted', roomOpen);
       toggle.classList.remove('glow');
+      document.body.classList.toggle('has-oliver-open', roomOpen);
+      if (roomOpen && window.innerWidth <= 1180) {
+        window.dispatchEvent(new CustomEvent('campos-drawer-open', { detail: 'oliver' }));
+      }
     }
+    document.body.classList.toggle('has-oliver-open', startOpen);
+
+    function closeRoomIfMobile() {
+      if (roomOpen && window.innerWidth <= 1180) {
+        toggleRoom();
+      }
+    }
+    window.addEventListener('resize', closeRoomIfMobile);
+    window.addEventListener('campos-drawer-open', function (e) {
+      if (e.detail !== 'oliver' && roomOpen && window.innerWidth <= 1180) toggleRoom();
+    });
 
     toggle.addEventListener('click', function () {
       resetMoodToAlert();

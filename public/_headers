@@ -1,0 +1,11 @@
+/islands/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/alexander-campos-resume.pdf
+  Cache-Control: public, max-age=0, must-revalidate
+
+/papers/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

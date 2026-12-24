@@ -12,6 +12,7 @@ interface Props {
 
 const { title, description = 'Hand-built personal site of Alexander Campos.', ogType = 'website' } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ASSET_V = Date.now().toString(36);
 ---
 <!--
   ╔══════════════════════════════════════════════════════════════╗
@@ -32,7 +33,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   ╚══════════════════════════════════════════════════════════════╝
 -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-asset-v={ASSET_V}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -196,24 +197,27 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <audio id="music-player-audio" preload="none" transition:persist="audio"></audio>
 
   <!-- Islands — loaded after page is interactive -->
-  <script is:inline src="/islands/desk-scene.js"></script>
-  <script is:inline src="/islands/ascii-bg.js"></script>
-  <script is:inline src="/islands/konami.js"></script>
-  <script is:inline src="/islands/music-panel.js"></script>
-  <script is:inline src="/islands/auto-profile.js"></script>
-  <script is:inline src="/islands/playlist-admin.js"></script>
-  <script is:inline src="/islands/audio-bridge.js"></script>
-  <script is:inline src="/islands/influences.js"></script>
-  <script is:inline src="/islands/assistant.js"></script>
-  <script is:inline src="/islands/me-mode.js"></script>
-  <script is:inline src="/islands/monograph-plate.js"></script>
+  <script is:inline src={`/islands/desk-scene.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/ascii-bg.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/konami.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/music-panel.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/auto-profile.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/playlist-admin.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/audio-bridge.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/influences.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/assistant.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/me-mode.js?v=${ASSET_V}`}></script>
+  <script is:inline src={`/islands/monograph-plate.js?v=${ASSET_V}`}></script>
 
   <!-- Theme toggle handler -->
   <script is:inline>
     (function() {
+      if (window.__baseThemeToggleWired) return;
+      window.__baseThemeToggleWired = true;
       function wireToggle() {
         var btn = document.getElementById('theme-toggle');
-        if (!btn) return;
+        if (!btn || btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
         btn.addEventListener('click', function() {
           var current = document.documentElement.getAttribute('data-theme') || 'legacy';
           var next = current === 'legacy' ? 'light' : current === 'light' ? 'dark' : 'legacy';
@@ -232,37 +236,44 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
   <!-- Re-run islands after View Transition page swaps -->
   <script is:inline>
-    document.addEventListener('astro:after-swap', function () {
-      // Clean up island instances before re-init
-      if (window.__deskSceneCleanup) window.__deskSceneCleanup();
-      if (window.__asciiBgCleanup) window.__asciiBgCleanup();
-      if (window.__musicPanelCleanup) window.__musicPanelCleanup();
-      // Clear all init guards so scripts can rebuild DOM
-      window.__deskSceneInit = false;
-      window.__asciiBgInit = false;
-      window.__cursorTrailInit = false;
-      window.__konamiInit = false;
-      window.__musicPanelInit = false;
-      window.__audioBridgeInit = false;
-      window.__ambientInit = false;
-      window.__oliverInit = false;
-      window.__influencesInit = false;
-      // Re-apply theme
-      var t = localStorage.getItem('campos-theme') || 'legacy';
-      document.documentElement.setAttribute('data-theme', t);
-      // Re-execute island scripts
-      var islands = [
-        '/islands/desk-scene.js', '/islands/ascii-bg.js',
-        '/islands/konami.js',
-        '/islands/music-panel.js', '/islands/playlist-admin.js', '/islands/audio-bridge.js',
-        '/islands/influences.js', '/islands/assistant.js'
-      ];
-      islands.forEach(function (src) {
-        var s = document.createElement('script');
-        s.src = src + '?t=' + Date.now();
-        document.body.appendChild(s);
+    if (!window.__baseIslandSwapWired) {
+      window.__baseIslandSwapWired = true;
+      document.addEventListener('astro:after-swap', function () {
+        // Clean up island instances before re-init
+        if (window.__deskSceneCleanup) window.__deskSceneCleanup();
+        if (window.__asciiBgCleanup) window.__asciiBgCleanup();
+        if (window.__musicPanelCleanup) window.__musicPanelCleanup();
+        // Clear all init guards so scripts can rebuild DOM
+        window.__deskSceneInit = false;
+        window.__asciiBgInit = false;
+        window.__cursorTrailInit = false;
+        window.__konamiInit = false;
+        window.__musicPanelInit = false;
+        window.__audioBridgeInit = false;
+        window.__ambientInit = false;
+        window.__oliverInit = false;
+        window.__influencesInit = false;
+        // Re-apply theme
+        var t = localStorage.getItem('campos-theme') || 'legacy';
+        document.documentElement.setAttribute('data-theme', t);
+        // Remove previously injected swap scripts
+        document.querySelectorAll('script[data-island-swap="1"]').forEach(function (el) { el.remove(); });
+        var v = document.documentElement.getAttribute('data-asset-v') || '';
+        // Re-execute island scripts
+        var islands = [
+          '/islands/desk-scene.js', '/islands/ascii-bg.js',
+          '/islands/konami.js',
+          '/islands/music-panel.js', '/islands/playlist-admin.js', '/islands/audio-bridge.js',
+          '/islands/influences.js', '/islands/assistant.js'
+        ];
+        islands.forEach(function (src) {
+          var s = document.createElement('script');
+          s.src = src + '?v=' + encodeURIComponent(v) + '&t=' + Date.now();
+          s.setAttribute('data-island-swap', '1');
+          document.body.appendChild(s);
+        });
       });
-    });
+    }
   </script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // Ultrawide monitor runs a native 18-quad infinite-hall tunnel driven by REAL Web Audio FFT
 (function () {
   if (window.__deskSceneInit) return;
+  if (window.__deskSceneCleanup) window.__deskSceneCleanup();
   window.__deskSceneInit = true;
 
   var canvas = document.getElementById('desk-scene');

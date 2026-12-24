@@ -1,6 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import DeskScene from '../components/DeskScene.astro';
+import SpecimenSpotlight from '../components/SpecimenSpotlight.astro';
 import { getCollection } from 'astro:content';
 
 const projects = (await getCollection('projects')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
@@ -104,7 +105,7 @@ const initial = records[0];
   hideHeaderScene
 >
   <section id="about" class="cover" aria-label="Introduction and active specimen">
-    <div>
+    <div class="cover-copy">
       <h1 class="thesis">I work on the gap between what software can do and what people can actually use.</h1>
       <p class="bio">
         I’m in Virginia. Six years in regulated finance taught me to build for
@@ -125,17 +126,20 @@ const initial = records[0];
       </div>
     </div>
 
-    <aside id="specimenBox" class="specimen-box" aria-label="Active Bayer specimen" tabindex="0">
-      <span
-        id="specThumb"
-        class="dither-mono spec-thumb is-playing"
-        style={`--thumb: url('${initial.thumb}')`}
-        aria-hidden="true"
-      ></span>
-      <div id="specKind" class="spec-kind">{initial.format}</div>
-      <div id="specTitle" class="spec-title">{initial.short}</div>
-      <button id="specOpenBtn" type="button" class="spec-open">open</button>
-    </aside>
+    <div id="specimenStage" class="specimen-stage is-lit">
+      <SpecimenSpotlight />
+      <aside id="specimenBox" class="specimen-box" aria-label="Active Bayer specimen" tabindex="0">
+        <span
+          id="specThumb"
+          class="dither-mono spec-thumb is-playing"
+          style={`--thumb: url('${initial.thumb}')`}
+          aria-hidden="true"
+        ></span>
+        <div id="specKind" class="spec-kind">{initial.format}</div>
+        <div id="specTitle" class="spec-title">{initial.short}</div>
+        <button id="specOpenBtn" type="button" class="spec-open">open</button>
+      </aside>
+    </div>
   </section>
 
   <section class="plate-section" aria-label="Studio elevation">
@@ -316,13 +320,23 @@ const initial = records[0];
 </script>
 
 <style>
-  /* Row 1: About left + vertically centered Specimen in open right space */
+  /* Row 1: About left + Specimen hanging under pixel gallery spotlight */
   .cover {
     display: grid;
     grid-template-columns: minmax(0, 56ch) minmax(176px, 1fr);
     gap: clamp(1.25rem, 4vw, 3.5rem);
+    align-items: stretch;
+    padding: 0 0 clamp(1.8rem, 3.4vw, 2.5rem);
+  }
+  .cover-copy {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    align-self: center;
+  }
+  .specimen-stage {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    padding: clamp(2rem, 4vw, 3rem) 0 clamp(1.8rem, 3.4vw, 2.5rem);
+    justify-content: flex-start;
   }
   .thesis {
     margin: 0 0 1.2rem;
@@ -358,18 +372,56 @@ const initial = records[0];
   }
   .cover-links a:hover { color: var(--gold-accent); }
 
-  /* Compact hairline-framed specimen centered beside About */
+  /* Compact hairline-framed specimen beneath the pixel spotlight */
   .specimen-box {
+    position: relative;
+    z-index: 1;
     width: min(100%, 212px);
-    justify-self: center;
-    align-self: center;
     border: 1px solid var(--glow);
     padding: 8px;
     background-color: var(--void);
     font-family: var(--mono);
     font-size: 12px;
     cursor: pointer;
+    transition: border-color 140ms ease, background-image 140ms ease, box-shadow 140ms ease;
   }
+  .specimen-box::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -12px;
+    height: 11px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--shadow-hatch) 0 1px,
+      transparent 1px 5px
+    );
+    transition: opacity 160ms ease, height 160ms ease, bottom 160ms ease;
+  }
+  .specimen-stage.is-lit .specimen-box {
+    border-top-color: var(--gold-accent);
+    background-image: linear-gradient(180deg, var(--spot-wash-top) 0%, transparent 45%, var(--spot-shade-bot) 100%);
+    box-shadow: inset 0 1px 0 var(--spot-rim-top), inset 0 -6px 0 var(--spot-shade-bot);
+  }
+  .specimen-stage:not(.is-lit) .specimen-box {
+    border-color: var(--white-20);
+    background-image: none;
+    box-shadow: none;
+  }
+  .specimen-stage:not(.is-lit) .specimen-box::after {
+    opacity: 0.25;
+    height: 6px;
+    bottom: -7px;
+  }
+  .specimen-stage:not(.is-lit) .dither-mono.is-playing {
+    background-color: var(--white-45);
+    animation-play-state: paused;
+  }
+  .specimen-stage:not(.is-lit) .spec-title { color: var(--white-70); }
+  .specimen-stage:not(.is-lit) .spec-kind { opacity: 0.65; }
   .specimen-box:hover { border-color: var(--meta-ink, var(--glow)); }
   .specimen-box:hover .spec-open { color: var(--gold-accent); }
   .dither-mono {
@@ -624,7 +676,8 @@ const initial = records[0];
   }
   @media (max-width: 520px) {
     .cover { grid-template-columns: 1fr; }
-    .specimen-box { justify-self: center; }
+    .cover-copy { padding-top: 1.75rem; }
+    .specimen-stage { margin-top: 0.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .dither-mono.is-playing { animation: none; }

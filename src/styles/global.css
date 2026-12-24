@@ -31,6 +31,10 @@
   --meta-ink: #7496BA;
   --sheet-banner-bg: #1A2B44;
   --sheet-banner-fg: #F0E8DC;
+  --spot-wash-top: rgba(201, 169, 110, 0.09);
+  --spot-shade-bot: rgba(0, 0, 0, 0.44);
+  --spot-rim-top: rgba(201, 169, 110, 0.36);
+  --shadow-hatch: rgba(221, 211, 194, 0.24);
   --alive: #8C9E5E;
   --alive-dim: rgba(140, 158, 94, 0.14);
   --danger: #D9555A;
@@ -73,6 +77,10 @@
   --meta-ink: var(--white-60);
   --sheet-banner-bg: #142B6F;
   --sheet-banner-fg: #DDD4C6;
+  --spot-wash-top: rgba(255, 250, 240, 0.42);
+  --spot-shade-bot: rgba(20, 43, 111, 0.09);
+  --spot-rim-top: rgba(201, 48, 28, 0.28);
+  --shadow-hatch: rgba(20, 43, 111, 0.24);
   --alive: #23472B;
   --alive-dim: rgba(35, 71, 43, 0.1);
   --danger: #C9301C;
@@ -111,6 +119,10 @@
   --meta-ink: var(--white-60);
   --sheet-banner-bg: #EBE7DA;
   --sheet-banner-fg: #192C5C;
+  --spot-wash-top: rgba(221, 230, 168, 0.09);
+  --spot-shade-bot: rgba(8, 16, 40, 0.42);
+  --spot-rim-top: rgba(221, 230, 168, 0.34);
+  --shadow-hatch: rgba(235, 231, 218, 0.22);
   --alive: #9FD4AE;
   --alive-dim: rgba(159, 212, 174, 0.12);
   --danger: #FF6A4A;
@@ -149,6 +161,10 @@
   --meta-ink: #7496BA;
   --sheet-banner-bg: #1A2B44;
   --sheet-banner-fg: #F0E8DC;
+  --spot-wash-top: rgba(201, 169, 110, 0.09);
+  --spot-shade-bot: rgba(0, 0, 0, 0.44);
+  --spot-rim-top: rgba(201, 169, 110, 0.36);
+  --shadow-hatch: rgba(221, 211, 194, 0.24);
   --alive: #8C9E5E;
   --alive-dim: rgba(140, 158, 94, 0.14);
   --danger: #D9555A;

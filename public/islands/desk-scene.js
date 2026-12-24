@@ -16,7 +16,8 @@
   var imgData = ctx.createImageData(W, H);
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'mono-lapis' : 'stock-clay';
+  var initThemeAttr = document.documentElement.getAttribute('data-theme');
+  var currentTheme = initThemeAttr === 'dark' ? 'mono-lapis' : initThemeAttr === 'legacy' ? 'legacy-obsidian' : 'stock-clay';
   var ledsMinimal = true;
   var STAMP_MODES = ['riso'];
   var stampIdx = 0;
@@ -30,6 +31,7 @@
   var freqBuf = null;
   var waveBuf = null;
   var sBass = 0, sMid = 0, sHigh = 0, prevBass = 0, sLoud = 0;
+  var sSub = 0, prevHigh = 0, highHit = 0, wavePhase = 0;
   var sRms = 0, sVocal = 0, prevVocal = 0, sTotal = 0;
   var flashEnergy = 0, reverseTimer = 0;
   var chaseX = 0, chaseY = 0, steerAngle = 0;
@@ -62,17 +64,25 @@
   };
 
   function isDarkGround() {
-    return currentTheme === 'mono-lapis';
+    return currentTheme === 'mono-lapis' || currentTheme === 'legacy-obsidian';
+  }
+
+  function isLegacy() {
+    return currentTheme === 'legacy-obsidian';
   }
 
   function syncLightsLabel() {
     if (lightsBtn) {
-      lightsBtn.textContent = isDarkGround() ? 'lights: night' : 'lights: day';
+      lightsBtn.textContent = currentTheme === 'legacy-obsidian'
+        ? 'lights: legacy'
+        : currentTheme === 'mono-lapis'
+          ? 'lights: night'
+          : 'lights: day';
     }
   }
 
   function setSceneTheme(t) {
-    currentTheme = t === 'dark' ? 'mono-lapis' : 'stock-clay';
+    currentTheme = t === 'dark' ? 'mono-lapis' : t === 'legacy' ? 'legacy-obsidian' : 'stock-clay';
     syncLightsLabel();
     render();
   }
@@ -80,11 +90,11 @@
 
   function toggleLights() {
     var cur = document.documentElement.getAttribute('data-theme') || 'light';
-    var next = cur === 'dark' ? 'light' : 'dark';
+    var next = cur === 'light' ? 'dark' : cur === 'dark' ? 'legacy' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (err) {}
     setSceneTheme(next);
-    if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'dark' ? 1.0 : 0.0);
+    if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'light' ? 0.0 : 1.0);
   }
 
   function syncAudioCaption(detail) {
@@ -174,6 +184,7 @@
       // ── Pure Integer MacPaint / Architectural Tile Patterns (zero zebra walls!) ──
       const PAT_PAPER      = function () { return C_PAPER; };
       const PAT_INK        = function () { return C_INK; };
+      const PAT_SPOT       = function () { return C_SPOT; };
       const PAT_GLASS      = function () { return C_GLASS; };
       const PAT_PLASTER    = function (x, y) { return ((x & 3) === 0 && (y & 3) === ((x >> 2) & 1) * 2) ? C_INK : C_PAPER; };
       const PAT_DOT_LIGHT  = function (x, y) { return ((x & 1) === 0 && (y & 1) === 0 && ((x + y) & 3) === 0) ? C_INK : C_PAPER; };
@@ -309,11 +320,24 @@
         drawBitmapText(str, x, y, C_STAMP, 8);
       }
 
-      function drawSpeaker(x, y, hi, kick) {
+      function drawSpeaker(x, y, hi, bands) {
         const sc = hi ? C_SPOT : C_INK;
+        const active = bands && bands.active;
+        const sub = active ? bands.sub : 0;
+        const bass = active ? bands.bass : 0;
+        const mid = active ? bands.mid : 0;
+        const vocal = active ? bands.vocal : 0;
+        const high = active ? bands.high : 0;
+        const hHit = active ? bands.highHit : 0;
+        const flash = active ? bands.flash : 0;
+        const kick = active && bands.kick;
+        const phase = active ? bands.phase : 0;
+        const waveDir = x < 200 ? 1 : -1;
+        const wxBase = waveDir > 0 ? x + 30 : x - 3;
+
         // Cast floor stipple shadow
         patRect(x + 4, y + 104, 24, 5, PAT_DIAG_HATCH, null);
-        // Beveled 3D cabinet depth
+        // Beveled 3D cabinet depth (stays solidly planted on isolation spikes)
         patRect(x + 22, y - 4, 6, 108, PAT_DOT_25, sc);
         bLine(x, y, x + 5, y - 4, sc);
         bLine(x + 22, y, x + 27, y - 4, sc);
@@ -321,22 +345,71 @@
         patRect(x, y, 22, 104, PAT_PAPER, sc);
         vLine(x + 2, y + 3, y + 100, C_INK);
         vLine(x + 19, y + 3, y + 100, C_INK);
-        // Tweeter
-        bCircleFill(x + 11, y + 13, 3, PAT_CHECK_50, sc);
-        px(x + 11, y + 13, C_PAPER);
-        // Midrange
-        bCircleFill(x + 11, y + 30, 6, PAT_DOT_25, sc);
-        bCircleFill(x + 11, y + 30, 2, PAT_INK, sc);
-        // Large woofer (subtle ±1px excursion + acoustic ticks on kick, cabinet stays planted)
-        bCircleFill(x + 11, y + 54, 8, kick ? PAT_DARK_75 : PAT_CHECK_50, sc);
-        bCircleFill(x + 11, y + 54, kick ? 4 : 3, PAT_PAPER, sc);
-        if (kick) {
-          const waveX = x < 200 ? x + 31 : x - 4;
-          vLine(waveX, y + 51, y + 53, C_INK);
-          vLine(waveX, y + 55, y + 57, C_INK);
+
+        // Tweeter (driven by high frequencies + treble transients)
+        const twHot = active && (high > 0.24 || hHit > 0.03);
+        bCircleFill(x + 11, y + 13, 3, high > 0.25 ? PAT_DARK_75 : PAT_CHECK_50, twHot ? C_SPOT : sc);
+        px(x + 11, y + 13, twHot ? C_SPOT : C_PAPER);
+        if (active && (high > 0.22 || hHit > 0.025)) {
+          const spOff = Math.round(phase * 3) * waveDir;
+          px(wxBase + spOff, y + 11, C_SPOT);
+          px(wxBase + (spOff === 0 ? waveDir : 0), y + 15, C_INK);
         }
-        // Bass reflex port
-        patRect(x + 6, y + 76, 10, 8, PAT_DARK_75, sc);
+
+        // Midrange driver (3-stage cone driven by mid/vocal bands)
+        const midPat = mid > 0.42 ? PAT_DARK_75 : mid > 0.22 ? PAT_CHECK_50 : PAT_DOT_25;
+        const midCap = mid > 0.42 ? 3 : 2;
+        bCircleFill(x + 11, y + 30, 6, midPat, sc);
+        bCircleFill(x + 11, y + 30, midCap, PAT_INK, sc);
+        if (active && vocal > 0.34) {
+          px(x + 11, y + 30, C_SPOT);
+        }
+        if (active && (vocal > 0.30 || mid > 0.36)) {
+          const mwX = wxBase + waveDir;
+          vLine(mwX, y + 28, y + 32, vocal > 0.36 ? C_SPOT : C_INK);
+        }
+
+        // 8-inch Woofer (4-stage continuous excursion driven by bass + kick flash)
+        const bassLvl = active ? Math.min(1, bass * 1.15 + flash * 0.55) : 0;
+        if (!active || bassLvl < 0.18) {
+          bCircleFill(x + 11, y + 54, 8, PAT_CHECK_50, sc);
+          bCircleFill(x + 11, y + 54, 3, PAT_PAPER, sc);
+        } else if (bassLvl < 0.38) {
+          bCircleFill(x + 11, y + 54, 8, PAT_DARK_75, sc);
+          bCircleFill(x + 11, y + 54, 3, PAT_PAPER, sc);
+          px(x + 9, y + 52, C_PAPER);
+        } else if (bassLvl < 0.60 && !kick) {
+          bCircleFill(x + 11, y + 54, 8, PAT_DARK_75, sc);
+          bCircleFill(x + 11, y + 54, 4, PAT_PAPER, sc);
+          bCircleFill(x + 11, y + 54, 1, PAT_INK, C_INK);
+          // Inner acoustic arc
+          vLine(wxBase + waveDir, y + 50, y + 58, C_INK);
+          px(wxBase, y + 49, C_INK);
+          px(wxBase, y + 59, C_INK);
+        } else {
+          // Full kick excursion + 2-tier expanding pixel soundwave arcs
+          bCircleFill(x + 11, y + 54, 9, PAT_INK, C_SPOT);
+          bCircleFill(x + 11, y + 54, 4, PAT_PAPER, sc);
+          bCircleFill(x + 11, y + 54, 1, PAT_SPOT, C_SPOT);
+          const a1X = wxBase + waveDir * 2;
+          vLine(a1X, y + 49, y + 59, C_SPOT);
+          px(a1X - waveDir, y + 48, C_SPOT);
+          px(a1X - waveDir, y + 60, C_SPOT);
+          const travel = Math.round(phase * 4);
+          const a2X = wxBase + waveDir * (5 + travel);
+          vLine(a2X, y + 47, y + 61, C_INK);
+          px(a2X - waveDir, y + 46, C_INK);
+          px(a2X - waveDir, y + 62, C_INK);
+        }
+
+        // Bass reflex port (pulses on deepest sub-bass)
+        patRect(x + 6, y + 76, 10, 8, sub > 0.28 ? PAT_INK : PAT_DARK_75, sc);
+        if (active && sub > 0.28) {
+          const pOff = (phase > 0.5 ? 1 : 0) * waveDir;
+          px(wxBase + pOff, y + 78, C_INK);
+          px(wxBase + pOff, y + 81, C_INK);
+        }
+
         // Isolation spike feet
         vLine(x + 3, y + 104, y + 107, sc);
         vLine(x + 18, y + 104, y + 107, sc);
@@ -454,9 +527,21 @@
         patRect(ix + 6, iy + 4, 7, 7, PAT_PAPER, C_INK);
         px(ix + 9, iy + 7, C_INK);
 
-        // 5. Left & Right Floor-Standing Tower Speakers
-        drawSpeaker(12, 54, hoverId === 'speakers', kick);
-        drawSpeaker(440, 54, hoverId === 'speakersR', kick);
+        // 5. Left & Right Floor-Standing Tower Speakers (decomposed 4-band per-driver response)
+        const spkBands = {
+          active: playing,
+          sub: hasLiveFft ? sSub : (playing ? 0.25 + 0.15 * Math.sin(visTime * 2.1) : 0),
+          bass: hasLiveFft ? sBass : (playing ? 0.35 + 0.25 * Math.max(0, Math.sin(visTime * 3.1)) : 0),
+          mid: hasLiveFft ? sMid : (playing ? 0.32 + 0.18 * Math.sin(visTime * 4.3) : 0),
+          vocal: hasLiveFft ? sVocal : (playing ? 0.28 + 0.16 * Math.sin(visTime * 3.7) : 0),
+          high: hasLiveFft ? sHigh : (playing ? 0.22 + 0.14 * Math.abs(Math.sin(visTime * 6.2)) : 0),
+          highHit: hasLiveFft ? highHit : 0,
+          flash: flashEnergy,
+          kick: kick,
+          phase: wavePhase
+        };
+        drawSpeaker(12, 54, hoverId === 'speakers', spkBands);
+        drawSpeaker(440, 54, hoverId === 'speakersR', spkBands);
 
         // 6. Left MCM Walnut Credenza + Hi-Fi Receiver + Leaning Vinyl
         const cx = 42, cy = 128, cw = 64, ch = 26;
@@ -472,9 +557,12 @@
         // Vintage silver-face hi-fi stereo receiver (crisp light faceplate, no black box)
         patRect(cx + 4, cy - 14, 46, 14, PAT_PAPER, hifiSc);
         patRect(cx + 7, cy - 11, 24, 8, PAT_PAPER, hifiSc);
-        // Fine radio tuning scale ticks + dial needle
+        // Fine radio tuning scale ticks + live VU needle
         for (let tx = cx + 12; tx <= cx + 29; tx += 3) px(tx, cy - 7, C_INK);
-        vLine(cx + 21, cy - 9, cy - 5, C_INK);
+        const vuX = playing
+          ? Math.round(cx + 12 + Math.min(1, (hasLiveFft ? (sLoud * 1.2 + sBass * 0.4) : (0.35 + 0.35 * Math.abs(Math.sin(visTime * 2.4))))) * 17)
+          : (cx + 21);
+        vLine(vuX, cy - 9, cy - 5, (playing && (liveKick || flashEnergy > 0.35)) ? C_SPOT : C_INK);
         // Single tiny blinking phosphor-green power pixel
         fillRect(cx + 9, cy - 8, 2, 2, b1 ? C_GRN : C_DIM);
         // Twin brushed knobs
@@ -792,6 +880,7 @@
       function getStampRgb(inkRgb) {
         const mode = STAMP_MODES[stampIdx];
         const dark = isDarkGround();
+        if (isLegacy()) return [196, 69, 77];
         if (mode === 'riso') return [201, 48, 28];
         if (mode === 'white') return [255, 255, 255];
         if (mode === 'pine') return dark ? [127, 168, 130] : [35, 71, 43];
@@ -802,25 +891,29 @@
 
       function flush() {
         const dark = isDarkGround();
-        const bgRgb = dark ? [25, 44, 92] : [221, 212, 198];
-        const inkRgb = dark ? [235, 231, 218] : [20, 43, 111];
-        const spotRgb = dark ? [221, 230, 168] : [201, 48, 28];
+        const legacy = isLegacy();
+        const bgRgb = legacy ? [12, 11, 10] : dark ? [25, 44, 92] : [221, 212, 198];
+        const inkRgb = legacy ? [209, 203, 184] : dark ? [235, 231, 218] : [20, 43, 111];
+        const spotRgb = legacy ? [196, 69, 77] : dark ? [221, 230, 168] : [201, 48, 28];
         const stampRgb = getStampRgb(inkRgb);
-        const stampBlueRgb = inkRgb;
-        const stampMixRgb = dark ? [246, 242, 236] : [36, 18, 54];
-        const glassRgb = currentTheme === 'mono-lapis' ? [14, 24, 52]
+        const stampBlueRgb = legacy ? [140, 158, 94] : inkRgb;
+        const stampMixRgb = legacy ? [240, 232, 220] : dark ? [246, 242, 236] : [36, 18, 54];
+        const glassRgb = legacy ? [8, 8, 7]
+          : currentTheme === 'mono-lapis' ? [14, 24, 52]
           : currentTheme === 'mono-acg' ? [26, 30, 17]
           : currentTheme === 'mono-pine' ? [14, 27, 19]
           : [20, 22, 24];
+        const grnRgb = legacy ? [140, 158, 94] : [34, 184, 98];
+        const redRgb = legacy ? [196, 69, 77] : [201, 48, 28];
         const palMap = ledsMinimal
           ? [
               bgRgb,            // C_PAPER
               inkRgb,           // C_INK
               spotRgb,          // C_SPOT
               glassRgb,         // C_GLASS (night window sky only)
-              [34, 184, 98],    // C_GRN (power/server LEDs)
+              grnRgb,           // C_GRN (power/server LEDs)
               [229, 154, 36],   // C_AMB (lamp filaments & printer)
-              [201, 48, 28],     // C_RED (3D printer nozzle)
+              redRgb,           // C_RED (3D printer nozzle)
               [53, 66, 57],     // C_DIM (LED off state)
               [224, 228, 224],  // C_LITE (night stars)
               stampRgb,         // C_STAMP (independent stamp chop / vermilion pass)
@@ -956,25 +1049,29 @@
       var loudness = Math.min(1, sRms * 3.0);
       var isSilent = sRms < 0.02;
 
-      var bassEnd = Math.max(1, Math.floor(len * 0.15));
+      var subEnd = Math.max(1, Math.floor(len * 0.06));
+      var bassEnd = Math.max(subEnd, Math.floor(len * 0.15));
       var midEnd = Math.max(bassEnd + 1, Math.floor(len * 0.55));
       var vocStart = Math.floor(len * 0.10);
       var vocEnd = Math.max(vocStart + 1, Math.floor(len * 0.40));
-      var bass = 0, mid = 0, high = 0, vocal = 0, total = 0;
+      var sub = 0, bass = 0, mid = 0, high = 0, vocal = 0, total = 0;
       for (var i = 0; i < len; i++) {
         var v = freqBuf[i] / 255;
         total += v;
+        if (i < subEnd) sub += v;
         if (i < bassEnd) bass += v;
         else if (i < midEnd) mid += v;
         else high += v;
         if (i >= vocStart && i < vocEnd) vocal += v;
       }
+      sub /= subEnd;
       bass /= bassEnd;
       mid /= Math.max(1, midEnd - bassEnd);
       high /= Math.max(1, len - midEnd);
       vocal /= Math.max(1, vocEnd - vocStart);
       total /= Math.max(1, len);
 
+      sSub = sSub * 0.6 + sub * 0.4;
       sBass = sBass * 0.65 + bass * 0.35;
       sMid = sMid * 0.68 + mid * 0.32;
       sHigh = sHigh * 0.72 + high * 0.28;
@@ -984,8 +1081,11 @@
 
       var hit = Math.max(0, sBass - prevBass);
       prevBass = sBass;
+      highHit = Math.max(0, sHigh - prevHigh);
+      prevHigh = sHigh;
       var vocalDelta = vocal - prevVocal;
       prevVocal = sVocal;
+      wavePhase = (wavePhase + (0.14 + loudness * 0.22) * dt) % 1;
 
       var hitThresh = prof.hitThresh || 0.04;
       if (hit > hitThresh * 1.2 || sBass > 0.58) {
@@ -1052,6 +1152,8 @@
       kickHold = 0;
       reverseTimer = 0;
       flashEnergy = 0;
+      sSub = 0;
+      highHit = 0;
       chaseX *= 0.9;
       chaseY *= 0.9;
       visTime += 0.012;

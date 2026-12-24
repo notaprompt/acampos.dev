@@ -102,6 +102,39 @@
   --focus-ring: #DDE6A8;
 }
 
+/* ── Legacy Mode — Obsidian + Olive + Maroon ─────────────────── */
+
+[data-theme="legacy"] {
+  --void: #0C0B0A;
+  --depth-1: #141210;
+  --depth-2: #1C1915;
+  --depth-3: #26221C;
+  --depth-4: #312B23;
+
+  --glow: #DDD3C2;
+  --glow-hot: #F0E8DC;
+  --glow-dim: rgba(221, 211, 194, 0.06);
+  --glow-trace: rgba(221, 211, 194, 0.03);
+  --glow-line: rgba(140, 158, 94, 0.22);
+  --glow-pulse: rgba(196, 69, 77, 0.30);
+
+  --white-90: #E6DED3;
+  --white-70: #C6BEB2;
+  --white-60: #A8A094;
+  --white-45: #8A8378;
+  --white-30: #6B655D;
+  --white-20: #4A4640;
+  --white-15: #3B3732;
+  --white-08: #2C2925;
+  --white-04: #1F1D1A;
+
+  --gold-accent: #C4454D;
+  --alive: #8C9E5E;
+  --alive-dim: rgba(140, 158, 94, 0.14);
+  --danger: #D9555A;
+  --focus-ring: #8C9E5E;
+}
+
 /* ── Reset ──────────────────────────────────────────────────── */
 
 *, *::before, *::after {

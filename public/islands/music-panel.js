@@ -330,6 +330,11 @@
     '  border-left-color: rgba(235, 231, 218, 0.24);',
     '  box-shadow: inset 1px 0 0 rgba(235, 231, 218, 0.20), -12px 0 34px rgba(8, 16, 40, 0.34);',
     '}',
+    '[data-theme="legacy"] #music-panel {',
+    '  background: rgba(16, 15, 13, 0.62);',
+    '  border-left-color: rgba(140, 158, 94, 0.26);',
+    '  box-shadow: inset 1px 0 0 rgba(221, 211, 194, 0.14), -12px 0 34px rgba(0, 0, 0, 0.45);',
+    '}',
     '#music-panel.open { transform: translateX(0); }',
     '',
     '#mp-toggle {',
@@ -349,8 +354,14 @@
     '  border-color: rgba(235, 231, 218, 0.24);',
     '  box-shadow: inset 1px 0 0 rgba(235, 231, 218, 0.18), -4px 0 16px rgba(8, 16, 40, 0.28);',
     '}',
+    '[data-theme="legacy"] #mp-toggle {',
+    '  background: rgba(16, 15, 13, 0.68); color: var(--glow);',
+    '  border-color: rgba(140, 158, 94, 0.26);',
+    '  box-shadow: inset 1px 0 0 rgba(221, 211, 194, 0.12), -4px 0 16px rgba(0, 0, 0, 0.36);',
+    '}',
     '#mp-toggle:hover { color: var(--gold-accent); background: rgba(236, 230, 220, 0.80); }',
     '[data-theme="dark"] #mp-toggle:hover { color: var(--gold-accent); background: rgba(25, 44, 92, 0.78); }',
+    '[data-theme="legacy"] #mp-toggle:hover { color: var(--gold-accent); background: rgba(24, 22, 19, 0.84); }',
     '#mp-toggle.shifted { right: 19vw; }',
     '#mp-toggle.glow { animation: tabGlow 2s ease-in-out infinite; }',
     '@keyframes tabGlow {',
@@ -373,6 +384,9 @@
     '}',
     '[data-theme="dark"] #mp-visualizer {',
     '  background: rgba(13, 24, 54, 0.35);',
+    '}',
+    '[data-theme="legacy"] #mp-visualizer {',
+    '  background: rgba(12, 11, 10, 0.45);',
     '}',
     '',
     '#mp-info {',
@@ -465,6 +479,9 @@
     '  opacity: 0; transition: opacity 0.4s, left 0.3s ease, right 0.3s ease;',
     '  pointer-events: none;',
     '}',
+    '[data-theme="legacy"] #now-playing {',
+    '  background: #141210; border-bottom-color: #C4454D;',
+    '}',
     '@media (min-width: 1181px) {',
     '  body.has-oliver-open #now-playing { left: 19vw; }',
     '  body.has-music-open #now-playing { right: 19vw; }',
@@ -482,6 +499,7 @@
     '.np-track { color: #FFFFFF; font-weight: 700; }',
     '.np-artist { color: rgba(255, 255, 255, 0.85); }',
     '.np-sep { color: #C9301C; }',
+    '[data-theme="legacy"] .np-sep { color: #8C9E5E; }',
     '.np-spacer { display: inline-block; width: 60px; }',
     '.np-weather { color: rgba(255, 255, 255, 0.78); }',
     '#sp-search { width: 100%; background: var(--white-08); border: 1px solid var(--white-15); color: var(--white-70); font-family: var(--mono); font-size: 0.65rem; padding: 5px 8px; margin-top: 6px; outline: none; }',
@@ -546,6 +564,10 @@
     '  border-top: 2px solid #C9301C;',
     '  backdrop-filter: none;',
     '  -webkit-backdrop-filter: none;',
+    '}',
+    '[data-theme="legacy"] #mp-mini {',
+    '  background: #141210;',
+    '  border-top-color: #C4454D;',
     '}',
     '#mp-mini-inner {',
     '  display: flex;',
@@ -1072,6 +1094,21 @@
     '#263E8A', // ultramarine
     '#142B6F', // lapis anchor
   ];
+  // Legacy mode (Obsidian + olive + maroon)
+  var PALETTE_LEGACY = [
+    '#C4454D', // oxblood maroon
+    '#8F2D36', // deep maroon
+    '#8C9E5E', // olive
+    '#6E7F46', // dark olive
+    '#B59A72', // antique gold
+    '#A8523A', // burnt rust
+    '#7A3840', // wine
+    '#5E6E3E', // moss olive
+    '#DDD3C2', // warm parchment
+    '#9E7E52', // tarnished brass
+    '#C4454D', // maroon anchor
+    '#8C9E5E', // olive anchor
+  ];
   var PALETTE = PALETTE_DARK;
   // Pre-computed rgba versions for alpha blending
   function rgba(hex, a) {
@@ -1580,9 +1617,10 @@
     ctx.translate(-zoomCx, -zoomCy);
     ctx.drawImage(canvas, 0, 0);
     ctx.restore();
-    var isDark = document.documentElement.dataset.theme !== 'light';
-    PALETTE = isDark ? PALETTE_DARK : PALETTE_LIGHT;
-    var voidBg = isDark ? '25,44,92' : '221,212,198';
+    var theme = document.documentElement.dataset.theme || 'light';
+    var isDark = theme !== 'light';
+    PALETTE = theme === 'legacy' ? PALETTE_LEGACY : theme === 'dark' ? PALETTE_DARK : PALETTE_LIGHT;
+    var voidBg = theme === 'legacy' ? '12,11,10' : theme === 'dark' ? '25,44,92' : '221,212,198';
     // Uniform void fade
     ctx.fillStyle = 'rgba(' + voidBg + ', 0.14)';
     ctx.fillRect(0, 0, w, h);
@@ -1671,8 +1709,8 @@
     // ═══ LAYER 1: INFINITE HALL — receding rectangles ═══
     // OPTICAL ILLUSION: chromatic depth — warm near, cool far
     // Human eye focuses red wavelengths in front of blue — literally looks closer
-    var warmCol = isDark ? '#FF6A4A' : '#C9301C'; // vermilion / coral
-    var coolCol = isDark ? '#78A6EC' : '#142B6F'; // lapis / drafting blue
+    var warmCol = theme === 'legacy' ? '#C4454D' : theme === 'dark' ? '#FF6A4A' : '#C9301C'; // maroon / coral / vermilion
+    var coolCol = theme === 'legacy' ? '#8C9E5E' : theme === 'dark' ? '#78A6EC' : '#142B6F'; // olive / drafting blue / lapis
     var rectCount = 28;
     for (var ri = 0; ri < rectCount; ri++) {
       var zRaw = ((ri / rectCount) + hallZ) % 1;
@@ -1927,7 +1965,7 @@
       var sc = screenCorners[ai];
       var aoR = Math.max(w, h) * 0.35;
       var aoGrad = ctx.createRadialGradient(sc[0], sc[1], 0, sc[0], sc[1], aoR);
-      var aoBase = isDark ? '12,22,52' : '20,43,111';
+      var aoBase = theme === 'legacy' ? '0,0,0' : theme === 'dark' ? '12,22,52' : '20,43,111';
       aoGrad.addColorStop(0, 'rgba(' + aoBase + ',0.45)');
       aoGrad.addColorStop(0.25, 'rgba(' + aoBase + ',0.2)');
       aoGrad.addColorStop(0.5, 'rgba(' + aoBase + ',0.05)');

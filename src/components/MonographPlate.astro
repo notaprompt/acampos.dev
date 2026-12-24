@@ -90,6 +90,10 @@ const {
     filter: url(#plate-duotone-dark);
   }
 
+  :global([data-theme="legacy"]) .mono-plate[data-plate-mode="duotone"]:not(.is-original) .plate-frame img {
+    filter: url(#plate-duotone-legacy);
+  }
+
   .plate-meta {
     display: flex;
     flex-wrap: wrap;

@@ -159,6 +159,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           <feFuncB type="table" tableValues="0.2902 0.8549" />
         </feComponentTransfer>
       </filter>
+      <filter id="plate-duotone-legacy" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0471 0.8667" />
+          <feFuncG type="table" tableValues="0.0431 0.8275" />
+          <feFuncB type="table" tableValues="0.0392 0.7608" />
+        </feComponentTransfer>
+      </filter>
     </defs>
   </svg>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -208,11 +216,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         if (!btn) return;
         btn.addEventListener('click', function() {
           var current = document.documentElement.getAttribute('data-theme') || 'light';
-          var next = current === 'dark' ? 'light' : 'dark';
+          var next = current === 'light' ? 'dark' : current === 'dark' ? 'legacy' : 'light';
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('theme', next);
           if (window.__setDeskSceneTheme) window.__setDeskSceneTheme(next);
-          if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'dark' ? 1.0 : 0.0);
+          if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'light' ? 0.0 : 1.0);
         });
       }
       wireToggle();

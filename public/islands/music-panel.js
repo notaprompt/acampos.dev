@@ -131,7 +131,7 @@
   var audioCtx = null;
   var analyser = null;
   var sourceNode = null;
-  var panelOpen = window.innerWidth > 1240 && !window.location.pathname.startsWith('/hall');
+  var panelOpen = false;
   var startOpen = panelOpen;
   var peaks = [];
   var peakDecay = [];
@@ -282,6 +282,9 @@
     loadTrack(prev);
     if (isPlaying) playTrack();
   }
+
+  window.__mpTogglePlay = togglePlay;
+  window.__mpNextTrack = nextTrack;
 
   function toggleShuffle() {
     isShuffled = !isShuffled;
@@ -790,6 +793,9 @@
       hasPlayedOnce = true;
       playBtn.classList.remove('pulse-hint');
     }
+    window.dispatchEvent(new CustomEvent('campos-music-state', {
+      detail: { playing: isPlaying, track: window.__mpCurrentTrack || null }
+    }));
   }
 
   // Pulse the play button until first interaction
@@ -887,6 +893,9 @@
     trackHtml += track.title;
     var npTrack = banner.querySelector('.np-track');
     if (npTrack) npTrack.innerHTML = trackHtml;
+    window.dispatchEvent(new CustomEvent('campos-music-state', {
+      detail: { playing: isPlaying, track: track }
+    }));
   }
   if (window.__mpCurrentTrack) {
     updateNowPlaying(window.__mpCurrentTrack);

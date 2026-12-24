@@ -1,51 +1,30 @@
 ---
-// Interactive pixel art MCM room diorama — replaces AsciiHeader
-// Objects are secretly clickable links to social profiles
-//
-// Keep the same scale and alignment throughout the site.
-const compact = false;
+// Interactive 480x210 pure-integer pixel architectural room elevation
+// Ultrawide monitor runs a native 18-quad infinite-hall tunnel driven by real Web Audio FFT
 ---
 
-<div class:list={["desk-scene-wrap", { compact }]} role="banner" aria-label="Alexander Campos">
-  <canvas id="desk-scene" aria-hidden="true"></canvas>
-  <button id="theme-toggle" class="theme-toggle" aria-label="Toggle day/night mode" type="button">
-    <svg class="theme-icon theme-icon--sun" width="10" height="10" viewBox="0 0 12 12" fill="none">
-      <rect x="5" y="0" width="2" height="2" fill="currentColor"/>
-      <rect x="5" y="10" width="2" height="2" fill="currentColor"/>
-      <rect x="0" y="5" width="2" height="2" fill="currentColor"/>
-      <rect x="10" y="5" width="2" height="2" fill="currentColor"/>
-      <rect x="1" y="1" width="2" height="2" fill="currentColor"/>
-      <rect x="9" y="1" width="2" height="2" fill="currentColor"/>
-      <rect x="1" y="9" width="2" height="2" fill="currentColor"/>
-      <rect x="9" y="9" width="2" height="2" fill="currentColor"/>
-      <rect x="4" y="4" width="4" height="4" fill="currentColor"/>
-    </svg>
-    <span class="theme-slash">/</span>
-    <svg class="theme-icon theme-icon--moon" width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <!-- crescent — opens left, rounder, larger -->
-      <rect x="5" y="0" width="3" height="1" fill="currentColor"/>
-      <rect x="8" y="1" width="2" height="1" fill="currentColor"/>
-      <rect x="9" y="2" width="2" height="2" fill="currentColor"/>
-      <rect x="9" y="4" width="2" height="2" fill="currentColor"/>
-      <rect x="9" y="6" width="2" height="2" fill="currentColor"/>
-      <rect x="8" y="8" width="2" height="1" fill="currentColor"/>
-      <rect x="5" y="9" width="3" height="1" fill="currentColor"/>
-      <rect x="3" y="10" width="2" height="1" fill="currentColor"/>
-    </svg>
-  </button>
-  <span class="ds-tooltip" id="ds-tooltip"></span>
+<div class="desk-scene-wrap" role="banner" aria-label="Studio elevation">
+  <canvas id="desk-scene" width="480" height="210" aria-label="Pixel illustration of Alexander Campos's studio room with live audio-reactive monitor tunnel"></canvas>
+  <div class="plate-foot">
+    <span>studio elevation</span>
+    <span class="audio-inline">
+      <span id="ds-track-label" class="audio-now">screen: locked</span>
+      <button id="ds-play-btn" type="button" class="text-btn">play</button>
+      <button id="ds-next-btn" type="button" class="text-btn">next</button>
+    </span>
+  </div>
 
   <!-- Accessible navigation overlay — keyboard-focusable links for canvas objects -->
   <nav class="desk-a11y" aria-label="Desk scene links">
     <a href="/">home</a>
     <a href="/projects">projects</a>
     <a href="/about">about</a>
-    <a href="https://github.com/notaprompt" target="_blank" rel="noopener">github</a>
-    <a href="/resume">resume</a>
-    <a href="https://linkedin.com/in/alexander-d-campos" target="_blank" rel="noopener">linkedin</a>
-    <a href="https://instagram.com/acampos.dev" target="_blank" rel="noopener">instagram</a>
-    <a href="https://x.com/flapfinned" target="_blank" rel="noopener">x (@flapfinned)</a>
     <a href="/influences">influences</a>
+    <a href="/research">research</a>
+    <a href="/writing">writing</a>
+    <a href="/resume">resume</a>
+    <a href="https://github.com/notaprompt" target="_blank" rel="noopener">github</a>
+    <a href="https://x.com/flapfinned" target="_blank" rel="noopener">x (@flapfinned)</a>
   </nav>
 </div>
 
@@ -53,8 +32,8 @@ const compact = false;
   .desk-scene-wrap {
     position: relative;
     width: 100%;
-    max-width: 720px;
-    margin: 0 auto 0;
+    max-width: none;
+    margin: 0;
   }
 
   #desk-scene {
@@ -66,90 +45,45 @@ const compact = false;
     cursor: default;
   }
 
-  .ds-tooltip {
-    position: absolute;
-    bottom: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: var(--mono);
-    font-size: 0.6rem;
-    color: var(--gold-accent);
-    letter-spacing: 0.1em;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-
-  .ds-tooltip.visible {
-    opacity: 1;
-  }
-
-  .theme-toggle {
-    position: absolute;
-    bottom: 6px;
-    right: 6px;
-    background: transparent;
-    border: none;
-    padding: 4px;
-    z-index: 2;
-    opacity: 0.75;
-    transition: opacity 0.25s;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .theme-toggle:hover { opacity: 1; }
-
-  .theme-slash {
-    font-family: var(--mono);
-    font-size: 0.55rem;
-    color: var(--white-20);
-    line-height: 1;
-    user-select: none;
-  }
-
-  /* Both icons always visible — active one glows, inactive dims */
-  .theme-icon { transition: color 0.3s, opacity 0.3s, filter 0.3s; }
-  /* Day mode: sun active (warm gold glow), moon dimmed but visible white */
-  .theme-icon--sun { color: #d4a030; opacity: 1; filter: drop-shadow(0 0 3px #d4a030); }
-  .theme-icon--moon { color: #d0d0d0; opacity: 0.6; filter: none; }
-  /* Night mode: moon active (white glow), sun dimmed */
-  [data-theme="dark"] .theme-icon--sun { color: #555; opacity: 0.4; filter: none; }
-  [data-theme="dark"] .theme-icon--moon { color: #ffffff; opacity: 1; filter: drop-shadow(0 0 4px rgba(255,255,255,0.7)); }
-
-  @media (max-width: 768px) {
-    .theme-toggle {
-      padding: 12px;
-      bottom: 2px;
-      right: 2px;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .desk-scene-wrap {
-      max-width: 100%;
-    }
-  }
-
-  /* Accessible desk scene links — hidden until focused via keyboard */
-  .desk-a11y {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  .plate-foot {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.6rem;
+    margin-top: 0.5rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
   }
 
-  .desk-a11y a {
+  .audio-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+  }
+
+  .audio-now {
+    color: var(--glow);
+  }
+
+  .text-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .text-btn:hover {
+    color: var(--gold-accent);
+  }
+
+  .desk-a11y {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -159,31 +93,5 @@ const compact = false;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-    pointer-events: auto;
-  }
-
-  .desk-a11y a:focus {
-    position: relative;
-    width: auto;
-    height: auto;
-    padding: 2px 8px;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    color: var(--gold-accent);
-    background: var(--void);
-    border: 1px solid var(--gold-accent);
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-    z-index: 10;
-  }
-  .desk-scene-wrap.compact {
-    max-width: 260px;
-    margin: 0 0 0.65rem;
-  }
-  @media (max-width: 480px) {
-    .desk-scene-wrap.compact { max-width: 220px; }
   }
 </style>

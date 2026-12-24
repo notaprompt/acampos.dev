@@ -1,2055 +1,976 @@
+// Interactive 480x210 pure-integer pixel architectural room elevation
+// Ultrawide monitor runs a native 18-quad infinite-hall tunnel driven by REAL Web Audio FFT
 (function () {
-  'use strict';
   if (window.__deskSceneInit) return;
   window.__deskSceneInit = true;
 
   var canvas = document.getElementById('desk-scene');
   if (!canvas) return;
-  var tooltip = document.getElementById('ds-tooltip');
-
-  // ── Grid dimensions ──
-  var COLS = 240;
-  var ROWS = 110;
-  var PX = 3;
-  canvas.width = COLS * PX;
-  canvas.height = ROWS * PX;
-  var ctx = canvas.getContext('2d');
+  var ctx = canvas.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = false;
 
-  // ── Offscreen buffer ──
-  var off = document.createElement('canvas');
-  off.width = COLS;
-  off.height = ROWS;
-  var bx = off.getContext('2d');
+  var W = 480, H = 210;
+  canvas.width = W;
+  canvas.height = H;
+  var buf = new Uint8Array(W * H);
+  var imgData = ctx.createImageData(W, H);
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ── Scene pixel buffer (color index per cell) ──
-  var scene = new Uint8Array(COLS * ROWS);
+  var currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'mono-lapis' : 'stock-clay';
+  var ledsMinimal = true;
+  var STAMP_MODES = ['riso'];
+  var stampIdx = 0;
+  var hoverId = null;
+  var tickCount = 0;
 
-  // ── Palette ──
-  var _ = 0;
-  var sceneTheme = 'light'; // day = current palette, night = darkened
-  var C_DAY = {
-    0:  'transparent',
-    // walls
-    1:  '#4a5a3a',   // olive wall
-    2:  '#3f4f32',   // olive wall shadow
-    3:  '#354528',   // olive wall dark
-    // floor
-    4:  '#3a2a1a',   // dark hardwood
-    5:  '#2e2015',   // hardwood shadow
-    6:  '#453220',   // hardwood light plank
-    // baseboard / trim
-    7:  '#1a1a1a',   // matte black
-    8:  '#141414',   // black shadow
-    // desk
-    9:  '#5c3d2e',   // walnut desk top
-    10: '#4a3222',   // walnut desk shadow
-    11: '#6b4a35',   // walnut desk highlight
-    12: '#3d2818',   // desk leg dark
-    // rug
-    13: '#6b2d3a',   // burgundy
-    14: '#7a3545',   // burgundy light
-    15: '#5a2430',   // burgundy dark
-    16: '#4a1c26',   // burgundy deepest
-    // CRT monitor
-    17: '#2a2a2a',   // CRT body dark
-    18: '#333333',   // CRT body mid
-    19: '#1e1e1e',   // CRT bezel
-    20: '#0a1a0a',   // CRT screen dark
-    21: '#b8965a',   // CRT text gold (--gold-accent)
-    22: '#8a7040',   // CRT text dim gold
-    // ultrawide monitor
-    23: '#1a1a1a',   // ultrawide bezel
-    24: '#0d1117',   // ultrawide screen dark
-    25: '#1a2332',   // ultrawide screen code bg
-    26: '#5BF29B',   // code green (--alive)
-    27: '#b8965a',   // code gold
-    28: '#c75050',   // code red
-    29: '#6a8aaa',   // code blue
-    // chair
-    30: '#1a1a1a',   // black leather
-    31: '#222222',   // leather highlight
-    32: '#b8b8b8',   // chrome
-    33: '#9a9a9a',   // chrome shadow
-    // bookshelf / wood
-    34: '#8a6a3a',   // light wood
-    35: '#5a4020',   // medium wood
-    36: '#6b5030',   // shelf mid
-    // book spines
-    37: '#6b2d3a',   // burgundy book
-    38: '#2a3a4a',   // navy book
-    39: '#3a4a2a',   // olive book
-    40: '#d4c8a8',   // cream book
-    41: '#5c3d2e',   // brown book
-    42: '#8a3030',   // red book
-    43: '#2a2a3a',   // dark blue book
-    44: '#c8b888',   // tan book
-    // speakers
-    45: '#1a1a1a',   // speaker cabinet
-    46: '#222222',   // speaker detail
-    47: '#b8b8b8',   // silver driver
-    48: '#8a8a8a',   // driver shadow
-    49: '#333333',   // driver cone
-    // plants
-    50: '#2d5a27',   // dark green
-    51: '#4a7a3a',   // medium green
-    52: '#5a8a4a',   // light green
-    53: '#6b4a2a',   // pot brown
-    54: '#5a3a1e',   // pot dark
-    // 3D printer
-    55: '#2a2a2a',   // printer frame
-    56: '#333333',   // printer body
-    57: '#cc8844',   // amber LED / hot end glow
-    58: '#e8aa55',   // amber glow bright
-    // desk accessories
-    59: '#1a1a1a',   // keyboard black
-    60: '#252525',   // keycaps
-    61: '#1e1e1e',   // mug body
-    62: '#2a2a2a',   // mug highlight
-    // lamp
-    63: '#1a1a1a',   // lamp arm black
-    64: '#cc8844',   // lamp light amber
-    65: '#e8c080',   // lamp glow
-    // pendant light
-    66: '#2a2a2a',   // pendant fixture
-    67: '#cc8844',   // pendant glow
-    68: '#e8c080',   // pendant bright
-    // wall art
-    69: '#5c3d2e',   // frame wood
-    70: '#6b2d3a',   // art burgundy
-    71: '#d4c8a8',   // art cream
-    72: '#1a1a1a',   // art black
-    73: '#cc8844',   // art amber
-    // window
-    74: '#1a1a1a',   // window frame
-    75: '#1a2a3a',   // night sky
-    76: '#2a3a50',   // moonlight blue
-    77: '#3a4a60',   // light blue
-    // server / homelab
-    78: '#1a1a1a',   // server case
-    79: '#222222',   // server face
-    80: '#2a8a4a',   // server LED green
-    81: '#cc8844',   // server LED amber
-    // hi-fi receiver
-    82: '#1a1a1a',   // receiver body
-    83: '#222222',   // receiver face
-    84: '#2a8a4a',   // receiver LED
-    85: '#b8b8b8',   // receiver knob
-    // credenza
-    86: '#5c3d2e',   // walnut credenza
-    87: '#4a3222',   // credenza shadow
-    // dog (fawn French bulldog)
-    88: '#c4a070',   // fawn base
-    89: '#a88860',   // fawn shadow
-    90: '#8a7050',   // fawn dark
-    91: '#111111',   // dog nose/eyes
-    92: '#d4b888',   // fawn highlight
-    // subwoofer
-    93: '#1a1a1a',   // sub cabinet
-    94: '#2a2a2a',   // sub face
-    95: '#444444',   // sub driver
-    // switch plate
-    96: '#d4d4d4',   // white plate
-    97: '#bbb',      // plate shadow
-    // cables
-    98: '#1a1a1a',   // cable dark
-    99: '#222222',   // cable mid
-    // notebook
-    100: '#2a2a2a',  // notebook cover
-    101: '#d4c8a8',  // notebook pages
-    // monitor arm
-    102: '#1a1a1a',  // arm black
-    // extra detail
-    103: '#cc8844',  // warm amber accent
-    104: '#e0d8c8',  // warm white label
-    // void tunnel
-    105: '#040408',  // void black
-    106: '#0a0a1a',  // void deep
-    107: '#141428',  // void mid
-    108: '#1e1e3a',  // void ring dark
-    109: '#2a2a50',  // void ring mid
-    110: '#3a3a6a',  // void ring light
-    111: '#5a4a8a',  // void purple
-    112: '#8a6ab0',  // void lavender
-    113: '#b8965a',  // void gold (accent)
-  };
+  var playing = false;
+  var hasLiveFft = false;
+  var liveKick = false;
+  var kickHold = 0;
+  var freqBuf = null;
+  var sBass = 0, sMid = 0, sHigh = 0, prevBass = 0, sLoud = 0;
 
-  // Night palette — same room, darker, amber lamp glow, night window
-  var C_NIGHT = {};
-  (function buildNightPalette() {
-    // start with a copy of day
-    for (var k in C_DAY) C_NIGHT[k] = C_DAY[k];
+  var hallZ = 0;
+  var visTime = 0;
+  var bendAngle1 = 0;
+  var bendAngle2 = 1.4;
+  var bendX1 = 0, bendY1 = 0, bendX2 = 0, bendY2 = 0;
 
-    // darken helper — shift hex toward black by factor (0=black, 1=original)
-    function dim(hex, factor) {
-      var r = parseInt(hex.slice(1,3),16);
-      var g = parseInt(hex.slice(3,5),16);
-      var b = parseInt(hex.slice(5,7),16);
-      r = Math.round(r * factor);
-      g = Math.round(g * factor);
-      b = Math.round(b * factor);
-      return '#' + ((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
-    }
-    // warm tint — shift toward amber
-    function amber(hex, factor, warmth) {
-      var r = parseInt(hex.slice(1,3),16);
-      var g = parseInt(hex.slice(3,5),16);
-      var b = parseInt(hex.slice(5,7),16);
-      r = Math.min(255, Math.round(r * factor + warmth * 30));
-      g = Math.min(255, Math.round(g * factor + warmth * 15));
-      b = Math.round(b * factor * 0.7);
-      return '#' + ((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
-    }
+  var trackLabel = document.getElementById('ds-track-label');
+  var playBtn = document.getElementById('ds-play-btn');
+  var nextBtn = document.getElementById('ds-next-btn');
 
-    // walls — dark, warm amber wash (not green-tinted)
-    C_NIGHT[1] = '#2a2218';
-    C_NIGHT[2] = '#231c14';
-    C_NIGHT[3] = '#1c1610';
-    // floor — dark, warm
-    C_NIGHT[4] = amber('#3a2a1a', 0.45, 0.3);
-    C_NIGHT[5] = amber('#2e2015', 0.40, 0.2);
-    C_NIGHT[6] = amber('#453220', 0.45, 0.3);
-    // baseboard
-    C_NIGHT[7] = '#0e0e0e';
-    C_NIGHT[8] = '#0a0a0a';
-    // desk — warm amber reflection
-    C_NIGHT[9]  = amber('#5c3d2e', 0.55, 0.5);
-    C_NIGHT[10] = amber('#4a3222', 0.45, 0.4);
-    C_NIGHT[11] = amber('#6b4a35', 0.55, 0.5);
-    C_NIGHT[12] = dim('#3d2818', 0.5);
-    // rug — darker
-    C_NIGHT[13] = dim('#6b2d3a', 0.5);
-    C_NIGHT[14] = dim('#7a3545', 0.5);
-    C_NIGHT[15] = dim('#5a2430', 0.45);
-    C_NIGHT[16] = dim('#4a1c26', 0.45);
-    // CRT — stays bright (it's a screen)
-    // ultrawide — stays bright
-    // chair — leather darker, chrome toned down
-    C_NIGHT[30] = '#0e0e0e';
-    C_NIGHT[31] = '#161616';
-    C_NIGHT[32] = '#686868';   // chrome dimmed in lamplight
-    C_NIGHT[33] = '#505050';   // chrome shadow dimmed
-    // bookshelf wood — amber-lit
-    C_NIGHT[34] = amber('#8a6a3a', 0.50, 0.4);
-    C_NIGHT[35] = amber('#5a4020', 0.45, 0.3);
-    C_NIGHT[36] = amber('#6b5030', 0.45, 0.3);
-    // book spines — dimmed
-    C_NIGHT[37] = dim('#6b2d3a', 0.55);
-    C_NIGHT[38] = dim('#2a3a4a', 0.55);
-    C_NIGHT[39] = dim('#3a4a2a', 0.55);
-    C_NIGHT[40] = dim('#d4c8a8', 0.50);
-    C_NIGHT[41] = dim('#5c3d2e', 0.55);
-    C_NIGHT[42] = dim('#8a3030', 0.55);
-    C_NIGHT[43] = dim('#2a2a3a', 0.55);
-    C_NIGHT[44] = dim('#c8b888', 0.50);
-    // speakers — darker
-    C_NIGHT[45] = '#0e0e0e';
-    C_NIGHT[46] = '#141414';
-    // plants — dimmed
-    C_NIGHT[50] = dim('#2d5a27', 0.45);
-    C_NIGHT[51] = dim('#4a7a3a', 0.45);
-    C_NIGHT[52] = dim('#5a8a4a', 0.45);
-    C_NIGHT[53] = dim('#6b4a2a', 0.50);
-    C_NIGHT[54] = dim('#5a3a1e', 0.50);
-    // 3D printer — dimmed
-    C_NIGHT[55] = '#181818';
-    C_NIGHT[56] = '#202020';
-    // lamp/pendant — GLOW warm and bright at night, cozy radiating light
-    C_NIGHT[64] = '#f0b050'; // lamp amber — warm bright
-    C_NIGHT[65] = '#f8d898'; // lamp glow — hot warm white
-    C_NIGHT[67] = '#f0b050'; // pendant glow — warm
-    C_NIGHT[68] = '#f8d898'; // pendant bright — hot
-    // window — night sky
-    C_NIGHT[75] = '#0a1018'; // deep night
-    C_NIGHT[76] = '#141e30'; // moonlight blue
-    C_NIGHT[77] = '#1e2e48'; // lighter blue
-    // server — LEDs stay bright
-    // hi-fi — dimmed body, LEDs stay
-    C_NIGHT[82] = '#0e0e0e';
-    C_NIGHT[83] = '#141414';
-    // credenza — amber-lit
-    C_NIGHT[86] = amber('#5c3d2e', 0.50, 0.4);
-    C_NIGHT[87] = amber('#4a3222', 0.45, 0.3);
-    // wall art — dimmed
-    C_NIGHT[69] = dim('#5c3d2e', 0.5);
-    C_NIGHT[70] = dim('#6b2d3a', 0.5);
-    C_NIGHT[71] = dim('#d4c8a8', 0.45);
-    C_NIGHT[72] = '#0e0e0e';
-    C_NIGHT[73] = amber('#cc8844', 0.6, 0.3);
-    // desk accessories
-    C_NIGHT[59] = '#0e0e0e';
-    C_NIGHT[60] = '#161616';
-    C_NIGHT[61] = '#121212';
-    C_NIGHT[62] = '#181818';
-    // warm accent — glows at night
-    C_NIGHT[103] = '#e8a040';
-  })();
+  function isDarkGround() {
+    return currentTheme === 'mono-lapis';
+  }
 
-  // active palette — mutable copy, starts as day
-  var C = {};
-  for (var ck in C_DAY) C[ck] = C_DAY[ck];
-
-  function setSceneTheme(theme) {
-    sceneTheme = theme;
-    // swap palette reference, keep dynamic vault slots
-    var base = theme === 'light' ? C_DAY : C_NIGHT;
-    for (var k in base) {
-      if (k >= 115 && k <= 123) continue; // skip dynamic vault colors
-      C[k] = base[k];
-    }
-    rgbCache = {};
+  function setSceneTheme(t) {
+    currentTheme = t === 'dark' ? 'mono-lapis' : 'stock-clay';
     render();
   }
   window.__setDeskSceneTheme = setSceneTheme;
 
-  // ── Highlight a desk object by id (pulse glow then fade) ──
-  window.__highlightDeskObject = function(id) {
-    for (var i = 0; i < objects.length; i++) {
-      if (objects[i].id === id) {
-        hoveredObj = objects[i];
-        canvas.style.cursor = 'pointer';
-        render();
-        setTimeout(function() {
-          hoveredObj = null;
-          canvas.style.cursor = 'default';
-          render();
-          // pulse again
-          setTimeout(function() {
-            for (var j = 0; j < objects.length; j++) {
-              if (objects[j].id === id) {
-                hoveredObj = objects[j];
-                render();
-                setTimeout(function() {
-                  hoveredObj = null;
-                  render();
-                }, 600);
-                break;
+  function syncAudioCaption(detail) {
+    var audioEl = document.getElementById('music-player-audio');
+    var tr = (detail && detail.track) || window.__mpCurrentTrack || null;
+    var isOn = detail && typeof detail.playing === 'boolean'
+      ? detail.playing
+      : !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0);
+    playing = isOn;
+    var name = tr ? ((tr.title || '') + (tr.artist ? ' — ' + tr.artist : '')) : 'ready';
+    if (trackLabel) {
+      trackLabel.textContent = (isOn ? 'screen: ' : 'screen: locked · ') + name;
+    }
+    if (playBtn) {
+      playBtn.textContent = isOn ? 'pause' : 'play';
+    }
+  }
+
+  function onMusicState(e) {
+    syncAudioCaption(e && e.detail);
+  }
+  window.addEventListener('campos-music-state', onMusicState);
+
+  function onPlayClick() {
+    if (typeof window.__mpTogglePlay === 'function') window.__mpTogglePlay();
+  }
+  function onNextClick() {
+    if (typeof window.__mpNextTrack === 'function') window.__mpNextTrack();
+  }
+  if (playBtn) playBtn.addEventListener('click', onPlayClick);
+  if (nextBtn) nextBtn.addEventListener('click', onNextClick);
+
+      const C_PAPER = 0, C_INK = 1, C_SPOT = 2, C_GLASS = 3, C_GRN = 4, C_AMB = 5, C_RED = 6, C_DIM = 7, C_LITE = 8, C_STAMP = 9, C_STAMP_B = 10, C_STAMP_MIX = 11;
+
+      function drawClippedRect(rx0, ry0, rx1, ry1, vx0, vy0, vx1, vy1, c) {
+        if (rx1 < vx0 || rx0 > vx1 || ry1 < vy0 || ry0 > vy1) return;
+        const cx0 = Math.max(rx0, vx0);
+        const cx1 = Math.min(rx1, vx1);
+        const cy0 = Math.max(ry0, vy0);
+        const cy1 = Math.min(ry1, vy1);
+        if (ry0 >= vy0 && ry0 <= vy1 && cx0 <= cx1) hLine(cx0, cx1, ry0, c);
+        if (ry1 >= vy0 && ry1 <= vy1 && cx0 <= cx1) hLine(cx0, cx1, ry1, c);
+        if (rx0 >= vx0 && rx0 <= vx1 && cy0 <= cy1) vLine(rx0, cy0, cy1, c);
+        if (rx1 >= vx0 && rx1 <= vx1 && cy0 <= cy1) vLine(rx1, cy0, cy1, c);
+      }
+
+      function drawClippedLine(x0, y0, x1, y1, vx0, vy0, vx1, vy1, c, dash) {
+        let ix0 = x0 | 0, iy0 = y0 | 0;
+        const ix1 = x1 | 0, iy1 = y1 | 0;
+        const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
+        const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
+        let err = dx + dy, step = 0;
+        for (;;) {
+          if ((!dash || (step % dash === 0)) && ix0 >= vx0 && ix0 <= vx1 && iy0 >= vy0 && iy0 <= vy1) {
+            px(ix0, iy0, c);
+          }
+          if (ix0 === ix1 && iy0 === iy1) break;
+          const e2 = 2 * err;
+          if (e2 >= dy) { err += dy; ix0 += sx; }
+          if (e2 <= dx) { err += dx; iy0 += sy; }
+          step++;
+        }
+      }
+
+      const HOTSPOTS = [
+        { id: 'speakers',  label: 'tower speakers -> listening', x: 10,  y: 52,  w: 36, h: 112 },
+        { id: 'art',       label: 'framed print -> about',       x: 48,  y: 30,  w: 58, h: 62  },
+        { id: 'hifi',      label: 'hi-fi receiver -> music',     x: 42,  y: 112, w: 72, h: 52  },
+        { id: 'crt',       label: 'CRT monitor -> terminal',     x: 110, y: 58,  w: 54, h: 58  },
+        { id: 'ultrawide', label: 'ultrawide -> work',           x: 172, y: 45,  w: 128, h: 64 },
+        { id: 'server',    label: 'home server -> local MLX',    x: 120, y: 136, w: 34, h: 36  },
+        { id: 'lamp',      label: 'pendant lamp -> day/night',   x: 214, y: 2,   w: 38, h: 42  },
+        { id: 'chair',     label: 'Eames chair -> studio',       x: 206, y: 126, w: 50, h: 64  },
+        { id: 'oliverRug', label: 'oliver -> sleeping',          x: 292, y: 167, w: 38, h: 28  },
+        { id: 'books',     label: 'bookshelf -> influences',     x: 304, y: 34,  w: 78, h: 74  },
+        { id: 'printer',   label: '3D printer -> projects',      x: 338, y: 78,  w: 48, h: 42  },
+        { id: 'window',    label: 'window -> Virginia',          x: 394, y: 24,  w: 68, h: 100 },
+        { id: 'speakersR', label: 'tower speakers -> listening', x: 436, y: 52,  w: 36, h: 112 }
+      ];
+
+      // ── Pure Integer MacPaint / Architectural Tile Patterns (zero zebra walls!) ──
+      const PAT_PAPER      = function () { return C_PAPER; };
+      const PAT_INK        = function () { return C_INK; };
+      const PAT_GLASS      = function () { return C_GLASS; };
+      const PAT_PLASTER    = function (x, y) { return ((x & 3) === 0 && (y & 3) === ((x >> 2) & 1) * 2) ? C_INK : C_PAPER; };
+      const PAT_DOT_LIGHT  = function (x, y) { return ((x & 1) === 0 && (y & 1) === 0 && ((x + y) & 3) === 0) ? C_INK : C_PAPER; };
+      const PAT_DOT_25     = function (x, y) { return ((x & 1) === 0 && (y & 1) === 0) ? C_INK : C_PAPER; };
+      const PAT_CHECK_50   = function (x, y) { return ((x + y) & 1) === 0 ? C_INK : C_PAPER; };
+      const PAT_VERT_SLAT  = function (x)    { return (x % 3) === 0 ? C_INK : C_PAPER; };
+      const PAT_HORIZ_FINE = function (x, y) { return (y % 3) === 0 ? C_INK : C_PAPER; };
+      const PAT_DIAG_HATCH = function (x, y) { return ((x + y) % 4) === 0 ? C_INK : C_PAPER; };
+      const PAT_BRICK_MIN  = function (x, y) {
+        if (y % 6 === 0) return C_INK;
+        const off = ((y / 6) | 0) % 2 === 0 ? 0 : 6;
+        return (x + off) % 12 === 0 ? C_INK : C_PAPER;
+      };
+      const PAT_DARK_75    = function (x, y) { return ((x & 1) === 1 && (y & 1) === 1) ? C_PAPER : C_INK; };
+
+      // ── Pure Integer Pixel Primitives ──
+      function px(x, y, c) {
+        x = x | 0; y = y | 0;
+        if (x >= 0 && x < W && y >= 0 && y < H) {
+          buf[y * W + x] = c;
+        }
+      }
+
+      function hLine(x1, x2, y, c) {
+        x1 = x1 | 0; x2 = x2 | 0; y = y | 0;
+        if (y < 0 || y >= H) return;
+        if (x1 > x2) { const tmp = x1; x1 = x2; x2 = tmp; }
+        for (let x = Math.max(0, x1); x <= Math.min(W - 1, x2); x++) buf[y * W + x] = c;
+      }
+
+      function vLine(x, y1, y2, c) {
+        x = x | 0; y1 = y1 | 0; y2 = y2 | 0;
+        if (x < 0 || x >= W) return;
+        if (y1 > y2) { const tmp = y1; y1 = y2; y2 = tmp; }
+        for (let y = Math.max(0, y1); y <= Math.min(H - 1, y2); y++) buf[y * W + x] = c;
+      }
+
+      function bLine(x0, y0, x1, y1, c) {
+        x0 = x0 | 0; y0 = y0 | 0; x1 = x1 | 0; y1 = y1 | 0;
+        let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        let err = dx + dy;
+        while (true) {
+          px(x0, y0, c);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 >= dy) { err += dy; x0 += sx; }
+          if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+      }
+
+      function patRect(x, y, w, h, patFn, outlineC) {
+        x = x | 0; y = y | 0; w = w | 0; h = h | 0;
+        if (patFn) {
+          for (let yy = y; yy < y + h; yy++) {
+            for (let xx = x; xx < x + w; xx++) {
+              if (xx >= 0 && xx < W && yy >= 0 && yy < H) {
+                buf[yy * W + xx] = patFn(xx, yy);
               }
             }
-          }, 400);
-        }, 600);
+          }
+        }
+        if (outlineC !== null && outlineC !== undefined) {
+          hLine(x, x + w - 1, y, outlineC);
+          hLine(x, x + w - 1, y + h - 1, outlineC);
+          vLine(x, y, y + h - 1, outlineC);
+          vLine(x + w - 1, y, y + h - 1, outlineC);
+        }
+      }
+
+      function fillRect(x, y, w, h, c) {
+        patRect(x, y, w, h, function () { return c; }, null);
+      }
+
+      function bCircleFill(cx, cy, r, patFn, outlineC) {
+        cx = cx | 0; cy = cy | 0; r = r | 0;
+        const r2 = r * r;
+        if (patFn) {
+          for (let yy = cy - r; yy <= cy + r; yy++) {
+            for (let xx = cx - r; xx <= cx + r; xx++) {
+              const dx = xx - cx, dy = yy - cy;
+              if (dx * dx + dy * dy <= r2) px(xx, yy, patFn(xx, yy));
+            }
+          }
+        }
+        if (outlineC !== null && outlineC !== undefined) {
+          let x = r, y = 0, err = 1 - x;
+          while (x >= y) {
+            px(cx + x, cy + y, outlineC); px(cx + y, cy + x, outlineC);
+            px(cx - y, cy + x, outlineC); px(cx - x, cy + y, outlineC);
+            px(cx - x, cy - y, outlineC); px(cx - y, cy - x, outlineC);
+            px(cx + y, cy - x, outlineC); px(cx + x, cy - y, outlineC);
+            y++;
+            if (err < 0) err += 2 * y + 1;
+            else { x--; err += 2 * (y - x) + 1; }
+          }
+        }
+      }
+
+      // Crisp custom 5x7 integer pixel bitmap font for CAMPOS.WORKS stamp
+      const FONT57 = {
+        'C': ['01110','10001','10000','10000','10000','10001','01110'],
+        'A': ['01110','10001','10001','11111','10001','10001','10001'],
+        'M': ['10001','11011','10101','10101','10001','10001','10001'],
+        'P': ['11110','10001','10001','11110','10000','10000','10000'],
+        'O': ['01110','10001','10001','10001','10001','10001','01110'],
+        'S': ['01111','10000','10000','01110','00001','00001','11110'],
+        '.': ['00000','00000','00000','00000','00000','01100','01100'],
+        'W': ['10001','10001','10001','10101','10101','11011','10001'],
+        'R': ['11110','10001','10001','11110','10100','10010','10001'],
+        'K': ['10001','10010','10100','11000','10100','10010','10001']
+      };
+      function drawBitmapText(str, x, y, c, step) {
+        const adv = step || 7;
+        const dotAdv = step ? Math.min(5, step) : 5;
+        let cx = x | 0;
+        for (let i = 0; i < str.length; i++) {
+          const g = FONT57[str[i]];
+          if (g) {
+            for (let r = 0; r < 7; r++) {
+              for (let col = 0; col < 5; col++) {
+                if (g[r][col] === '1') px(cx + col, y + r, c);
+              }
+            }
+          }
+          cx += str[i] === '.' ? dotAdv : adv;
+        }
+      }
+      function drawRisoBitmapText(str, x, y) {
+        // Pass 1 (under-pass): cobalt blue offset +1px right, +1px down
+        drawBitmapText(str, x + 1, y + 1, C_STAMP_B, 8);
+        // Pass 2 (over-pass): solid, unbroken vermilion glyph cleanly on top
+        drawBitmapText(str, x, y, C_STAMP, 8);
+      }
+
+      function drawSpeaker(x, y, hi, kick) {
+        const sc = hi ? C_SPOT : C_INK;
+        // Cast floor stipple shadow
+        patRect(x + 4, y + 104, 24, 5, PAT_DIAG_HATCH, null);
+        // Beveled 3D cabinet depth
+        patRect(x + 22, y - 4, 6, 108, PAT_DOT_25, sc);
+        bLine(x, y, x + 5, y - 4, sc);
+        bLine(x + 22, y, x + 27, y - 4, sc);
+        // Front baffle
+        patRect(x, y, 22, 104, PAT_PAPER, sc);
+        vLine(x + 2, y + 3, y + 100, C_INK);
+        vLine(x + 19, y + 3, y + 100, C_INK);
+        // Tweeter
+        bCircleFill(x + 11, y + 13, 3, PAT_CHECK_50, sc);
+        px(x + 11, y + 13, C_PAPER);
+        // Midrange
+        bCircleFill(x + 11, y + 30, 6, PAT_DOT_25, sc);
+        bCircleFill(x + 11, y + 30, 2, PAT_INK, sc);
+        // Large woofer (subtle ±1px excursion + acoustic ticks on kick, cabinet stays planted)
+        bCircleFill(x + 11, y + 54, 8, kick ? PAT_DARK_75 : PAT_CHECK_50, sc);
+        bCircleFill(x + 11, y + 54, kick ? 4 : 3, PAT_PAPER, sc);
+        if (kick) {
+          const waveX = x < 200 ? x + 31 : x - 4;
+          vLine(waveX, y + 51, y + 53, C_INK);
+          vLine(waveX, y + 55, y + 57, C_INK);
+        }
+        // Bass reflex port
+        patRect(x + 6, y + 76, 10, 8, PAT_DARK_75, sc);
+        // Isolation spike feet
+        vLine(x + 3, y + 104, y + 107, sc);
+        vLine(x + 18, y + 104, y + 107, sc);
+      }
+
+      function buildScene() {
+        const dark = isDarkGround();
+        const b1 = ((tickCount >> 3) & 1) === 0;      // slow blink
+        const b2 = ((tickCount >> 1) & 1) === 0;      // fast drive blink
+        const b3 = (((tickCount + 3) >> 2) & 1) === 0;
+        const kick = playing && (hasLiveFft ? liveKick : (Math.sin(visTime * 3.1) > 0.82));
+
+        // 1. Clean archival paper wall (delicate drafting border frame + crown/baseboard)
+        buf.fill(C_PAPER);
+        // Very subtle plaster texture band along top wall only (keeps room airy, zero zebra!)
+        patRect(8, 12, W - 16, 140, PAT_PLASTER, null);
+        // Clean ceiling cornice & recessed MCM baseboard
+        hLine(8, W - 9, 12, C_INK);
+        hLine(8, W - 9, 14, C_INK);
+        const FLOOR_Y = 152;
+        hLine(8, W - 9, FLOOR_Y - 5, C_INK);
+        hLine(8, W - 9, FLOOR_Y, C_INK);
+
+        // Clean perspective hardwood planks
+        [162, 174, 188, 204].forEach(function (py) {
+          hLine(8, W - 9, py, C_INK);
+        });
+        for (let i = -9; i <= 9; i++) {
+          bLine(240 + i * 24, FLOOR_Y, 240 + i * 44, H - 1, C_INK);
+        }
+
+        // Outer drafting plate border (clean architectural print edge)
+        hLine(0, W - 1, 0, C_INK);
+        hLine(0, W - 1, H - 1, C_INK);
+        vLine(0, 0, H - 1, C_INK);
+        vLine(W - 1, 0, H - 1, C_INK);
+
+        // 2. Clean geometric woven rug (foreground) with pixel fringe
+        const rx = 122, ry = 166, rw = 236, rh = 32;
+        patRect(rx, ry, rw, rh, PAT_PAPER, C_INK);
+        patRect(rx + 4, ry + 3, rw - 8, rh - 6, PAT_DOT_LIGHT, C_INK);
+        for (let dx = rx + 20; dx < rx + rw - 16; dx += 22) {
+          bLine(dx, ry + 9, dx + 7, ry + 16, C_INK);
+          bLine(dx + 7, ry + 16, dx, ry + 23, C_INK);
+          bLine(dx, ry + 23, dx - 7, ry + 16, C_INK);
+          bLine(dx - 7, ry + 16, dx, ry + 9, C_INK);
+        }
+        for (let fy = ry + 2; fy < ry + rh - 1; fy += 3) {
+          hLine(rx - 5, rx - 1, fy, C_INK);
+          hLine(rx + rw, rx + rw + 4, fy, C_INK);
+        }
+
+        // 3. Tall MCM Window (far right) with pixel venetian blinds + tree + Day/Night sky
+        const wx = 396, wy = 26, ww = 62, wh = 94;
+        const winSc = hoverId === 'window' ? C_SPOT : C_INK;
+        patRect(wx - 2, wy - 2, ww + 4, wh + 4, PAT_PAPER, winSc);
+        patRect(wx + 2, wy + 2, ww - 4, wh - 4, dark ? PAT_GLASS : PAT_PAPER, winSc);
+        // Venetian blinds across upper pane
+        patRect(wx + 3, wy + 3, ww - 6, 22, PAT_HORIZ_FINE, null);
+        // Muntins
+        vLine(wx + 31, wy + 2, wy + wh - 3, winSc);
+        hLine(wx + 2, wx + ww - 3, wy + 52, winSc);
+        // Day pixel sun or Night pixel crescent moon + stars
+        if (dark) {
+          bCircleFill(wx + 16, wy + 36, 5, function () { return C_AMB; }, null);
+          bCircleFill(wx + 18, wy + 34, 4, PAT_GLASS, null);
+          px(wx + 42, wy + 34, C_LITE);
+          px(wx + 49, wy + 42, C_LITE);
+          px(wx + 11, wy + 46, C_LITE);
+        } else {
+          bCircleFill(wx + 46, wy + 36, 4, function () { return C_AMB; }, null);
+          // Delicate inked cloud pixels
+          hLine(wx + 10, wx + 22, wy + 40, C_INK);
+          bLine(wx + 11, wy + 39, wx + 15, wy + 36, C_INK);
+          bLine(wx + 15, wy + 36, wx + 21, wy + 39, C_INK);
+        }
+        // Pixel tree silhouette outside lower window
+        bLine(wx + 2, wy + 78, wx + 24, wy + 64, C_INK);
+        bLine(wx + 14, wy + 70, wx + 22, wy + 78, C_INK);
+        bLine(wx + 59, wy + 74, wx + 36, wy + 60, C_INK);
+        bCircleFill(wx + 25, wy + 63, 4, PAT_CHECK_50, null);
+        bCircleFill(wx + 37, wy + 60, 5, PAT_CHECK_50, null);
+        // Window sill
+        patRect(wx - 4, wy + wh + 1, ww + 8, 4, PAT_PAPER, winSc);
+
+        // 4. Double-matted framed wall print (upper left) — RECURSIVE Droste miniature of the room itself!
+        const ax = 48, ay = 32, aw = 52, ah = 54;
+        const artSc = hoverId === 'art' ? C_SPOT : C_INK;
+        patRect(ax + aw, ay + 2, 3, ah, PAT_DIAG_HATCH, null);
+        patRect(ax, ay, aw, ah, PAT_PAPER, artSc);
+        patRect(ax + 5, ay + 5, aw - 10, ah - 10, PAT_PAPER, C_INK);
+        // Inside the mat: a miniature 1-bit pixel elevation of this exact room
+        const ix = ax + 7, iy = ay + 7, iw = aw - 14, ih = ah - 14; // 38x40
+        patRect(ix, iy, iw, ih, PAT_PLASTER, null);
+        hLine(ix, ix + iw - 1, iy + 27, C_INK); // mini floor line
+        // Mini left & right tower speakers
+        patRect(ix + 1, iy + 12, 4, 15, PAT_CHECK_50, C_INK);
+        patRect(ix + iw - 5, iy + 12, 4, 15, PAT_CHECK_50, C_INK);
+        // Mini desk + legs
+        hLine(ix + 7, ix + iw - 8, iy + 21, C_INK);
+        hLine(ix + 7, ix + iw - 8, iy + 22, C_INK);
+        vLine(ix + 8, iy + 22, iy + 27, C_INK);
+        vLine(ix + iw - 9, iy + 22, iy + 27, C_INK);
+        // Mini CRT + mini ultrawide Mac window
+        patRect(ix + 9, iy + 15, 6, 5, PAT_PAPER, C_INK);
+        patRect(ix + 17, iy + 15, 11, 5, PAT_PAPER, C_INK);
+        px(ix + 21, iy + 17, C_SPOT); // mini blinking cursor echo
+        // Mini pendant lamp hanging from ceiling
+        vLine(ix + 19, iy, iy + 5, C_INK);
+        hLine(ix + 17, ix + 21, iy + 5, C_INK);
+        px(ix + 19, iy + 6, C_AMB);
+        // Mini rug line in foreground
+        patRect(ix + 10, iy + 31, 18, 4, PAT_DOT_25, C_INK);
+        // Recursive 7x7 mini picture frame on the mini wall (with 1 pixel inside it!)
+        patRect(ix + 6, iy + 4, 7, 7, PAT_PAPER, C_INK);
+        px(ix + 9, iy + 7, C_INK);
+
+        // 5. Left & Right Floor-Standing Tower Speakers
+        drawSpeaker(12, 54, hoverId === 'speakers', kick);
+        drawSpeaker(440, 54, hoverId === 'speakersR', kick);
+
+        // 6. Left MCM Walnut Credenza + Hi-Fi Receiver + Leaning Vinyl
+        const cx = 42, cy = 128, cw = 64, ch = 26;
+        const hifiSc = hoverId === 'hifi' ? C_SPOT : C_INK;
+        patRect(cx + 4, cy + ch + 9, cw - 8, 4, PAT_DIAG_HATCH, null);
+        patRect(cx, cy, cw, ch, PAT_VERT_SLAT, hifiSc);
+        vLine(cx + 32, cy, cy + ch - 1, hifiSc);
+        fillRect(cx + 26, cy + 8, 2, 8, C_PAPER);
+        fillRect(cx + 36, cy + 8, 2, 8, C_PAPER);
+        // Tapered legs
+        bLine(cx + 6, cy + ch, cx + 3, cy + ch + 10, hifiSc);
+        bLine(cx + cw - 6, cy + ch, cx + cw - 3, cy + ch + 10, hifiSc);
+        // Vintage silver-face hi-fi stereo receiver (crisp light faceplate, no black box)
+        patRect(cx + 4, cy - 14, 46, 14, PAT_PAPER, hifiSc);
+        patRect(cx + 7, cy - 11, 24, 8, PAT_PAPER, hifiSc);
+        // Fine radio tuning scale ticks + dial needle
+        for (let tx = cx + 12; tx <= cx + 29; tx += 3) px(tx, cy - 7, C_INK);
+        vLine(cx + 21, cy - 9, cy - 5, C_INK);
+        // Single tiny blinking phosphor-green power pixel
+        fillRect(cx + 9, cy - 8, 2, 2, b1 ? C_GRN : C_DIM);
+        // Twin brushed knobs
+        bCircleFill(cx + 37, cy - 7, 3, PAT_PAPER, hifiSc);
+        bCircleFill(cx + 45, cy - 7, 2, PAT_PAPER, hifiSc);
+        // Leaning vinyl sleeves
+        bLine(cx + 53, cy - 1, cx + 57, cy - 13, hifiSc);
+        bLine(cx + 56, cy - 1, cx + 60, cy - 12, C_INK);
+        bLine(cx + 59, cy - 1, cx + 62, cy - 13, C_INK);
+
+        // 7. Wall-Mounted Bookshelf (upper right) + Trailing Pixel Pothos
+        const bx = 306, by = 40, bw = 74;
+        const bookSc = hoverId === 'books' ? C_SPOT : C_INK;
+        patRect(bx + 3, by + 26, bw - 2, 4, PAT_DIAG_HATCH, null);
+        patRect(bx + 3, by + 58, bw - 2, 4, PAT_DIAG_HATCH, null);
+        patRect(bx, by + 22, bw, 4, PAT_DARK_75, bookSc);
+        patRect(bx, by + 54, bw, 4, PAT_DARK_75, bookSc);
+        // Brackets
+        vLine(bx + 8, by + 26, by + 32, bookSc);
+        vLine(bx + bw - 8, by + 26, by + 32, bookSc);
+        vLine(bx + 8, by + 58, by + 64, bookSc);
+        vLine(bx + bw - 8, by + 58, by + 64, bookSc);
+        // Top shelf books (varied heights + spine textures)
+        const booksTop = [
+          [4, 6, 18, PAT_PAPER], [11, 5, 22, PAT_CHECK_50], [17, 7, 17, PAT_PAPER],
+          [25, 5, 20, PAT_DOT_25], [31, 6, 19, PAT_PAPER], [38, 5, 15, PAT_DARK_75],
+          [44, 6, 21, PAT_PAPER]
+        ];
+        booksTop.forEach(function (bk) {
+          patRect(bx + bk[0], by + 22 - bk[2], bk[1], bk[2], bk[3], bookSc);
+          hLine(bx + bk[0] + 1, bx + bk[0] + bk[1] - 2, by + 22 - bk[2] + 4, C_INK);
+        });
+        // Leaning paperback
+        bLine(bx + 52, by + 21, bx + 56, by + 6, bookSc);
+        bLine(bx + 55, by + 21, bx + 59, by + 6, bookSc);
+        // Potted trailing pothos plant
+        const plx = bx + 64, ply = by + 22;
+        patRect(plx, ply - 10, 11, 10, PAT_CHECK_50, bookSc);
+        hLine(plx - 1, plx + 11, ply - 10, bookSc);
+        [[-3,-13],[2,-17],[7,-16],[11,-12],[10,-4],[12,4],[8,12]].forEach(function (lf) {
+          bCircleFill(plx + lf[0], ply + lf[1], 3, PAT_DOT_25, C_INK);
+        });
+        bLine(plx + 10, ply - 8, plx + 11, ply + 12, C_INK);
+
+        // Lower shelf left books
+        [[4,6,21,PAT_DOT_25],[11,5,17,PAT_PAPER],[17,7,23,PAT_CHECK_50],[25,6,18,PAT_PAPER]].forEach(function (bk) {
+          patRect(bx + bk[0], by + 54 - bk[2], bk[1], bk[2], bk[3], bookSc);
+        });
+
+        // 8. Hanging MCM Dome Pendant Lamp (center) — warm amber filament!
+        const lx = 232;
+        const lampSc = hoverId === 'lamp' ? C_SPOT : C_INK;
+        vLine(lx, 12, 24, lampSc);
+        // Stepped pixel dome shade
+        fillRect(lx - 4, 24, 9, 2, lampSc);
+        fillRect(lx - 9, 26, 19, 3, lampSc);
+        fillRect(lx - 13, 29, 27, 4, lampSc);
+        hLine(lx - 11, lx + 11, 28, C_PAPER);
+        // Warm amber bulb + crisp pixel light rays
+        fillRect(lx - 2, 33, 5, 3, C_AMB);
+        if (dark || hoverId === 'lamp') {
+          px(lx - 8, 38, C_AMB); px(lx - 11, 42, C_AMB);
+          px(lx, 39, C_AMB); px(lx, 44, C_AMB);
+          px(lx + 8, 38, C_AMB); px(lx + 11, 42, C_AMB);
+        }
+
+        // 9. Wide MCM Walnut Desk + Legs + Cast Shadow
+        const dx = 112, dy = 114, dw = 278, dh = 10;
+        patRect(dx + 4, dy + dh, dw - 8, 8, PAT_DIAG_HATCH, null);
+        patRect(dx, dy, dw, dh, PAT_DOT_LIGHT, C_INK);
+        hLine(dx + 2, dx + dw - 3, dy + 3, C_INK);
+        // Tapered legs
+        patRect(dx + 8, dy + dh, 3, 52, PAT_INK, C_INK);
+        patRect(dx + dw - 11, dy + dh, 3, 52, PAT_INK, C_INK);
+        vLine(dx + 96, dy + dh, dy + dh + 42, C_INK);
+        vLine(dx + dw - 96, dy + dh, dy + dh + 42, C_INK);
+
+        // 10. Home Server Box tucked under left desk (live blinking green & amber LEDs!)
+        const sx = 122, sy = 138, sw = 26, sh = 28;
+        const srvSc = hoverId === 'server' ? C_SPOT : C_INK;
+        patRect(sx + sw, sy + 2, 4, sh - 1, PAT_CHECK_50, null);
+        patRect(sx, sy, sw, sh, PAT_PAPER, srvSc);
+        for (let vy = sy + 8; vy < sy + 24; vy += 3) {
+          hLine(sx + 4, sx + sw - 5, vy, C_INK);
+        }
+        fillRect(sx + 5, sy + 3, 2, 2, b2 ? C_GRN : C_DIM);
+        fillRect(sx + 9, sy + 3, 2, 2, b3 ? C_AMB : C_DIM);
+
+        // 11. Chunky Retro CRT Monitor (left of desk) — 1-bit light-paper HyperCard card!
+        const rtx = 112, rty = 62, rtw = 50, rth = 44;
+        const crtSc = hoverId === 'crt' ? C_SPOT : C_INK;
+        patRect(rtx + 14, rty + rth, 22, 8, PAT_CHECK_50, crtSc);
+        patRect(rtx, rty, rtw, rth, PAT_PAPER, crtSc);
+        // Top vent slits
+        for (let vx = rtx + 6; vx < rtx + rtw - 6; vx += 4) hLine(vx, vx + 1, rty + 2, C_INK);
+        // Light-paper 1-bit Mac/HyperCard screen (zero heavy black box)
+        const csx = rtx + 5, csy = rty + 6, csw = rtw - 10, csh = rth - 14;
+        patRect(csx, csy, csw, csh, PAT_PAPER, crtSc);
+        // Thin top card bar + tiny close square
+        hLine(csx, csx + csw - 1, csy + 4, C_INK);
+        px(csx + 2, csy + 2, C_INK);
+        // Clean 1-bit card lines + blinking spot block cursor
+        hLine(csx + 4, csx + 20, csy + 9, C_INK);
+        hLine(csx + 4, csx + 30, csy + 13, C_INK);
+        hLine(csx + 4, csx + 17, csy + 17, C_INK);
+        hLine(csx + 4, csx + 26, csy + 21, C_INK);
+        if (b1) fillRect(csx + 4, csy + 25, 4, 2, C_SPOT);
+        // Single green power LED pixel on bezel
+        fillRect(rtx + rtw - 8, rty + rth - 5, 2, 2, C_GRN);
+
+        // 12. Expanded Center Ultrawide Monitor (128x60) — native 120x46 1-bit/2-ink infinite-hall wallpaper
+        const ux = 172, uy = 45, uw = 128, uh = 60;
+        const uwSc = hoverId === 'ultrawide' ? C_SPOT : C_INK;
+        patRect(ux + 60, uy + uh, 8, 9, PAT_INK, uwSc);
+        hLine(ux + 46, ux + 82, dy - 1, uwSc);
+        patRect(ux, uy, uw, uh, PAT_PAPER, uwSc);
+        const sx0 = 175, sy0 = 48, sw0 = 122, sh0 = 53;
+        patRect(sx0, sy0, sw0, sh0, PAT_PAPER, uwSc);
+        // Clean 5px Classic Mac top menu strip
+        patRect(sx0, sy0, sw0, 5, PAT_PAPER, uwSc);
+        fillRect(sx0 + 3, sy0 + 1, 2, 3, C_INK);
+        hLine(sx0 + 8, sx0 + 13, sy0 + 2, C_INK);
+        hLine(sx0 + 16, sx0 + 21, sy0 + 2, C_INK);
+        hLine(sx0 + 24, sx0 + 29, sy0 + 2, C_INK);
+        hLine(sx0 + sw0 - 11, sx0 + sw0 - 4, sy0 + 2, C_INK);
+        // Full-screen 120x46 pure-integer reactive infinite-hall tunnel on native clay paper
+        const vx0 = sx0 + 1, vy0 = sy0 + 6, vw = sw0 - 2, vh = sh0 - 7;
+        const vx1 = vx0 + vw - 1, vy1 = vy0 + vh - 1;
+        const vcx = vx0 + vw / 2 + bendX1 * 5;
+        const vcy = vy0 + vh / 2 + bendY1 * 2.2;
+        const ivcx = Math.round(vcx), ivcy = Math.round(vcy);
+        // 4 dotted perspective corridor rails radiating from vanishing point to viewport corners
+        drawClippedLine(ivcx, ivcy, vx0, vy0, vx0, vy0, vx1, vy1, C_INK, 3);
+        drawClippedLine(ivcx, ivcy, vx1, vy0, vx0, vy0, vx1, vy1, C_INK, 3);
+        drawClippedLine(ivcx, ivcy, vx1, vy1, vx0, vy0, vx1, vy1, C_INK, 3);
+        drawClippedLine(ivcx, ivcy, vx0, vy1, vx0, vy0, vx1, vy1, C_INK, 3);
+        // 18 sweeping S-bend warped quads matched to music-panel.js choreography
+        const sweepPos = (visTime * 0.35) % 1;
+        const rectCount = 18;
+        for (let ri = 0; ri < rectCount; ri++) {
+          const zRaw = ((ri / rectCount) + hallZ) % 1;
+          const z = Math.pow(zRaw, 2.2);
+          if (z < 0.04) continue;
+          const b1 = Math.sin(z * Math.PI * 1.2);
+          const b2s = Math.sin((z - 0.3) * Math.PI * 1.1);
+          const rw = (vw + 8) * z;
+          const rh = (vh + 6) * z;
+          const p = z * z;
+          const rcx = vcx + (vx0 + vw / 2 - vcx) * p + (bendX1 * b1 + bendX2 * b2s) * 14;
+          const rcy = vcy + (vy0 + vh / 2 - vcy) * p + (bendY1 * b1 + bendY2 * b2s) * 5.2;
+          const rx0 = Math.round(rcx - rw / 2);
+          const ry0 = Math.round(rcy - rh / 2);
+          const rx1 = Math.round(rcx + rw / 2);
+          const ry1 = Math.round(rcy + rh / 2);
+          const beat = playing ? (hasLiveFft ? Math.min(1, sMid * 1.45) : (Math.sin(visTime * 1.5 + z * 5.0) * 0.5 + 0.5)) : 0;
+          const warp = Math.round(beat * z * 1.5 + (kick ? z * 1.1 : 0));
+          const w65 = Math.round(warp * 0.65);
+          let sweepDist = Math.abs(zRaw - sweepPos);
+          if (sweepDist > 0.5) sweepDist = 1 - sweepDist;
+          const col = (z >= 0.58 || (playing && sweepDist < 0.09)) ? C_SPOT : C_INK;
+          const qx0 = rx0 - warp, qy0 = ry0 - warp;
+          const qx1 = rx1 + warp, qy1 = ry0 - w65;
+          const qx2 = rx1 + w65,  qy2 = ry1 + warp;
+          const qx3 = rx0 - w65,  qy3 = ry1 + w65;
+          drawClippedLine(qx0, qy0, qx1, qy1, vx0, vy0, vx1, vy1, col, 0);
+          drawClippedLine(qx1, qy1, qx2, qy2, vx0, vy0, vx1, vy1, col, 0);
+          drawClippedLine(qx2, qy2, qx3, qy3, vx0, vy0, vx1, vy1, col, 0);
+          drawClippedLine(qx3, qy3, qx0, qy0, vx0, vy0, vx1, vy1, col, 0);
+          if (kick && z >= 0.72) {
+            drawClippedRect(rx0 + 1, ry0 + 1, rx1 - 1, ry1 - 1, vx0, vy0, vx1, vy1, col);
+          }
+        }
+        // Minimal 5x6 pixel padlock when locked/paused
+        if (!playing) {
+          const lx0 = vx0 + 3, ly0 = vy0 + 3;
+          patRect(lx0 - 1, ly0 - 1, 7, 8, PAT_PAPER, null);
+          hLine(lx0 + 1, lx0 + 3, ly0, C_INK);
+          px(lx0 + 1, ly0 + 1, C_INK); px(lx0 + 3, ly0 + 1, C_INK);
+          fillRect(lx0, ly0 + 2, 5, 4, C_INK);
+          px(lx0 + 2, ly0 + 3, C_PAPER);
+        }
+        // Single tiny power LED pixel on lower bezel
+        fillRect(ux + uw - 8, uy + uh - 3, 2, 2, playing ? C_GRN : C_DIM);
+
+        // 13. Articulated Pixel Task Lamp (angled left over CRT)
+        bLine(166, dy, 162, dy - 18, C_INK);
+        bLine(162, dy - 18, 155, dy - 29, C_INK);
+        fillRect(150, dy - 31, 9, 4, C_INK);
+        fillRect(152, dy - 27, 3, 2, C_AMB);
+
+        // 14. Pixel Mechanical Keyboard + Mouse + Coffee Mug (animated rising steam!)
+        patRect(ux + 22, dy - 4, 54, 4, PAT_PAPER, C_INK);
+        for (let kx = ux + 25; kx < ux + 73; kx += 3) px(kx, dy - 2, C_INK);
+        patRect(ux + 84, dy - 3, 8, 3, PAT_INK, C_INK);
+        const mx = 304, my = dy - 10;
+        patRect(mx, my, 9, 10, PAT_PAPER, C_INK);
+        vLine(mx + 10, my + 2, my + 7, C_INK);
+        px(mx + 9, my + 2, C_INK); px(mx + 9, my + 7, C_INK);
+        const stShift = ((tickCount >> 2) % 3) - 1;
+        px(mx + 3 + stShift, my - 3, C_INK);
+        px(mx + 2 - stShift, my - 6, C_INK);
+        px(mx + 6 - stShift, my - 4, C_INK);
+        px(mx + 7 + stShift, my - 8, C_INK);
+
+        // 15. Open-Frame 3D Printer (right of desk) — animated extruder + blinking red/amber hot-end!
+        const prx = 340, pry = 78, prw = 42, prh = 36;
+        const prSc = hoverId === 'printer' ? C_SPOT : C_INK;
+        patRect(prx, pry, prw, 3, PAT_INK, prSc);
+        patRect(prx, pry + prh - 5, prw, 5, PAT_CHECK_50, prSc);
+        vLine(prx + 2, pry + 3, pry + prh - 5, prSc);
+        vLine(prx + prw - 3, pry + 3, pry + prh - 5, prSc);
+        // Moving extruder carriage
+        const headX = prx + 12 + Math.round(((Math.sin(tickCount * 0.06) * 0.5 + 0.5) * 18));
+        hLine(prx + 3, prx + prw - 4, pry + 17, prSc);
+        patRect(headX - 3, pry + 14, 7, 7, PAT_PAPER, prSc);
+        fillRect(headX - 1, pry + 21, 3, 2, b1 ? C_RED : C_AMB);
+        // Heated bed line (subtle dot/ink; tiny hot-end nozzle stays red/amber)
+        hLine(prx + 7, prx + prw - 8, pry + prh - 6, C_INK);
+        patRect(prx + 16, pry + prh - 12, 9, 6, PAT_PAPER, prSc);
+
+        // 16. Iconic Pixel Eames-Style Swivel Chair (center foreground)
+        const chx = 232;
+        const chSc = hoverId === 'chair' ? C_SPOT : C_INK;
+        patRect(chx - 16, 128, 32, 24, PAT_PAPER, chSc);
+        // Tufted back cushion lines
+        hLine(chx - 10, chx + 10, 134, C_INK);
+        hLine(chx - 11, chx + 11, 141, C_INK);
+        vLine(chx, 131, 149, C_INK);
+        // Seat cushion
+        patRect(chx - 19, 152, 38, 7, PAT_DARK_75, chSc);
+        // Armrests
+        vLine(chx - 17, 142, 153, chSc);
+        vLine(chx + 17, 142, 153, chSc);
+        // Pneumatic pole + 5-star rolling caster base
+        vLine(chx, 159, 178, chSc);
+        vLine(chx + 1, 159, 178, chSc);
+        bLine(chx, 175, chx - 16, 183, chSc);
+        bLine(chx, 175, chx + 16, 183, chSc);
+        bLine(chx, 175, chx - 7, 186, chSc);
+        bLine(chx, 175, chx + 7, 186, chSc);
+        [[-16,184],[16,184],[-7,187],[7,187]].forEach(function (w) {
+          fillRect(chx + w[0] - 1, w[1], 3, 2, chSc);
+        });
+
+        // 16b. Sleeping blue-brindle Frenchie (Oliver) — 28x20 rear-view silhouette (big head, tall rounded bat ears, zero face)
+        // Referenced from Wikimedia Commons photos: Brindle_French_Bulldog.jpg & A_French_Bulldog.jpg
+        const ox = 296, oy = 170;
+        const oSc = hoverId === 'oliverRug' ? C_SPOT : C_INK;
+        // Soft hatch cast shadow directly beneath resting loaf
+        patRect(ox + 2, oy + 17, 21, 2, PAT_DIAG_HATCH, null);
+        // k=coat ink, s=silhouette contour (snaps to spot on hover), w=back-of-ear crease/neck fold/brindle flecks
+        const frenchieRows = [
+          '.........sss.......sss......',
+          '........skkks.....skkks.....',
+          '.......skkkkks...skkkkks....',
+          '.......skkwkks...skkwkks....',
+          '.......skkkkks...skkkkks....',
+          '.......skkwkkssssskkwkks....',
+          '........skkkkkkkkkkkkks.....',
+          '........skkkkkkkkkkkkks.....',
+          '.......skkkkkkwkkkkkkkks....',
+          '.......skkkkkkkkkkkkkkks....',
+          '...sss..skkkwkkkkkkwkks.....',
+          '..skkkssskkkkkkkkkkkkks.....',
+          '.skkkkkksskkwwwwwwwwkss.....',
+          'skkwkkkkskkkkkkkkkkkkkks....',
+          'skkkkkkkskkkkkkkkkkkkkks....',
+          'skkkkkwkskkkkwkkkkwkkkks....',
+          '.skkkkkkskkkkkkkkkkkkkks....',
+          '.skkkkkksskkkkkkkkkkkks.....',
+          '..ssssssssssssssssssss......',
+          '............................'
+        ];
+        for (let r = 0; r < frenchieRows.length; r++) {
+          const row = frenchieRows[r];
+          for (let c = 0; c < row.length; c++) {
+            const ch = row[c];
+            if (ch === '.') continue;
+            const col = ch === 'k' ? C_INK
+              : ch === 's' ? oSc
+              : C_PAPER;
+            px(ox + c, oy + r, col);
+          }
+        }
+        // Animated floating pixel Zzz drifting up from his bat ears
+        const zPhase = (tickCount >> 2) % 3;
+        const zx = ox + 23 + zPhase * 2;
+        const zy = oy - 2 - zPhase * 2;
+        hLine(zx, zx + 3, zy, oSc);
+        bLine(zx + 3, zy, zx, zy + 3, oSc);
+        hLine(zx, zx + 3, zy + 3, oSc);
+        if (zPhase >= 1) {
+          hLine(zx + 6, zx + 8, zy - 4, oSc);
+          px(zx + 7, zy - 3, oSc);
+          hLine(zx + 6, zx + 8, zy - 2, oSc);
+        }
+
+        // 17. Crisp custom 5x7 pixel-bitmap CAMPOS.WORKS stamp in bottom-left margin
+        patRect(10, H - 16, 102, 13, PAT_PAPER, null);
+        if (STAMP_MODES[stampIdx] === 'riso') {
+          drawRisoBitmapText('CAMPOS.WORKS', 14, H - 14);
+        } else {
+          drawBitmapText('CAMPOS.WORKS', 14, H - 14, C_STAMP);
+        }
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '').trim();
+        const num = parseInt(clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      }
+
+      function getStampRgb(inkRgb) {
+        const mode = STAMP_MODES[stampIdx];
+        const dark = isDarkGround();
+        if (mode === 'riso') return dark ? [255, 106, 74] : [201, 48, 28];
+        if (mode === 'white') return [255, 255, 255];
+        if (mode === 'pine') return dark ? [127, 168, 130] : [35, 71, 43];
+        if (mode === 'blue') return dark ? [90, 140, 255] : [0, 56, 255];
+        if (mode === 'vermilion') return dark ? [232, 92, 66] : [201, 48, 28];
+        return inkRgb;
+      }
+
+      function flush() {
+        const dark = isDarkGround();
+        const bgRgb = dark ? [25, 44, 92] : [221, 212, 198];
+        const inkRgb = dark ? [235, 231, 218] : [20, 43, 111];
+        const spotRgb = dark ? [221, 230, 168] : [201, 48, 28];
+        const stampRgb = getStampRgb(inkRgb);
+        const stampBlueRgb = dark ? [115, 165, 255] : [0, 56, 255];
+        const stampMixRgb = dark ? [246, 242, 236] : [36, 18, 54];
+        const glassRgb = currentTheme === 'mono-lapis' ? [14, 24, 52]
+          : currentTheme === 'mono-acg' ? [26, 30, 17]
+          : currentTheme === 'mono-pine' ? [14, 27, 19]
+          : [20, 22, 24];
+        const palMap = ledsMinimal
+          ? [
+              bgRgb,            // C_PAPER
+              inkRgb,           // C_INK
+              spotRgb,          // C_SPOT
+              glassRgb,         // C_GLASS (night window sky only)
+              [34, 184, 98],    // C_GRN (power/server LEDs)
+              [229, 154, 36],   // C_AMB (lamp filaments & printer)
+              [220, 59, 42],    // C_RED (3D printer nozzle)
+              [53, 66, 57],     // C_DIM (LED off state)
+              [224, 228, 224],  // C_LITE (night stars)
+              stampRgb,         // C_STAMP (independent stamp chop / vermilion pass)
+              stampBlueRgb,     // C_STAMP_B (offset cobalt blue pass)
+              stampMixRgb       // C_STAMP_MIX (true overprint overlap)
+            ]
+          : [
+              bgRgb,            // Pure 2-color + 1 spot mode
+              inkRgb,
+              spotRgb,
+              inkRgb,
+              spotRgb,
+              spotRgb,
+              spotRgb,
+              bgRgb,
+              bgRgb,
+              stampRgb,
+              stampBlueRgb,
+              stampMixRgb
+            ];
+        const d = imgData.data;
+        for (let i = 0; i < buf.length; i++) {
+          const c = palMap[buf[i]] || palMap[0];
+          const o = i * 4;
+          d[o] = c[0];
+          d[o + 1] = c[1];
+          d[o + 2] = c[2];
+          d[o + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+
+  function render() {
+    buildScene();
+    flush();
+  }
+
+  function onMouseMove(e) {
+    var r = canvas.getBoundingClientRect();
+    var lx = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
+    var ly = ((e.clientY - r.top) / Math.max(1, r.height)) * H;
+    var hit = null;
+    for (var i = HOTSPOTS.length - 1; i >= 0; i--) {
+      var h = HOTSPOTS[i];
+      if (lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h) {
+        hit = h;
         break;
       }
     }
-  };
-
-  // ── Hex to RGB cache ──
-  var rgbCache = {};
-  function hexToRgb(str) {
-    if (rgbCache[str]) return rgbCache[str];
-    var r, g, b;
-    if (str.charAt(0) === '#') {
-      r = parseInt(str.slice(1, 3), 16);
-      g = parseInt(str.slice(3, 5), 16);
-      b = parseInt(str.slice(5, 7), 16);
-    } else {
-      var m = str.match(/\d+/g);
-      r = parseInt(m[0]); g = parseInt(m[1]); b = parseInt(m[2]);
-    }
-    rgbCache[str] = [r, g, b];
-    return rgbCache[str];
-  }
-
-  // ── Object registry (for hit detection) ──
-  var objects = [];
-  var hoveredObj = null;
-
-  function registerObject(id, x, y, w, h, url, label, external) {
-    objects.push({ id: id, x: x, y: y, w: w, h: h, url: url, label: label, external: !!external });
-  }
-
-  // The painted wordmark, bottom-left, is the way home from anywhere.
-  registerObject('home', 3, 96, 72, 12, '/', 'campos.works — home');
-
-  // ── Scene compositing ──
-  function fillRect(x, y, w, h, colorIdx) {
-    for (var r = y; r < y + h && r < ROWS; r++) {
-      for (var c = x; c < x + w && c < COLS; c++) {
-        if (r >= 0 && c >= 0) scene[r * COLS + c] = colorIdx;
-      }
-    }
-  }
-
-  function placeSprite(sprite, ox, oy) {
-    for (var r = 0; r < sprite.length; r++) {
-      var row = sprite[r];
-      for (var c = 0; c < row.length; c++) {
-        var v = row[c];
-        if (v !== 0) {
-          var sr = oy + r;
-          var sc = ox + c;
-          if (sr >= 0 && sr < ROWS && sc >= 0 && sc < COLS) {
-            scene[sr * COLS + sc] = v;
-          }
-        }
-      }
-    }
-  }
-
-  // ── Render scene buffer to canvas ──
-  function render() {
-    var img = bx.createImageData(COLS, ROWS);
-    var d = img.data;
-    for (var i = 0; i < COLS * ROWS; i++) {
-      var ci = scene[i];
-      if (ci === 0) {
-        d[i * 4 + 3] = 0;
-      } else {
-        var hex = C[ci];
-        if (!hex) { d[i * 4 + 3] = 0; continue; }
-        var rgb = hexToRgb(hex);
-        d[i * 4] = rgb[0];
-        d[i * 4 + 1] = rgb[1];
-        d[i * 4 + 2] = rgb[2];
-        d[i * 4 + 3] = 255;
-      }
-    }
-
-    // hover glow
-    if (hoveredObj) {
-      var o = hoveredObj;
-      for (var r = o.y - 1; r <= o.y + o.h; r++) {
-        for (var c = o.x - 1; c <= o.x + o.w; c++) {
-          if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
-          var inside = r >= o.y && r < o.y + o.h && c >= o.x && c < o.x + o.w;
-          if (!inside) {
-            // glow border pixel
-            var pi = (r * COLS + c) * 4;
-            var gold = hexToRgb('#b8965a');
-            d[pi] = Math.min(255, d[pi] + gold[0] * 0.35);
-            d[pi + 1] = Math.min(255, d[pi + 1] + gold[1] * 0.35);
-            d[pi + 2] = Math.min(255, d[pi + 2] + gold[2] * 0.35);
-            d[pi + 3] = 255;
-          } else {
-            // subtle brighten interior
-            var pi2 = (r * COLS + c) * 4;
-            d[pi2] = Math.min(255, d[pi2] + 12);
-            d[pi2 + 1] = Math.min(255, d[pi2 + 1] + 10);
-            d[pi2 + 2] = Math.min(255, d[pi2 + 2] + 6);
-          }
-        }
-      }
-    }
-
-    // night mode — shadow-casting light from lamps
-    if (sceneTheme === 'dark') {
-      var lampSources = [
-        { x: LAMP_X + 4, y: LAMP_Y + 3, r: 50, strength: 0.22, cr: 245, cg: 190, cb: 100 }, // desk lamp
-        { x: 120, y: 10, r: 65, strength: 0.18, cr: 240, cg: 180, cb: 90 },                   // pendant — reaches floor for chair shadow
-        { x: 21, y: 21, r: 15, strength: 0.06, cr: 91, cg: 242, cb: 155 },                    // server LED glow
-        { x: Math.round(WIN_X + WIN_W / 2), y: Math.round(WIN_Y + WIN_H / 2), r: 35, strength: 0.08, cr: 140, cg: 170, cb: 220 }, // moonlight spill
-      ];
-
-      // light-blocking check — opaque objects cast shadows
-      // transparent (0) and wall tones (1-3) don't block; everything else does
-      function isOpaque(sx, sy) {
-        if (sx < 0 || sx >= COLS || sy < 0 || sy >= ROWS) return false;
-        var ci = scene[sy * COLS + sx];
-        return ci !== 0 && ci !== 1 && ci !== 2 && ci !== 3 && ci !== 75 && ci !== 76 && ci !== 77;
-      }
-
-      // ray march from pixel back to light source — returns true if unblocked
-      function hasLineOfSight(px, py, lxs, lys) {
-        var dx = lxs - px, dy = lys - py;
-        var steps = Math.max(Math.abs(dx), Math.abs(dy));
-        if (steps < 2) return true;
-        var sx = dx / steps, sy = dy / steps;
-        // sample every 2 pixels for performance
-        for (var t = 1; t < steps; t += 2) {
-          var cx = Math.round(px + sx * t);
-          var cy = Math.round(py + sy * t);
-          if (cx === lxs && cy === lys) break;
-          if (isOpaque(cx, cy)) return false;
-        }
-        return true;
-      }
-
-      for (var ls = 0; ls < lampSources.length; ls++) {
-        var src = lampSources[ls];
-        for (var ly = Math.max(0, src.y - src.r); ly <= Math.min(ROWS - 1, src.y + src.r); ly++) {
-          for (var lx = Math.max(0, src.x - src.r); lx <= Math.min(COLS - 1, src.x + src.r); lx++) {
-            var ldx = (lx - src.x) / src.r;
-            var ldy = (ly - src.y) / src.r;
-            var ld = Math.sqrt(ldx * ldx + ldy * ldy);
-            if (ld > 1) continue;
-
-            // shadow check — does this pixel have line of sight to the light?
-            if (!hasLineOfSight(lx, ly, src.x, src.y)) continue;
-
-            var lf = Math.pow(1 - ld, 2) * src.strength;
-            var lpi = (ly * COLS + lx) * 4;
-            d[lpi]     = Math.min(255, d[lpi]     + Math.round(src.cr * lf));
-            d[lpi + 1] = Math.min(255, d[lpi + 1] + Math.round(src.cg * lf));
-            d[lpi + 2] = Math.min(255, d[lpi + 2] + Math.round(src.cb * lf));
-          }
-        }
-      }
-    }
-
-    // portal glow cast into room
-    castRoomGlow(d);
-
-    bx.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  //  SCENE CONSTRUCTION
-  // ══════════════════════════════════════════════════════════════
-
-  // ── Background: ceiling + walls ──
-  function drawWalls() {
-    for (var r = 0; r < 60; r++) {
-      for (var c = 0; c < COLS; c++) {
-        // subtle wall texture variation
-        var hash = ((c * 17 + r * 31) & 0xFF);
-        if (hash < 30) scene[r * COLS + c] = 2;
-        else if (hash < 50) scene[r * COLS + c] = 3;
-        else scene[r * COLS + c] = 1;
-      }
-    }
-    // baseboard (rows 57-59)
-    fillRect(0, 57, COLS, 3, 7);
-    // baseboard top edge highlight
-    fillRect(0, 57, COLS, 1, 8);
-  }
-
-  // ── Floor: dark hardwood planks ──
-  function drawFloor() {
-    for (var r = 60; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        // plank pattern: alternating shade every ~30 cols, staggered per row
-        var plankOffset = ((r - 60) % 2) * 15;
-        var plankPos = (c + plankOffset) % 30;
-        if (plankPos === 0) {
-          scene[r * COLS + c] = 5; // plank gap
-        } else {
-          var hash = ((c * 7 + r * 13) & 0xFF);
-          if (hash < 40) scene[r * COLS + c] = 6;
-          else if (hash < 70) scene[r * COLS + c] = 5;
-          else scene[r * COLS + c] = 4;
-        }
-      }
-    }
-  }
-
-  // ── Rug: burgundy area rug centered under desk zone ──
-  function drawRug() {
-    var rugL = 40, rugR = 200, rugT = 68, rugB = 100;
-    for (var r = rugT; r < rugB; r++) {
-      for (var c = rugL; c < rugR; c++) {
-        // border
-        if (r === rugT || r === rugB - 1 || c === rugL || c === rugR - 1) {
-          scene[r * COLS + c] = 15;
-        } else if (r === rugT + 1 || r === rugB - 2 || c === rugL + 1 || c === rugR - 1 - 1) {
-          scene[r * COLS + c] = 16;
-        } else {
-          // inner pattern
-          var hash = ((c * 11 + r * 23) & 0xFF);
-          if ((c - rugL) % 16 < 2 || (r - rugT) % 12 < 2) {
-            scene[r * COLS + c] = hash < 128 ? 15 : 16;
-          } else {
-            scene[r * COLS + c] = hash < 60 ? 14 : 13;
-          }
-        }
-      }
-    }
-    // rug fringe top and bottom
-    for (var c = rugL + 2; c < rugR - 2; c += 2) {
-      if (rugT - 1 >= 0) scene[(rugT - 1) * COLS + c] = 13;
-      if (rugB < ROWS) scene[rugB * COLS + c] = 13;
-    }
-  }
-
-  // ── Pendant light (ceiling) ──
-  function drawPendant() {
-    // cord
-    for (var r = 0; r < 8; r++) fillRect(119, r, 2, 1, 66);
-    // fixture
-    fillRect(115, 8, 10, 2, 66);
-    fillRect(116, 10, 8, 2, 67);
-    // glow handled by shadow-casting light system in render()
-  }
-
-  // ── Window with blinds (right side of wall) ──
-  var WIN_X = 195, WIN_Y = 10, WIN_W = 30, WIN_H = 35;
-  function drawWindow() {
-    // frame
-    fillRect(WIN_X, WIN_Y, WIN_W, WIN_H, 74);
-    // inner pane
-    fillRect(WIN_X + 2, WIN_Y + 2, WIN_W - 4, WIN_H - 4, 75);
-    // moonlight gradient
-    for (var r = WIN_Y + 2; r < WIN_Y + WIN_H - 2; r++) {
-      for (var c = WIN_X + 2; c < WIN_X + WIN_W - 2; c++) {
-        var hr = (r - WIN_Y - 2) / (WIN_H - 4);
-        if (hr < 0.3) scene[r * COLS + c] = 77;
-        else if (hr < 0.5) scene[r * COLS + c] = 76;
-      }
-    }
-    // blinds (horizontal lines)
-    for (var r = WIN_Y + 3; r < WIN_Y + WIN_H - 2; r += 3) {
-      fillRect(WIN_X + 2, r, WIN_W - 4, 1, 74);
-    }
-    // sill
-    fillRect(WIN_X - 1, WIN_Y + WIN_H, WIN_W + 2, 2, 7);
-  }
-
-  // ── Abstract wall art (left wall) ──
-  var ART1_X = 20, ART1_Y = 14, ART1_W = 24, ART1_H = 18;
-  function drawWallArt() {
-    // frame
-    fillRect(ART1_X, ART1_Y, ART1_W, ART1_H, 69);
-    // canvas interior
-    fillRect(ART1_X + 2, ART1_Y + 2, ART1_W - 4, ART1_H - 4, 71);
-    // abstract brushstrokes — earth tones, burgundy, black, cream
-    var art = [
-      [71,71,72,72,71,71,71,73,73,71,71,71,70,70,71,71,71,72,71,71],
-      [71,72,72,72,70,71,71,73,73,73,71,70,70,70,71,71,72,72,71,71],
-      [72,72,72,70,70,70,71,71,73,73,70,70,70,71,71,72,72,72,72,71],
-      [72,72,70,70,70,71,71,71,71,73,70,70,71,71,72,72,72,41,41,71],
-      [71,70,70,70,71,71,71,72,71,71,70,71,71,72,72,41,41,41,41,71],
-      [71,70,70,71,71,72,72,72,72,71,71,71,72,72,41,41,41,71,71,71],
-      [70,70,71,71,72,72,72,72,72,72,71,72,72,41,41,71,71,71,71,71],
-      [70,71,71,72,72,73,73,72,72,72,72,72,41,41,71,71,71,70,70,71],
-      [71,71,72,72,73,73,73,73,72,72,72,41,41,71,71,70,70,70,70,71],
-      [71,72,72,73,73,73,73,73,73,72,41,41,71,71,70,70,70,70,71,71],
-      [72,72,73,73,73,72,72,73,73,41,41,71,71,70,70,70,70,71,71,71],
-      [72,73,73,73,72,72,72,72,41,41,71,71,70,70,70,71,71,71,71,71],
-      [73,73,73,72,72,71,71,41,41,71,71,70,70,71,71,71,71,72,72,71],
-      [73,73,72,72,71,71,71,41,71,71,70,70,71,71,71,72,72,72,71,71],
-    ];
-    placeSprite(art, ART1_X + 2, ART1_Y + 2);
-  }
-
-  // ── Switch plate on wall ──
-  function drawSwitchPlate() {
-    fillRect(56, 32, 3, 5, 96);
-    fillRect(57, 33, 1, 1, 97);
-    fillRect(57, 35, 1, 1, 97);
-  }
-
-  // ── Cadovius wall shelving system ──
-  var SHELF_X = 138, SHELF_Y = 10;
-  function drawShelving() {
-    // vertical uprights (2 uprights, teak)
-    fillRect(SHELF_X, SHELF_Y, 2, 48, 35);
-    fillRect(SHELF_X + 42, SHELF_Y, 2, 48, 35);
-    // notches in uprights
-    for (var r = SHELF_Y; r < SHELF_Y + 48; r += 4) {
-      scene[r * COLS + SHELF_X] = 36;
-      scene[r * COLS + SHELF_X + 43] = 36;
-    }
-
-    // shelf 1 (top) — small plants
-    var s1y = SHELF_Y + 4;
-    fillRect(SHELF_X + 2, s1y, 40, 2, 34);
-    fillRect(SHELF_X + 2, s1y + 1, 40, 1, 35); // shelf shadow
-
-    // shelf 2 — books
-    var s2y = SHELF_Y + 16;
-    fillRect(SHELF_X + 2, s2y, 40, 2, 34);
-    fillRect(SHELF_X + 2, s2y + 1, 40, 1, 35);
-
-    // shelf 3 — more books + small speaker
-    var s3y = SHELF_Y + 28;
-    fillRect(SHELF_X + 2, s3y, 40, 2, 34);
-    fillRect(SHELF_X + 2, s3y + 1, 40, 1, 35);
-
-    // shelf 4 — 3D printer
-    var s4y = SHELF_Y + 40;
-    fillRect(SHELF_X + 2, s4y, 40, 2, 34);
-    fillRect(SHELF_X + 2, s4y + 1, 40, 1, 35);
-
-    // ── Books on shelf 2 (between s1y+2 and s2y) ──
-    var bookY = s1y + 2;
-    var bookH = s2y - bookY;
-    var booksRow1 = [37,37,38,38,38,40,40,39,39,41,41,41,42,42,43,43,40,40,44,44,37,37,38,38,39,39,41,41,42,42,43,43,40,40,37,37,38,38,39,39];
-    for (var bc = 0; bc < 40; bc++) {
-      var bci = booksRow1[bc] || 40;
-      // books are different heights
-      var bookTop = bookY + ((bc * 7 + 3) % 3);
-      for (var br = bookTop; br < bookY + bookH; br++) {
-        scene[br * COLS + (SHELF_X + 2 + bc)] = bci;
-      }
-    }
-
-    // ── Books on shelf 3 ──
-    var bookY2 = s2y + 2;
-    var bookH2 = s3y - bookY2;
-    var booksRow2 = [41,41,40,40,43,43,43,37,37,39,39,42,42,44,44,38,38,41,41,40,40,37,37,43,43,39,39,42,42,38,38,44,44,41,41,40,40,37,37,39,39];
-    for (var bc2 = 0; bc2 < 40; bc2++) {
-      var bci2 = booksRow2[bc2] || 40;
-      var bookTop2 = bookY2 + ((bc2 * 5 + 1) % 3);
-      for (var br2 = bookTop2; br2 < bookY2 + bookH2; br2++) {
-        scene[br2 * COLS + (SHELF_X + 2 + bc2)] = bci2;
-      }
-    }
-
-    // ── Bookshelf speaker on shelf 3 (right side) ──
-    fillRect(SHELF_X + 32, s3y - 8, 8, 8, 45);
-    fillRect(SHELF_X + 34, s3y - 7, 4, 3, 49); // driver
-    fillRect(SHELF_X + 35, s3y - 6, 2, 1, 47); // driver center
-    fillRect(SHELF_X + 34, s3y - 3, 4, 2, 49); // tweeter
-    fillRect(SHELF_X + 35, s3y - 2, 2, 1, 47); // tweeter center
-
-    // ── Small plants on top shelf ──
-    // plant 1 (left)
-    var p1x = SHELF_X + 6;
-    var p1y = s1y - 8;
-    var plant1 = [
-      [_,_,_,52,_,_,_],
-      [_,_,52,51,52,_,_],
-      [_,52,51,50,51,52,_],
-      [_,51,50,50,50,51,_],
-      [_,_,50,50,50,_,_],
-      [_,_,_,50,_,_,_],
-      [_,_,53,53,53,_,_],
-      [_,_,54,53,54,_,_],
-    ];
-    placeSprite(plant1, p1x, p1y);
-
-    // plant 2 (right) — taller succulent
-    var p2x = SHELF_X + 28;
-    var p2y = s1y - 9;
-    var plant2 = [
-      [_,_,_,52,_,_],
-      [_,_,52,51,_,_],
-      [_,52,51,50,52,_],
-      [_,51,50,50,51,_],
-      [52,50,50,50,50,52],
-      [51,50,50,50,50,51],
-      [_,50,50,50,50,_],
-      [_,_,53,53,_,_],
-      [_,_,54,53,_,_],
-    ];
-    placeSprite(plant2, p2x, p2y);
-
-    // ── 3D printer on shelf 4 ──
-    var prX = SHELF_X + 8, prY = s4y - 14;
-    var printer = [
-      [_,_,55,55,55,55,55,55,55,55,55,55,55,_,_],
-      [_,55,56,56,56,56,56,56,56,56,56,56,56,55,_],
-      [_,55,56,_,_,_,_,_,_,_,_,_,56,55,_],
-      [_,55,56,_,_,_,_,_,_,_,_,_,56,55,_],
-      [_,55,56,_,_,_,57,58,57,_,_,_,56,55,_],
-      [_,55,56,_,_,_,_,57,_,_,_,_,56,55,_],
-      [_,55,56,_,_,_,_,_,_,_,_,_,56,55,_],
-      [_,55,56,56,56,56,56,56,56,56,56,56,56,55,_],
-      [_,55,55,55,55,55,55,55,55,55,55,55,55,55,_],
-      [_,55,56,56,56,56,56,56,56,56,56,56,56,55,_],
-      [55,55,55,55,55,55,55,55,55,55,55,55,55,55,55],
-      [55,_,_,_,_,_,_,_,_,_,_,_,_,_,55],
-      [55,_,_,_,_,_,_,_,_,_,_,_,_,_,55],
-      [55,55,55,55,55,55,55,55,55,55,55,55,55,55,55],
-    ];
-    placeSprite(printer, prX, prY);
-    registerObject('printer', prX, prY, 15, 14, '/projects', 'projects', false);
-
-    // ── Books as clickable object — toggles influences list ──
-    registerObject('books', SHELF_X + 2, SHELF_Y + 6, 40, 22, null, 'influences', false);
-  }
-
-  // ── Tower speakers (floor-standing, B&W style) ──
-  function drawTowerSpeakers() {
-    // Left tower
-    var ltx = 10, lty = 22;
-    for (var r = 0; r < 36; r++) {
-      fillRect(ltx, lty + r, 10, 1, 45);
-    }
-    // top detail
-    fillRect(ltx + 1, lty + 1, 8, 1, 46);
-    // woofer (large driver)
-    fillRect(ltx + 2, lty + 5, 6, 6, 49);
-    fillRect(ltx + 3, lty + 6, 4, 4, 48);
-    fillRect(ltx + 4, lty + 7, 2, 2, 47);
-    // midrange
-    fillRect(ltx + 3, lty + 14, 4, 4, 49);
-    fillRect(ltx + 4, lty + 15, 2, 2, 47);
-    // tweeter
-    fillRect(ltx + 4, lty + 21, 2, 2, 47);
-    fillRect(ltx + 4, lty + 21, 2, 1, 48);
-    // port
-    fillRect(ltx + 3, lty + 27, 4, 2, 8);
-    // feet
-    fillRect(ltx, lty + 35, 2, 1, 32);
-    fillRect(ltx + 8, lty + 35, 2, 1, 32);
-
-    // Right tower (mirror)
-    var rtx = 222, rty = 22;
-    for (var r = 0; r < 36; r++) {
-      fillRect(rtx, rty + r, 10, 1, 45);
-    }
-    fillRect(rtx + 1, rty + 1, 8, 1, 46);
-    fillRect(rtx + 2, rty + 5, 6, 6, 49);
-    fillRect(rtx + 3, rty + 6, 4, 4, 48);
-    fillRect(rtx + 4, rty + 7, 2, 2, 47);
-    fillRect(rtx + 3, rty + 14, 4, 4, 49);
-    fillRect(rtx + 4, rty + 15, 2, 2, 47);
-    fillRect(rtx + 4, rty + 21, 2, 2, 47);
-    fillRect(rtx + 4, rty + 21, 2, 1, 48);
-    fillRect(rtx + 3, rty + 27, 4, 2, 8);
-    fillRect(rtx, rty + 35, 2, 1, 32);
-    fillRect(rtx + 8, rty + 35, 2, 1, 32);
-
-    registerObject('speakers', ltx, lty, 10, 36, null, 'audio', false);
-    registerObject('speakers-r', rtx, rty, 10, 36, null, 'audio', false);
-  }
-
-  // ── Hi-fi credenza + receiver (left side, low) ──
-  var CRED_X = 3, CRED_Y = 50;
-  function drawCredenza() {
-    // credenza body
-    fillRect(CRED_X, CRED_Y, 32, 8, 86);
-    fillRect(CRED_X, CRED_Y, 32, 1, 11); // top highlight
-    fillRect(CRED_X, CRED_Y + 7, 32, 1, 87); // bottom shadow
-    // legs
-    fillRect(CRED_X + 2, CRED_Y + 8, 2, 2, 12);
-    fillRect(CRED_X + 28, CRED_Y + 8, 2, 2, 12);
-    // receiver on top
-    fillRect(CRED_X + 4, CRED_Y - 5, 24, 5, 82);
-    fillRect(CRED_X + 5, CRED_Y - 4, 22, 3, 83);
-    // receiver LEDs
-    fillRect(CRED_X + 7, CRED_Y - 3, 1, 1, 84);
-    fillRect(CRED_X + 9, CRED_Y - 3, 1, 1, 84);
-    fillRect(CRED_X + 11, CRED_Y - 3, 1, 1, 81);
-    // receiver knobs
-    fillRect(CRED_X + 18, CRED_Y - 3, 2, 2, 85);
-    fillRect(CRED_X + 22, CRED_Y - 3, 2, 2, 85);
-
-    registerObject('hifi', CRED_X, CRED_Y - 5, 32, 13, null, 'audio', false);
-  }
-
-  // ── Desk (wide walnut MCM) ──
-  var DESK_X = 45, DESK_Y = 48, DESK_W = 165, DESK_H = 7;
-  function drawDesk() {
-    // desk top surface
-    for (var r = DESK_Y; r < DESK_Y + 2; r++) {
-      for (var c = DESK_X; c < DESK_X + DESK_W; c++) {
-        var hash = ((c * 13 + r * 7) & 0xFF);
-        scene[r * COLS + c] = hash < 80 ? 11 : (hash < 150 ? 9 : 10);
-      }
-    }
-    // desk front face
-    fillRect(DESK_X, DESK_Y + 2, DESK_W, DESK_H - 2, 10);
-    // desk front edge highlight
-    fillRect(DESK_X, DESK_Y + 2, DESK_W, 1, 9);
-    // tapered legs
-    // left leg
-    fillRect(DESK_X + 4, DESK_Y + DESK_H, 3, 12, 12);
-    fillRect(DESK_X + 5, DESK_Y + DESK_H + 11, 1, 1, 10);
-    // right leg
-    fillRect(DESK_X + DESK_W - 7, DESK_Y + DESK_H, 3, 12, 12);
-    fillRect(DESK_X + DESK_W - 6, DESK_Y + DESK_H + 11, 1, 1, 10);
-    // middle support
-    fillRect(DESK_X + Math.floor(DESK_W / 2) - 1, DESK_Y + DESK_H, 3, 10, 12);
-  }
-
-  // ── CRT Monitor (left side of desk) ──
-  var CRT_X = 55, CRT_Y = 28;
-  function drawCRT() {
-    // CRT body — chunky retro shape
-    var crt = [
-      [_,_,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,_,_],
-      [_,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,17,_],
-      [17,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,19,18,17],
-      [17,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,18,17],
-      [_,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,17,_],
-      [_,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,17,_],
-      [_,_,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,_,_],
-      [_,_,_,_,_,_,_,17,18,18,18,18,18,18,17,_,_,_,_,_,_,_],
-      [_,_,_,_,_,17,17,17,17,17,17,17,17,17,17,17,17,_,_,_,_,_],
-      [_,_,_,_,17,18,18,18,18,18,18,18,18,18,18,18,18,17,_,_,_,_],
-    ];
-    placeSprite(crt, CRT_X, CRT_Y);
-
-    // power LED
-    scene[(CRT_Y + 14) * COLS + (CRT_X + 3)] = 84;
-
-    registerObject('crt', CRT_X, CRT_Y, 22, 19, '/about', 'about', false);
-  }
-
-  // ── CRT screen text: "ACAMPOS" in tiny pixel font ──
-  function drawCRTText() {
-    var sx = CRT_X + 4, sy = CRT_Y + 5;
-    // pixel font letters for "ACAMPOS" — 3x5 each, 1px gap
-    var letters = {
-      A: [[_,21,_],[21,_,21],[21,21,21],[21,_,21],[21,_,21]],
-      C: [[21,21,21],[21,_,_],[21,_,_],[21,_,_],[21,21,21]],
-      M: [[21,_,21],[21,21,21],[21,21,21],[21,_,21],[21,_,21]],
-      P: [[21,21,21],[21,_,21],[21,21,21],[21,_,_],[21,_,_]],
-      O: [[21,21,21],[21,_,21],[21,_,21],[21,_,21],[21,21,21]],
-      S: [[21,21,21],[21,_,_],[21,21,21],[_,_,21],[21,21,21]],
-    };
-    var word = ['A','C','A','M','P','O','S'];
-    var cx = sx;
-    for (var w = 0; w < word.length; w++) {
-      var letter = letters[word[w]];
-      if (!letter) continue;
-      placeSprite(letter, cx, sy);
-      cx += 4; // 3 wide + 1 gap but we're tight, use just shift of 2
-    }
-    // dim scanline effect on screen
-    for (var r = CRT_Y + 3; r < CRT_Y + 12; r += 2) {
-      for (var c = CRT_X + 3; c < CRT_X + 18; c++) {
-        if (scene[r * COLS + c] === 20) scene[r * COLS + c] = 20;
-      }
-    }
-  }
-
-  // ── Ultrawide monitor on arm (center desk) ──
-  var UW_X = 88, UW_Y = 27;
-  function drawUltrawide() {
-    // monitor arm (behind)
-    fillRect(UW_X + 22, UW_Y + 18, 2, 5, 102);
-    fillRect(UW_X + 18, UW_Y + 22, 10, 2, 102);
-
-    // ultrawide body
-    var uw_w = 48, uw_h = 18;
-    fillRect(UW_X, UW_Y, uw_w, uw_h, 23);
-    // screen
-    fillRect(UW_X + 2, UW_Y + 2, uw_w - 4, uw_h - 4, 25);
-
-    // code on screen — scattered colored dots simulating code
-    for (var r = UW_Y + 3; r < UW_Y + uw_h - 3; r++) {
-      var lineLen = 8 + ((r * 17) % 20);
-      for (var c = UW_X + 4; c < UW_X + 4 + lineLen && c < UW_X + uw_w - 4; c++) {
-        var hash = ((c * 31 + r * 47) & 0xFF);
-        if (hash < 30) scene[r * COLS + c] = 26; // green
-        else if (hash < 50) scene[r * COLS + c] = 27; // gold
-        else if (hash < 60) scene[r * COLS + c] = 28; // red
-        else if (hash < 75) scene[r * COLS + c] = 29; // blue
-        else if (hash < 95) scene[r * COLS + c] = 24; // dark (space)
-      }
-    }
-
-    // chin logo dot
-    scene[(UW_Y + uw_h - 2) * COLS + (UW_X + Math.floor(uw_w / 2))] = 32;
-
-    registerObject('ultrawide', UW_X, UW_Y, uw_w, uw_h, 'https://github.com/notaprompt', 'github', true);
-  }
-
-  // ── Mechanical keyboard ──
-  var KB_X = 95, KB_Y = 46;
-  function drawKeyboard() {
-    fillRect(KB_X, KB_Y, 22, 4, 59);
-    // keycap rows
-    for (var r = 0; r < 3; r++) {
-      for (var c = 0; c < 20; c += 2) {
-        fillRect(KB_X + 1 + c, KB_Y + r + 1, 1, 1, 60);
-      }
-    }
-    registerObject('keyboard', KB_X, KB_Y, 22, 4, 'https://github.com/notaprompt', 'github', true);
-  }
-
-  // ── Coffee mug ──
-  var MUG_X = 85, MUG_Y = 44;
-  function drawMug() {
-    var mug = [
-      [_,61,61,61,_],
-      [_,61,62,61,_],
-      [_,61,62,61,61],
-      [_,61,62,61,61],
-      [_,61,61,61,_],
-    ];
-    placeSprite(mug, MUG_X, MUG_Y);
-    // steam
-    scene[(MUG_Y - 1) * COLS + MUG_X + 2] = 99;
-    scene[(MUG_Y - 2) * COLS + MUG_X + 1] = 99;
-    registerObject('mug', MUG_X, MUG_Y, 5, 5, '/resume', 'resume', false);
-  }
-
-  // ── Desk lamp (architect style, right side) ──
-  var LAMP_X = 175, LAMP_Y = 32;
-  function drawLamp() {
-    // base
-    fillRect(LAMP_X + 2, DESK_Y - 1, 6, 1, 63);
-    fillRect(LAMP_X + 3, DESK_Y - 2, 4, 1, 63);
-    // arm segments
-    fillRect(LAMP_X + 5, LAMP_Y + 6, 1, DESK_Y - LAMP_Y - 7, 63);
-    fillRect(LAMP_X + 3, LAMP_Y + 4, 1, 3, 63);
-    fillRect(LAMP_X + 4, LAMP_Y + 3, 2, 2, 63);
-    // shade
-    fillRect(LAMP_X, LAMP_Y, 8, 3, 63);
-    fillRect(LAMP_X + 1, LAMP_Y + 3, 6, 1, 64);
-    // lamp glow
-    fillRect(LAMP_X + 2, LAMP_Y + 3, 4, 1, 65);
-  }
-
-  // ── Notebook on desk ──
-  var NB_X = 160, NB_Y = 46;
-  function drawNotebook() {
-    fillRect(NB_X, NB_Y, 12, 3, 100);
-    fillRect(NB_X + 1, NB_Y, 10, 1, 101); // pages edge
-    // pen on top
-    fillRect(NB_X + 2, NB_Y - 1, 8, 1, 7);
-    scene[(NB_Y - 1) * COLS + NB_X + 2] = 21; // pen tip gold
-
-    registerObject('notebook', NB_X, NB_Y - 1, 12, 4, 'https://linkedin.com/in/alexandercampos', 'linkedin', true);
-  }
-
-  // ── Second wall art piece (smaller, right of pendant) ──
-  // ── Framed bird picture (X / @flapfinned) — replaces the old decorative wall frame ──
-  var ART2_X = 75, ART2_Y = 16, ART2_W = 14, ART2_H = 10;
-  function drawWallArt2() {
-    // frame
-    fillRect(ART2_X, ART2_Y, ART2_W, ART2_H, 69);
-    // pale sky interior
-    fillRect(ART2_X + 1, ART2_Y + 1, ART2_W - 2, ART2_H - 2, 77);
-    // little finch mid-flap — tan body, black outline, amber perch detail
-    var bird = [
-      [_,_,_,72,72,_,_,_],
-      [_,72,72,44,44,72,_,_],
-      [72,44,44,44,44,72,72,_],
-      [_,72,44,44,44,72,_,_],
-      [_,_,72,72,72,_,73,_],
-    ];
-    placeSprite(bird, ART2_X + 2, ART2_Y + 2);
-    // instagram hotspot stays on the large left wall art
-    registerObject('art', ART1_X, ART1_Y, ART1_W, ART1_H, 'https://instagram.com/notaprompt', 'instagram', true);
-    // this frame links to X
-    registerObject('birdart', ART2_X, ART2_Y, ART2_W, ART2_H, 'https://x.com/flapfinned', '@flapfinned', true);
-  }
-
-  // ── Eames Aluminum Group desk chair (rear 3/4, facing 10 o'clock) ──
-  // Left side closer to viewer — left arm visible dropping 90deg down
-  // Right side recedes — foreshortened. Back brace crossbar visible.
-  var CHAIR_X = 121, CHAIR_Y = 67;
-  function drawChair() {
-    var A = 32, S = 33, L = 30, H = 31;
-
-    // Eames Aluminum Group — 3/4 rear (~9-10 o'clock), scaled up ~15%
-
-    // ── BACK — 13px wide leather, 12px tall ──
-    fillRect(CHAIR_X + 3, CHAIR_Y, 13, 1, A);         // top chrome arch
-    fillRect(CHAIR_X + 2, CHAIR_Y + 1, 1, 11, A);    // left rail (near)
-    fillRect(CHAIR_X + 1, CHAIR_Y + 2, 1, 9, S);     // left rail shadow
-    fillRect(CHAIR_X + 16, CHAIR_Y + 1, 1, 11, A);   // right rail (far)
-    fillRect(CHAIR_X + 3, CHAIR_Y + 1, 13, 11, L);   // leather
-    fillRect(CHAIR_X + 3, CHAIR_Y + 2, 13, 1, H);    // rib
-    fillRect(CHAIR_X + 3, CHAIR_Y + 4, 13, 1, H);    // rib
-    fillRect(CHAIR_X + 3, CHAIR_Y + 6, 13, 1, H);    // rib
-    fillRect(CHAIR_X + 3, CHAIR_Y + 8, 13, 1, H);    // rib
-    fillRect(CHAIR_X + 3, CHAIR_Y + 10, 13, 1, H);   // rib
-    fillRect(CHAIR_X + 2, CHAIR_Y + 6, 15, 1, A);    // back brace
-    fillRect(CHAIR_X + 2, CHAIR_Y + 12, 15, 1, A);   // bottom rail
-
-    // ── LEFT ARM — thin chrome tube, curved J-shape ──
-    fillRect(CHAIR_X + 1, CHAIR_Y + 7, 1, 1, A);     // exits back at brace
-    fillRect(CHAIR_X, CHAIR_Y + 8, 1, 1, A);          // curves out + down
-    fillRect(CHAIR_X - 1, CHAIR_Y + 9, 1, 1, A);     // continues curve
-    fillRect(CHAIR_X - 1, CHAIR_Y + 10, 1, 4, A);    // drops to seat
-    fillRect(CHAIR_X - 2, CHAIR_Y + 10, 1, 3, S);    // shadow on drop
-
-    // ── RIGHT ARM — stub ──
-    fillRect(CHAIR_X + 16, CHAIR_Y + 6, 1, 1, S);
-
-    // ── GAP + hinge ──
-    fillRect(CHAIR_X + 2, CHAIR_Y + 13, 1, 1, A);
-
-    // ── SEAT — sliver visible from left ──
-    fillRect(CHAIR_X, CHAIR_Y + 14, 16, 1, A);        // front rail
-    fillRect(CHAIR_X + 1, CHAIR_Y + 15, 15, 2, L);   // leather
-    fillRect(CHAIR_X + 1, CHAIR_Y + 16, 15, 1, H);   // rib
-    fillRect(CHAIR_X, CHAIR_Y + 17, 16, 1, A);        // rear rail
-    fillRect(CHAIR_X - 1, CHAIR_Y + 14, 1, 4, A);    // left seat edge
-    fillRect(CHAIR_X - 2, CHAIR_Y + 15, 1, 2, S);    // seat edge shadow
-
-    // ── PEDESTAL ──
-    fillRect(CHAIR_X + 7, CHAIR_Y + 18, 2, 2, A);
-    fillRect(CHAIR_X + 7, CHAIR_Y + 20, 2, 1, S);
-
-    // ── 5-STAR BASE with casters ──
-    // center hub
-    fillRect(CHAIR_X + 6, CHAIR_Y + 21, 4, 1, A);
-    // 5 spokes radiating out
-    fillRect(CHAIR_X + 1, CHAIR_Y + 22, 5, 1, A);    // spoke left-front
-    fillRect(CHAIR_X + 10, CHAIR_Y + 22, 5, 1, A);   // spoke right-front
-    fillRect(CHAIR_X + 7, CHAIR_Y + 22, 2, 1, A);    // spoke center-front
-    fillRect(CHAIR_X + 3, CHAIR_Y + 21, 3, 1, S);    // spoke left-rear
-    fillRect(CHAIR_X + 10, CHAIR_Y + 21, 3, 1, S);   // spoke right-rear
-    // casters (small wheels at spoke tips)
-    fillRect(CHAIR_X, CHAIR_Y + 23, 2, 1, S);         // caster 1
-    fillRect(CHAIR_X + 7, CHAIR_Y + 23, 2, 1, S);    // caster 2
-    fillRect(CHAIR_X + 14, CHAIR_Y + 23, 2, 1, S);   // caster 3
-    fillRect(CHAIR_X + 3, CHAIR_Y + 22, 1, 1, S);    // caster 4 (rear)
-    fillRect(CHAIR_X + 12, CHAIR_Y + 22, 1, 1, S);   // caster 5 (rear)
-  }
-
-  // ── Subwoofer under desk ──
-  function drawSubwoofer() {
-    var sx = 65, sy = 56;
-    fillRect(sx, sy, 12, 10, 93);
-    fillRect(sx + 1, sy + 1, 10, 8, 94);
-    fillRect(sx + 3, sy + 2, 6, 6, 95);
-    fillRect(sx + 5, sy + 4, 2, 2, 48);
-  }
-
-  // ── Server / homelab stack (right corner) ──
-  var SRV_X = 196, SRV_Y = 42;
-  function drawServer() {
-    // case stack (2 units)
-    fillRect(SRV_X, SRV_Y, 18, 8, 78);
-    fillRect(SRV_X + 1, SRV_Y + 1, 16, 3, 79);
-    fillRect(SRV_X + 1, SRV_Y + 5, 16, 2, 79);
-    // LEDs
-    scene[(SRV_Y + 2) * COLS + SRV_X + 2] = 80;
-    scene[(SRV_Y + 2) * COLS + SRV_X + 4] = 80;
-    scene[(SRV_Y + 2) * COLS + SRV_X + 6] = 81;
-    scene[(SRV_Y + 6) * COLS + SRV_X + 2] = 80;
-    scene[(SRV_Y + 6) * COLS + SRV_X + 4] = 81;
-    // ventilation dots
-    for (var c = SRV_X + 10; c < SRV_X + 16; c += 2) {
-      scene[(SRV_Y + 2) * COLS + c] = 8;
-      scene[(SRV_Y + 6) * COLS + c] = 8;
-    }
-  }
-
-
-  // ── Desk plant (right side) ──
-  function drawDeskPlant() {
-    var dpx = 192, dpy = 40;
-    var dplant = [
-      [_,_,_,52,_,_],
-      [_,_,52,51,52,_],
-      [_,52,51,50,51,52],
-      [_,51,50,50,50,51],
-      [_,_,50,50,50,_],
-      [_,_,53,53,53,_],
-      [_,_,54,53,54,_],
-      [_,_,54,54,54,_],
-    ];
-    placeSprite(dplant, dpx, dpy);
-  }
-
-  // ── Signature: "alexander campos" bottom-left ──
-  function drawSignature() {
-    // 5x7 pixel font — each letter is [row][col], 5 wide, 7 tall
-    var G = 21; // gold
-    var D = 22; // dim gold
-    var font = {
-      a: [
-        [_,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,G,G,G,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-      ],
-      l: [
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,G,G,G,G],
-      ],
-      e: [
-        [G,G,G,G,G],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,G,G,G,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,G,G,G,G],
-      ],
-      x: [
-        [G,_,_,_,G],
-        [_,G,_,G,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,G,_,G,_],
-        [G,_,_,_,G],
-      ],
-      n: [
-        [G,_,_,_,G],
-        [G,G,_,_,G],
-        [G,_,G,_,G],
-        [G,_,G,_,G],
-        [G,_,_,G,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-      ],
-      d: [
-        [G,G,G,_,_],
-        [G,_,_,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,G,_],
-        [G,G,G,_,_],
-      ],
-      r: [
-        [G,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,G,G,G,_],
-        [G,_,G,_,_],
-        [G,_,_,G,_],
-        [G,_,_,_,G],
-      ],
-      c: [
-        [_,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,G],
-        [_,G,G,G,_],
-      ],
-      m: [
-        [G,_,_,_,G],
-        [G,G,_,G,G],
-        [G,_,G,_,G],
-        [G,_,G,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-      ],
-      p: [
-        [G,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,G,G,G,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-        [G,_,_,_,_],
-      ],
-      o: [
-        [_,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [_,G,G,G,_],
-      ],
-      i: [
-        [_,G,G,G,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,_,G,_,_],
-        [_,G,G,G,_],
-      ],
-      s: [
-        [_,G,G,G,_],
-        [G,_,_,_,G],
-        [G,_,_,_,_],
-        [_,G,G,G,_],
-        [_,_,_,_,G],
-        [G,_,_,_,G],
-        [_,G,G,G,_],
-      ],
-      w: [
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,_,_,G],
-        [G,_,G,_,G],
-        [G,_,G,_,G],
-        [G,G,_,G,G],
-        [G,_,_,_,G],
-      ],
-      k: [
-        [G,_,_,_,G],
-        [G,_,_,G,_],
-        [G,_,G,_,_],
-        [G,G,_,_,_],
-        [G,_,G,_,_],
-        [G,_,_,G,_],
-        [G,_,_,_,G],
-      ],
-      '.': [
-        [_,_,_,_,_],
-        [_,_,_,_,_],
-        [_,_,_,_,_],
-        [_,_,_,_,_],
-        [_,_,_,_,_],
-        [G,G,_,_,_],
-        [G,G,_,_,_],
-      ],
-    };
-
-    var word = ['c','a','m','p','o','s','.','w','o','r','k','s'];
-
-    var sx = 4;   // left margin
-    var sy = 99;  // single line, bottom area of scene
-
-    var cx = sx;
-    for (var i = 0; i < word.length; i++) {
-      var glyph = font[word[i]];
-      if (glyph) placeSprite(glyph, cx, sy);
-      cx += word[i] === '.' ? 4 : 6; // 5 wide + 1 gap; period is narrow
-    }
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  //  BUILD SCENE
-  // ══════════════════════════════════════════════════════════════
-
-  drawWalls();
-  drawFloor();
-  drawRug();
-  drawPendant();
-  drawWindow();
-  drawSwitchPlate();
-  drawWallArt();
-  drawWallArt2();
-  drawShelving();
-  drawTowerSpeakers();
-  drawCredenza();
-  drawDesk();
-  drawCRT();
-  drawUltrawide();
-  drawChair();
-  drawKeyboard();
-  drawMug();
-  drawLamp();
-  drawNotebook();
-  drawSubwoofer();
-  drawServer();
-  drawDeskPlant();
-  drawSignature();
-
-  // ── Guestbook — closed black book on the floor, lower-right ──
-  (function () {
-    var GBX = 190, GBY = 93; // lower-right floor, past the rug edge
-    var W = 8, H = 5;
-
-    // Book body — dark, like the shelf books
-    fillRect(GBX, GBY, W, H, 43);        // dark blue-black cover
-    fillRect(GBX, GBY, W, 1, 38);        // top edge highlight (navy)
-    fillRect(GBX, GBY, 1, H, 38);        // spine (navy, slightly lighter)
-    fillRect(GBX + 1, GBY + H - 1, W - 1, 1, 5); // bottom shadow
-
-    // Page edges visible on the right side
-    fillRect(GBX + W - 1, GBY + 1, 1, H - 2, 9); // cream page edges
-
-    // Small sticky note on the cover — warm yellow with "gb"
-    fillRect(GBX + 2, GBY + 1, 4, 3, 44);   // tan/cream sticky
-    // Tiny "g" and "b" dots to suggest text (1px each)
-    scene[(GBY + 2) * COLS + (GBX + 3)] = 87; // dark pixel for "g"
-    scene[(GBY + 2) * COLS + (GBX + 5)] = 87; // dark pixel for "b"
-
-    registerObject('guestbook', GBX - 3, GBY - 3, W + 6, H + 6, '/guestbook', 'sign the guestbook', false);
-  })();
-
-  // ── Link speaker objects to music panel toggle ──
-  // Double-click the hifi to open the hidden playlist admin
-  var hifiClickCount = 0;
-  var hifiClickTimer = null;
-  objects.forEach(function (o) {
-    if (o.id === 'hifi') {
-      o.action = function () {
-        hifiClickCount++;
-        if (hifiClickCount === 1) {
-          hifiClickTimer = setTimeout(function () {
-            // Single click — toggle music panel
-            hifiClickCount = 0;
-            var toggle = document.querySelector('.mp-toggle');
-            if (toggle) toggle.click();
-          }, 300);
-        } else if (hifiClickCount >= 2) {
-          // Double click — open playlist admin
-          clearTimeout(hifiClickTimer);
-          hifiClickCount = 0;
-          if (window.__playlistAdmin) {
-            window.__playlistAdmin.toggle();
-          }
-        }
-      };
-    } else if (o.id === 'speakers') {
-      // Left tower: single-click shows scroll popup (first time), glistens after dismiss,
-      // next click while glistening launches StrudelVision. Double-click launches directly.
-      var speakerPopupShown = false;
-      var speakerClicks = 0;
-      var speakerTimer = null;
-      o.action = function () {
-        if (speakerGlistening) {
-          speakerGlistening = false;
-          window.open('http://127.0.0.1:8888', '_blank');
-          return;
-        }
-        speakerClicks++;
-        if (speakerClicks === 1) {
-          speakerTimer = setTimeout(function () {
-            speakerClicks = 0;
-            if (!speakerPopupShown) {
-              speakerPopupShown = true;
-              showScrollPopup(function () { startSpeakerGlisten(); });
-            } else {
-              var toggle = document.querySelector('.mp-toggle');
-              if (toggle) toggle.click();
-            }
-          }, 300);
-        } else if (speakerClicks >= 2) {
-          clearTimeout(speakerTimer);
-          speakerClicks = 0;
-          window.open('http://127.0.0.1:8888', '_blank');
-        }
-      };
-    } else if (o.label === 'audio') {
-      o.action = function () {
-        var toggle = document.querySelector('.mp-toggle');
-        if (toggle) toggle.click();
-      };
-    }
-    if (o.id === 'books') {
-      o.action = function () {
-        // open influences modal — try global, fallback to loading the script
-        if (window.__openInfluences) {
-          window.__openInfluences();
-        } else {
-          var s = document.createElement('script');
-          s.src = '/islands/influences.js?t=' + Date.now();
-          s.onload = function () {
-            if (window.__openInfluences) window.__openInfluences();
-          };
-          document.body.appendChild(s);
-        }
-        // toggle vault
-        if (!vaultOpen && !vaultAnimating) {
-          openVault();
-        } else if (vaultOpen && !vaultAnimating) {
-          closeVault();
-        }
-      };
-    }
-  });
-
-  // ── Vault animation ──
-  var vaultOpen = false;
-  var vaultAnimating = false;
-  var vaultInterval = null;
-  var vaultFrame = 0;
-  // vault region: books area between shelf 1 and shelf 3
-  var VX = SHELF_X + 2, VY = SHELF_Y + 6, VW = 40, VH = 22;
-  // snapshot original book pixels
-  var bookSnapshot = new Uint8Array(VW * VH);
-  for (var vy = 0; vy < VH; vy++) {
-    for (var vx = 0; vx < VW; vx++) {
-      bookSnapshot[vy * VW + vx] = scene[(VY + vy) * COLS + (VX + vx)];
-    }
-  }
-
-  // dynamic palette slots for music-synced vault colors
-  var VAULT_DYN_START = 115; // palette indices 115-123
-  var vaultMusicSync = false;
-
-  function updateVaultPalette() {
-    var mc = window.__musicColor;
-    if (!mc) { vaultMusicSync = false; return; }
-    vaultMusicSync = true;
-    // parse rgb(r,g,b) from music panel
-    var m = mc.match(/\d+/g);
-    if (!m || m.length < 3) return;
-    var mr = parseInt(m[0]), mg = parseInt(m[1]), mb = parseInt(m[2]);
-    var energy = window.__musicEnergy || 0;
-    var bass = window.__musicBass || 0;
-    // build 9-step gradient from black -> music color, boosted by energy
-    for (var i = 0; i < 9; i++) {
-      var t = i / 8;
-      var boost = 1 + energy * 0.8 + bass * 0.3;
-      var r = Math.min(255, Math.round(mr * t * t * boost));
-      var g = Math.min(255, Math.round(mg * t * t * boost));
-      var b = Math.min(255, Math.round(mb * t * t * boost));
-      var key = VAULT_DYN_START + i;
-      if (C[key]) delete rgbCache[C[key]];
-      C[key] = 'rgb(' + r + ',' + g + ',' + b + ')';
-    }
-  }
-
-  // portal glow state — bleeds light into the room
-  var portalGlowR = 90, portalGlowG = 70, portalGlowB = 140; // default purple
-
-  function drawPortal(phase) {
-    updateVaultPalette();
-    var cx = VW / 2, cy = VH / 2;
-    var energy = window.__musicEnergy || 0;
-    var bass = window.__musicBass || 0;
-    var breath = Math.sin(phase * 0.015) * 0.12 + 0.88;
-    var spinSpeed = 0.025 + energy * 0.01;
-
-    // R&M portal palette: pink, purple, gold — 3 color bands for spiral arms
-    // When music plays, these shift toward the music color
-    var arms = [
-      { r: 200, g: 80, b: 140 },   // pink
-      { r: 120, g: 50, b: 200 },   // purple
-      { r: 200, g: 160, b: 70 },   // gold
-    ];
-    if (vaultMusicSync) {
-      var mc = window.__musicColor;
-      var m = mc && mc.match(/\d+/g);
-      if (m) {
-        var mr = parseInt(m[0]), mg = parseInt(m[1]), mb = parseInt(m[2]);
-        // blend arm colors toward music color
-        for (var ai = 0; ai < 3; ai++) {
-          arms[ai].r = Math.round(arms[ai].r * 0.5 + mr * 0.5);
-          arms[ai].g = Math.round(arms[ai].g * 0.5 + mg * 0.5);
-          arms[ai].b = Math.round(arms[ai].b * 0.5 + mb * 0.5);
-        }
-      }
-    }
-    // smooth glow color for room bleed (average of arms)
-    var avgR = (arms[0].r + arms[1].r + arms[2].r) / 3;
-    var avgG = (arms[0].g + arms[1].g + arms[2].g) / 3;
-    var avgB = (arms[0].b + arms[1].b + arms[2].b) / 3;
-    portalGlowR += (avgR - portalGlowR) * 0.03;
-    portalGlowG += (avgG - portalGlowG) * 0.03;
-    portalGlowB += (avgB - portalGlowB) * 0.03;
-
-    // R&M spiral: 3 thick arms with distinct color bands, rotating slowly
-    for (var py = 0; py < VH; py++) {
-      for (var px = 0; px < VW; px++) {
-        var dx = (px - cx) / (VW / 2);
-        var dy = (py - cy) / (VH / 2);
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        var angle = Math.atan2(dy, dx);
-
-        // spiral arm: angle wraps with distance for swirl
-        var spiralAngle = angle + dist * 3.5 - phase * spinSpeed;
-        // normalize to 0-1 across 3 arms
-        var armPos = ((spiralAngle / (Math.PI * 2)) % 1 + 1) % 1;
-        var armIdx = Math.floor(armPos * 3);
-        var armBlend = (armPos * 3) % 1; // blend between adjacent arms
-
-        // pick two arm colors and blend
-        var a1 = arms[armIdx % 3];
-        var a2 = arms[(armIdx + 1) % 3];
-        var armR = a1.r + (a2.r - a1.r) * armBlend;
-        var armG = a1.g + (a2.g - a1.g) * armBlend;
-        var armB = a1.b + (a2.b - a1.b) * armBlend;
-
-        // radial falloff — bright center, dimmer edges
-        var radial = Math.pow(Math.max(0, 1 - dist * 0.65), 1.4) * breath;
-        // center hot glow boost
-        var center = Math.pow(Math.max(0, 1 - dist), 4) * (1.0 + energy * 0.6);
-
-        var r = Math.min(255, Math.round(armR * radial + 200 * center * 0.4));
-        var g = Math.min(255, Math.round(armG * radial + 180 * center * 0.3));
-        var b = Math.min(255, Math.round(armB * radial + 180 * center * 0.35));
-
-        var key = VAULT_DYN_START + Math.min(8, Math.floor(radial * 9));
-        if (C[key]) delete rgbCache[C[key]];
-        C[key] = 'rgb(' + r + ',' + g + ',' + b + ')';
-        scene[(VY + py) * COLS + (VX + px)] = key;
-      }
-    }
-    // blazing white-tinted core — 3x3
-    var ccx = VX + Math.floor(cx), ccy = VY + Math.floor(cy);
-    var coreI = breath * (1.3 + energy * 0.5);
-    var coreKey = VAULT_DYN_START + 8;
-    if (C[coreKey]) delete rgbCache[C[coreKey]];
-    C[coreKey] = 'rgb(' + Math.min(255, Math.round(220 * coreI)) + ',' + Math.min(255, Math.round(190 * coreI)) + ',' + Math.min(255, Math.round(210 * coreI)) + ')';
-    for (var cdy = -1; cdy <= 1; cdy++) {
-      for (var cdx2 = -1; cdx2 <= 1; cdx2++) {
-        var cy2 = ccy + cdy, cx2 = ccx + cdx2;
-        if (cy2 >= VY && cy2 < VY + VH && cx2 >= VX && cx2 < VX + VW) {
-          scene[cy2 * COLS + cx2] = coreKey;
-        }
-      }
-    }
-  }
-
-  // cast glow outward from portal into surrounding room — neon bleed, eats the scene
-  function castRoomGlow(imgData) {
-    if (!vaultOpen) return;
-    var breath = Math.sin(vaultFrame * 0.015) * 0.15 + 0.85;
-    var energy = window.__musicEnergy || 0;
-    var bass = window.__musicBass || 0;
-    var nightBoost = sceneTheme === 'dark' ? 3.5 : 1.6;
-    var strength = (0.3 + energy * 0.4 + bass * 0.2) * breath * nightBoost;
-    var cr = portalGlowR, cg = portalGlowG, cb = portalGlowB;
-    // massive glow radius — eats the scene
-    var glowR = (sceneTheme === 'dark' ? 55 : 35) + Math.round(energy * 20);
-    var vcx = VX + VW / 2, vcy = VY + VH / 2;
-    for (var gy = Math.max(0, vcy - glowR); gy <= Math.min(ROWS - 1, vcy + glowR); gy++) {
-      for (var gx = Math.max(0, vcx - glowR); gx <= Math.min(COLS - 1, vcx + glowR); gx++) {
-        // skip pixels inside the vault itself
-        if (gx >= VX && gx < VX + VW && gy >= VY && gy < VY + VH) continue;
-        var ddx = (gx - vcx) / glowR;
-        var ddy = (gy - vcy) / glowR;
-        var dd = Math.sqrt(ddx * ddx + ddy * ddy);
-        if (dd > 1) continue;
-        var falloff = Math.pow(1 - dd, 2) * strength;
-        var pi = (gy * COLS + gx) * 4;
-        imgData[pi]     = Math.min(255, imgData[pi]     + Math.round(cr * falloff));
-        imgData[pi + 1] = Math.min(255, imgData[pi + 1] + Math.round(cg * falloff));
-        imgData[pi + 2] = Math.min(255, imgData[pi + 2] + Math.round(cb * falloff));
-      }
-    }
-  }
-
-  function openVault() {
-    vaultAnimating = true;
-    var step = 0;
-    var maxSteps = 12;
-    var anim = setInterval(function () {
-      step++;
-      // books slide apart: left half slides left, right half slides right
-      var gap = Math.floor((VW / 2) * (step / maxSteps));
-      // clear vault area
-      for (var py = 0; py < VH; py++) {
-        for (var px = 0; px < VW; px++) {
-          scene[(VY + py) * COLS + (VX + px)] = 105; // void black
-        }
-      }
-      // draw remaining book slivers on edges
-      var leftW = Math.max(0, (VW / 2) - gap);
-      var rightW = leftW;
-      for (var py2 = 0; py2 < VH; py2++) {
-        for (var lx = 0; lx < leftW; lx++) {
-          scene[(VY + py2) * COLS + (VX + lx)] = bookSnapshot[py2 * VW + (VW / 2 - leftW + lx)];
-        }
-        for (var rx = 0; rx < rightW; rx++) {
-          scene[(VY + py2) * COLS + (VX + VW - rightW + rx)] = bookSnapshot[py2 * VW + (VW / 2 + rx)];
-        }
-      }
-      render();
-      if (step >= maxSteps) {
-        clearInterval(anim);
-        vaultAnimating = false;
-        vaultOpen = true;
-        vaultFrame = 0;
-        // start portal glow loop — slow breathing
-        vaultInterval = setInterval(function () {
-          vaultFrame++;
-          drawPortal(vaultFrame);
-          render();
-        }, 250);
-      }
-    }, 40);
-  }
-
-  function closeVault() {
-    vaultAnimating = true;
-    if (vaultInterval) { clearInterval(vaultInterval); vaultInterval = null; }
-    var step = 0;
-    var maxSteps = 12;
-    var anim = setInterval(function () {
-      step++;
-      var gap = Math.floor((VW / 2) * (1 - step / maxSteps));
-      // clear vault area
-      for (var py = 0; py < VH; py++) {
-        for (var px = 0; px < VW; px++) {
-          scene[(VY + py) * COLS + (VX + px)] = 105;
-        }
-      }
-      // books slide back in
-      var leftW = Math.max(0, (VW / 2) - gap);
-      var rightW = leftW;
-      for (var py2 = 0; py2 < VH; py2++) {
-        for (var lx = 0; lx < leftW; lx++) {
-          scene[(VY + py2) * COLS + (VX + lx)] = bookSnapshot[py2 * VW + (VW / 2 - leftW + lx)];
-        }
-        for (var rx = 0; rx < rightW; rx++) {
-          scene[(VY + py2) * COLS + (VX + VW - rightW + rx)] = bookSnapshot[py2 * VW + (VW / 2 + rx)];
-        }
-      }
-      render();
-      if (step >= maxSteps) {
-        clearInterval(anim);
-        // restore all book pixels exactly
-        for (var py3 = 0; py3 < VH; py3++) {
-          for (var px3 = 0; px3 < VW; px3++) {
-            scene[(VY + py3) * COLS + (VX + px3)] = bookSnapshot[py3 * VW + px3];
-          }
-        }
-        render();
-        vaultAnimating = false;
-        vaultOpen = false;
-      }
-    }, 40);
-  }
-
-  // ── Apply stored theme before first render ──
-  var storedTheme = localStorage.getItem('theme') || 'dark';
-  if (storedTheme === 'dark') setSceneTheme('dark');
-
-  // ── Initial render ──
-  render();
-
-  // ── Hint: repeating nudge until first interaction ──
-  var hasInteracted = false;
-  var hintInterval = null;
-  var isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  function showHint() {
-    if (hasInteracted || !tooltip) return;
-    tooltip.textContent = isTouchDevice ? 'tap to interact' : 'hover to interact';
-    tooltip.classList.add('visible');
-    setTimeout(function () {
-      if (!hasInteracted) tooltip.classList.remove('visible');
-    }, 3500);
-  }
-  showHint();
-  hintInterval = setInterval(showHint, 15000);
-
-  // Server LED blink — staggered, async activity patterns
-  var srvLeds = [
-    { x: SRV_X + 2, y: SRV_Y + 2, on: 80, rate: 1200 },
-    { x: SRV_X + 4, y: SRV_Y + 2, on: 80, rate: 2020 },
-    { x: SRV_X + 6, y: SRV_Y + 2, on: 81, rate: 3000 },
-    { x: SRV_X + 2, y: SRV_Y + 6, on: 80, rate: 1470 },
-    { x: SRV_X + 4, y: SRV_Y + 6, on: 81, rate: 2420 },
-  ];
-  var deskHidden = false;
-  document.addEventListener('visibilitychange', function () {
-    deskHidden = document.hidden;
-    if (!document.hidden) render();
-  });
-
-  srvLeds.forEach(function (led) {
-    var lit = true;
-    setInterval(function () {
-      if (deskHidden) return;
-      lit = !lit;
-      scene[led.y * COLS + led.x] = lit ? led.on : 79;
-    }, led.rate);
-  });
-
-  // CRT blinking cursor — natural, it's a monitor
-  var cursorOn = false;
-  var cursorX = CRT_X + 5;
-  var cursorY = CRT_Y + 8;
-  setInterval(function () {
-    if (deskHidden) return;
-    cursorOn = !cursorOn;
-    var idx = cursorY * COLS + cursorX;
-    scene[idx] = cursorOn ? 21 : 20;
-    scene[idx + 1] = cursorOn ? 21 : 20;
+    hoverId = hit ? hit.id : null;
+    canvas.style.cursor = hit ? 'pointer' : 'default';
     render();
-  }, 530);
-
-  // Enchanted book — golden pulse + star sparkles across the spine
-  var shimmerBookX = SHELF_X + 2 + 17; // book position
-  var shimmerBookY = SHELF_Y + 6;
-  var shimmerBookW = 4; // 4 pixels wide (a thick book)
-  var shimmerBookH = 10;
-  var shimmerOriginal = [];
-  for (var si = 0; si < shimmerBookH; si++) {
-    for (var sw = 0; sw < shimmerBookW; sw++) {
-      shimmerOriginal.push(scene[(shimmerBookY + si) * COLS + shimmerBookX + sw]);
-    }
-  }
-  var enchantTick = 0;
-  var sparkleSlots = []; // active sparkle positions
-  setInterval(function () {
-    if (vaultOpen || vaultAnimating) return;
-    enchantTick++;
-    // restore all to original
-    for (var si2 = 0; si2 < shimmerBookH; si2++) {
-      for (var sw2 = 0; sw2 < shimmerBookW; sw2++) {
-        scene[(shimmerBookY + si2) * COLS + shimmerBookX + sw2] = shimmerOriginal[si2 * shimmerBookW + sw2];
-      }
-    }
-    // golden pulse — whole book pulses between original and gold
-    var pulse = Math.sin(enchantTick * 0.06) * 0.5 + 0.5;
-    if (pulse > 0.65) {
-      // book glows gold when pulse is high
-      for (var si3 = 0; si3 < shimmerBookH; si3++) {
-        for (var sw3 = 0; sw3 < shimmerBookW; sw3++) {
-          if (pulse > 0.8) {
-            scene[(shimmerBookY + si3) * COLS + shimmerBookX + sw3] = 21; // full gold
-          } else {
-            scene[(shimmerBookY + si3) * COLS + shimmerBookX + sw3] = 22; // dim gold
-          }
-        }
-      }
-    }
-    // spawn new sparkle every ~8 ticks
-    if (enchantTick % 8 === 0) {
-      sparkleSlots.push({
-        x: Math.floor(Math.random() * shimmerBookW),
-        y: Math.floor(Math.random() * shimmerBookH),
-        life: 5
-      });
-    }
-    // draw active sparkles — bright white star pixels
-    for (var sp = sparkleSlots.length - 1; sp >= 0; sp--) {
-      var s = sparkleSlots[sp];
-      s.life--;
-      if (s.life <= 0) { sparkleSlots.splice(sp, 1); continue; }
-      var sx = shimmerBookX + s.x, sy = shimmerBookY + s.y;
-      // center bright pixel
-      scene[sy * COLS + sx] = s.life > 2 ? 104 : 21; // white flash -> gold fade
-      // cross pattern for star effect (if in bounds)
-      if (s.life > 3) {
-        if (sy > shimmerBookY) scene[(sy - 1) * COLS + sx] = 21;
-        if (sy < shimmerBookY + shimmerBookH - 1) scene[(sy + 1) * COLS + sx] = 21;
-        if (sx > shimmerBookX) scene[sy * COLS + sx - 1] = 21;
-        if (sx < shimmerBookX + shimmerBookW - 1) scene[sy * COLS + sx + 1] = 21;
-      }
-    }
-  }, 80);
-
-  // ── Left tower speaker glisten (activated after scroll popup dismissed) ──
-  var shimmerSpkX = 10, shimmerSpkY = 22, shimmerSpkW = 10, shimmerSpkH = 36;
-  var shimmerSpkOriginal = [];
-  for (var ssi = 0; ssi < shimmerSpkH; ssi++) {
-    for (var ssw = 0; ssw < shimmerSpkW; ssw++) {
-      shimmerSpkOriginal.push(scene[(shimmerSpkY + ssi) * COLS + shimmerSpkX + ssw]);
-    }
-  }
-  var speakerGlistening = false;
-  var speakerGlisterInterval = null;
-  var speakerGlisterTick = 0;
-  var speakerSparkles = [];
-
-  function showScrollPopup(onDismiss) {
-    var old = document.getElementById('strudel-scroll-overlay');
-    if (old) old.remove();
-    if (!document.getElementById('strudel-scroll-styles')) {
-      var st = document.createElement('style');
-      st.id = 'strudel-scroll-styles';
-      st.textContent = '@keyframes scroll-unroll{from{opacity:0;clip-path:inset(50% 0 50% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}';
-      document.head.appendChild(st);
-    }
-    var overlay = document.createElement('div');
-    overlay.id = 'strudel-scroll-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;';
-
-    var popup = document.createElement('div');
-    popup.style.cssText = 'width:min(420px,90vw);animation:scroll-unroll 0.45s cubic-bezier(0.22,1,0.36,1) forwards;transform-origin:top center;';
-
-    var capTop = document.createElement('div');
-    capTop.style.cssText = 'height:18px;background:#b8965a;border-radius:3px;opacity:0.85;';
-
-    var body = document.createElement('div');
-    body.style.cssText = 'background:#0e0b07;border-left:1px solid #b8965a;border-right:1px solid #b8965a;padding:2.5rem 2rem;text-align:center;';
-
-    var line1 = document.createElement('p');
-    line1.style.cssText = 'font-family:monospace;font-size:0.85rem;color:#E8DCC8;line-height:1.8;margin:0;';
-    line1.textContent = 'this link is hidden.';
-
-    var line2 = document.createElement('p');
-    line2.style.cssText = 'font-family:monospace;font-size:0.75rem;color:rgba(232,220,200,0.45);line-height:1.8;margin:1.25rem 0 0;';
-    line2.textContent = 'if you were this link, where would you hide?';
-
-    var capBot = document.createElement('div');
-    capBot.style.cssText = 'height:18px;background:#b8965a;border-radius:3px;opacity:0.85;';
-
-    body.appendChild(line1);
-    body.appendChild(line2);
-    popup.appendChild(capTop);
-    popup.appendChild(body);
-    popup.appendChild(capBot);
-    overlay.appendChild(popup);
-    document.body.appendChild(overlay);
-
-    function dismiss() {
-      overlay.remove();
-      document.removeEventListener('keydown', escHandler);
-      if (onDismiss) onDismiss();
-    }
-    overlay.addEventListener('click', dismiss);
-    function escHandler(e) { if (e.key === 'Escape') dismiss(); }
-    document.addEventListener('keydown', escHandler);
   }
 
-  function startSpeakerGlisten() {
-    speakerGlistening = true;
-    speakerGlisterTick = 0;
-    speakerSparkles = [];
-    speakerGlisterInterval = setInterval(function () {
-      if (!speakerGlistening) {
-        clearInterval(speakerGlisterInterval);
-        speakerGlisterInterval = null;
-        for (var ri = 0; ri < shimmerSpkH; ri++) {
-          for (var rw = 0; rw < shimmerSpkW; rw++) {
-            scene[(shimmerSpkY + ri) * COLS + shimmerSpkX + rw] = shimmerSpkOriginal[ri * shimmerSpkW + rw];
-          }
-        }
-        return;
-      }
-      speakerGlisterTick++;
-      for (var ri2 = 0; ri2 < shimmerSpkH; ri2++) {
-        for (var rw2 = 0; rw2 < shimmerSpkW; rw2++) {
-          scene[(shimmerSpkY + ri2) * COLS + shimmerSpkX + rw2] = shimmerSpkOriginal[ri2 * shimmerSpkW + rw2];
-        }
-      }
-      var pulse = Math.sin(speakerGlisterTick * 0.06) * 0.5 + 0.5;
-      if (pulse > 0.65) {
-        for (var pi = 0; pi < shimmerSpkH; pi++) {
-          for (var pw = 0; pw < shimmerSpkW; pw++) {
-            scene[(shimmerSpkY + pi) * COLS + shimmerSpkX + pw] = pulse > 0.8 ? 21 : 22;
-          }
-        }
-      }
-      if (speakerGlisterTick % 8 === 0) {
-        speakerSparkles.push({ x: Math.floor(Math.random() * shimmerSpkW), y: Math.floor(Math.random() * shimmerSpkH), life: 5 });
-      }
-      for (var sp = speakerSparkles.length - 1; sp >= 0; sp--) {
-        var spk = speakerSparkles[sp];
-        spk.life--;
-        if (spk.life <= 0) { speakerSparkles.splice(sp, 1); continue; }
-        var spkx = shimmerSpkX + spk.x, spky = shimmerSpkY + spk.y;
-        scene[spky * COLS + spkx] = spk.life > 2 ? 104 : 21;
-        if (spk.life > 3) {
-          if (spky > shimmerSpkY) scene[(spky - 1) * COLS + spkx] = 21;
-          if (spky < shimmerSpkY + shimmerSpkH - 1) scene[(spky + 1) * COLS + spkx] = 21;
-          if (spkx > shimmerSpkX) scene[spky * COLS + spkx - 1] = 21;
-          if (spkx < shimmerSpkX + shimmerSpkW - 1) scene[spky * COLS + spkx + 1] = 21;
-        }
-      }
-    }, 80);
+  function onMouseLeave() {
+    hoverId = null;
+    canvas.style.cursor = 'default';
+    render();
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  INTERACTION
-  // ══════════════════════════════════════════════════════════════
+  function onClick() {
+    if (hoverId === 'lamp') {
+      var cur = document.documentElement.getAttribute('data-theme') || 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (err) {}
+      setSceneTheme(next);
+    } else if (hoverId === 'ultrawide' || hoverId === 'hifi') {
+      if (typeof window.__mpTogglePlay === 'function') window.__mpTogglePlay();
+    } else if (hoverId === 'speakers' || hoverId === 'speakersR') {
+      if (typeof window.__mpNextTrack === 'function') window.__mpNextTrack();
+    } else if (hoverId === 'books') {
+      if (typeof window.__openInfluences === 'function') window.__openInfluences();
+      else window.location.href = '/influences';
+    } else if (hoverId === 'art') {
+      window.location.href = '/about';
+    } else if (hoverId === 'crt') {
+      window.location.href = '/projects';
+    } else if (hoverId === 'oliverRug') {
+      var orBtn = document.getElementById('or-toggle');
+      if (orBtn) orBtn.click();
+    }
+  }
 
-  canvas.addEventListener('mousemove', function (e) {
-    var rect = canvas.getBoundingClientRect();
-    var scaleX = COLS * PX / rect.width;
-    var scaleY = ROWS * PX / rect.height;
-    var mx = Math.floor((e.clientX - rect.left) * scaleX / PX);
-    var my = Math.floor((e.clientY - rect.top) * scaleY / PX);
+  canvas.addEventListener('mousemove', onMouseMove);
+  canvas.addEventListener('mouseleave', onMouseLeave);
+  canvas.addEventListener('click', onClick);
 
-    var found = null;
-    for (var i = 0; i < objects.length; i++) {
-      var o = objects[i];
-      if (mx >= o.x && mx < o.x + o.w && my >= o.y && my < o.y + o.h) {
-        // check non-transparent pixel
-        var idx = my * COLS + mx;
-        if (scene[idx] !== 0) {
-          found = o;
-          break;
-        }
+  var frame = 0;
+  var iv = null;
+
+  function step() {
+    frame++;
+    var audioEl = document.getElementById('music-player-audio');
+    var nowPlaying = !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0);
+    if (nowPlaying !== playing) syncAudioCaption({ playing: nowPlaying, track: window.__mpCurrentTrack });
+    playing = nowPlaying;
+
+    var analyser = window.__musicPlayerAnalyser;
+    var prof = (window.__mpCurrentTrack && window.__mpCurrentTrack.profile) || {
+      hitThresh: 0.04, bendAmp: 1.2, steerSens: 1.5
+    };
+
+    if (playing && analyser) {
+      hasLiveFft = true;
+      var len = analyser.frequencyBinCount;
+      if (!freqBuf || freqBuf.length !== len) freqBuf = new Uint8Array(len);
+      analyser.getByteFrequencyData(freqBuf);
+
+      var third = Math.max(1, Math.floor(len / 3));
+      var bass = 0, mid = 0, high = 0;
+      for (var i = 0; i < len; i++) {
+        var v = freqBuf[i] / 255;
+        if (i < third) bass += v;
+        else if (i < third * 2) mid += v;
+        else high += v;
       }
+      bass /= third;
+      mid /= third;
+      high /= Math.max(1, len - third * 2);
+
+      sBass = sBass * 0.65 + bass * 0.35;
+      sMid = sMid * 0.68 + mid * 0.32;
+      sHigh = sHigh * 0.72 + high * 0.28;
+      sLoud = (sBass * 0.55 + sMid * 0.3 + sHigh * 0.15);
+
+      var hit = Math.max(0, sBass - prevBass);
+      prevBass = sBass;
+
+      if (hit > prof.hitThresh || sBass > 0.56) {
+        kickHold = 3;
+      } else if (kickHold > 0) {
+        kickHold--;
+      }
+      liveKick = kickHold > 0;
+
+      visTime += 0.048 + sLoud * 0.03;
+      hallZ = (hallZ + 0.006 + sLoud * 0.015 + hit * 0.05) % 1;
+
+      var bendDrive = 0.008 + sMid * 0.024;
+      bendAngle1 += bendDrive;
+      bendAngle2 -= bendDrive * 0.7 + Math.sin(visTime * 0.15) * 0.002;
+      var amp = Math.min(1.4, (0.45 + sLoud * 0.95) * (prof.bendAmp || 1.2));
+      var tx1 = Math.cos(bendAngle1) * amp * 0.62;
+      var ty1 = Math.sin(bendAngle1) * amp * 0.5;
+      var tx2 = Math.cos(bendAngle2) * amp * 0.55;
+      var ty2 = Math.sin(bendAngle2) * amp * 0.4;
+      bendX1 += (tx1 - bendX1) * 0.065;
+      bendY1 += (ty1 - bendY1) * 0.065;
+      bendX2 += (tx2 - bendX2) * 0.05;
+      bendY2 += (ty2 - bendY2) * 0.05;
+    } else if (playing) {
+      hasLiveFft = false;
+      liveKick = false;
+      visTime += 0.048;
+      hallZ = (hallZ + 0.01) % 1;
+      bendAngle1 += 0.014;
+      bendAngle2 -= 0.01;
+      bendX1 += (Math.cos(bendAngle1) * 0.58 - bendX1) * 0.055;
+      bendY1 += (Math.sin(bendAngle1) * 0.45 - bendY1) * 0.055;
+      bendX2 += (Math.cos(bendAngle2) * 0.48 - bendX2) * 0.045;
+      bendY2 += (Math.sin(bendAngle2) * 0.36 - bendY2) * 0.045;
+    } else {
+      hasLiveFft = false;
+      liveKick = false;
+      kickHold = 0;
+      visTime += 0.012;
+      hallZ = (hallZ + 0.0018) % 1;
+      bendAngle1 += 0.004;
+      bendAngle2 -= 0.003;
+      bendX1 += (Math.cos(bendAngle1) * 0.16 - bendX1) * 0.025;
+      bendY1 += (Math.sin(bendAngle1) * 0.12 - bendY1) * 0.025;
+      bendX2 += (Math.cos(bendAngle2) * 0.14 - bendX2) * 0.02;
+      bendY2 += (Math.sin(bendAngle2) * 0.1 - bendY2) * 0.02;
     }
 
-    if (found !== hoveredObj) {
-      hoveredObj = found;
-      canvas.style.cursor = found ? 'pointer' : 'default';
-      if (found && !hasInteracted) {
-        hasInteracted = true;
-        if (hintInterval) clearInterval(hintInterval);
-      }
-      if (tooltip) {
-        if (found) {
-          tooltip.textContent = found.label;
-          tooltip.classList.add('visible');
-        } else {
-          tooltip.classList.remove('visible');
-        }
-      }
-      render();
-    }
-  });
+    // Calm desk furniture (printer/steam/Zzz/LEDs) at ~220ms
+    if (frame % 4 === 0) tickCount++;
+    render();
+  }
 
-  canvas.addEventListener('mouseleave', function () {
-    if (hoveredObj) {
-      hoveredObj = null;
-      canvas.style.cursor = 'default';
-      if (tooltip) tooltip.classList.remove('visible');
-      render();
-    }
-  });
+  syncAudioCaption(null);
+  render();
+  if (!reducedMotion) {
+    iv = setInterval(step, 55);
+  }
 
-  canvas.addEventListener('click', function () {
-    if (!hoveredObj) return;
-    if (hoveredObj.action) {
-      hoveredObj.action();
-    } else if (hoveredObj.url) {
-      if (hoveredObj.external) {
-        window.open(hoveredObj.url, '_blank', 'noopener');
-      } else {
-        // Use a temp <a> click to trigger Astro View Transitions (preserves audio)
-        var a = document.createElement('a'); a.href = hoveredObj.url; a.style.display = 'none';
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-    }
-  });
-
-  // Touch support — tap to interact with desk objects
-  canvas.addEventListener('touchstart', function (e) {
-    var touch = e.touches[0];
-    var rect = canvas.getBoundingClientRect();
-    var mx = Math.floor((touch.clientX - rect.left) / (rect.width / COLS));
-    var my = Math.floor((touch.clientY - rect.top) / (rect.height / ROWS));
-
-    var found = null;
-    for (var i = 0; i < objects.length; i++) {
-      var o = objects[i];
-      if (mx >= o.x && mx < o.x + o.w && my >= o.y && my < o.y + o.h) {
-        // check non-transparent pixel
-        var idx = my * COLS + mx;
-        if (scene[idx] !== 0) {
-          found = o;
-          break;
-        }
-      }
-    }
-
-    if (found) {
-      e.preventDefault(); // prevent scroll on interactive area
-      hoveredObj = found;
-      canvas.style.cursor = 'pointer';
-      if (!hasInteracted) {
-        hasInteracted = true;
-        if (hintInterval) clearInterval(hintInterval);
-      }
-
-      // Hifi needs double-tap handling — don't auto-activate
-      if (found.id === 'hifi') {
-        if (tooltip) { tooltip.textContent = found.label; tooltip.classList.add('visible'); }
-        // Use the existing double-click logic — just call the action directly
-        // The action already has its own double-click timer
-        found.action();
-        setTimeout(function () {
-          if (tooltip) tooltip.classList.remove('visible');
-        }, 1000);
-        return; // Don't auto-activate after 300ms
-      }
-
-      if (tooltip) {
-        tooltip.textContent = found.label;
-        tooltip.classList.add('visible');
-      }
-      render();
-
-      // Auto-activate after brief tooltip show
-      setTimeout(function () {
-        if (hoveredObj === found) {
-          if (found.action) {
-            found.action();
-          } else if (found.url) {
-            if (found.external) {
-              window.open(found.url, '_blank', 'noopener');
-            } else {
-              var a = document.createElement('a'); a.href = found.url; a.style.display = 'none';
-              document.body.appendChild(a); a.click(); a.remove();
-            }
-          }
-          // Clear hover state
-          hoveredObj = null;
-          if (tooltip) tooltip.classList.remove('visible');
-          render();
-        }
-      }, 300);
-    }
-  }, { passive: false });
-
-  canvas.addEventListener('touchend', function () {
-    // Clean up hover state
-    setTimeout(function () {
-      hoveredObj = null;
-      if (tooltip) tooltip.classList.remove('visible');
-      canvas.style.cursor = 'default';
-      render();
-    }, 500);
-  });
+  window.__deskSceneCleanup = function () {
+    if (iv) { clearInterval(iv); iv = null; }
+    canvas.removeEventListener('mousemove', onMouseMove);
+    canvas.removeEventListener('mouseleave', onMouseLeave);
+    canvas.removeEventListener('click', onClick);
+    if (playBtn) playBtn.removeEventListener('click', onPlayClick);
+    if (nextBtn) nextBtn.removeEventListener('click', onNextClick);
+    window.removeEventListener('campos-music-state', onMusicState);
+  };
 })();

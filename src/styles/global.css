@@ -1,71 +1,105 @@
 /* ── Quiet terminal editorial system — campos-site ─────────── */
 
 :root {
-  --void: #0c0b0a;
-  --depth-1: #12100e;
-  --depth-2: #181511;
-  --depth-3: #211d18;
-  --depth-4: #29231d;
+  /* Clay + lapis monograph default (day stock — zero pure black, zero plain white) */
+  --void: #DDD4C6;
+  --depth-1: #D2C8B8;
+  --depth-2: #C7BCA9;
+  --depth-3: #BBB09C;
+  --depth-4: #AEA28E;
 
-  --glow: #d8d0c3;
-  --glow-hot: #f0e8dc;
-  --glow-dim: rgba(216,208,195, 0.06);
-  --glow-trace: rgba(216,208,195, 0.03);
-  --glow-line: rgba(216,208,195, 0.10);
-  --glow-pulse: rgba(216,208,195, 0.2);
+  --glow: #142B6F;
+  --glow-hot: #0E2159;
+  --glow-dim: rgba(20, 43, 111, 0.06);
+  --glow-trace: rgba(20, 43, 111, 0.03);
+  --glow-line: rgba(20, 43, 111, 0.18);
+  --glow-pulse: rgba(20, 43, 111, 0.28);
 
-  --white-90: #e6ded3;
-  --white-70: #c6beb2;
-  --white-60: #aaa297;
-  --white-45: #918a80;
-  --white-30: #716b63;
-  --white-20: #4f4a44;
-  --white-15: #423e39;
-  --white-08: #302d29;
-  --white-04: #24211e;
+  --white-90: #142B6F;
+  --white-70: #293F7E;
+  --white-60: #465785;
+  --white-45: #5E6D96;
+  --white-30: #7A86A8;
+  --white-20: #A5A19A;
+  --white-15: #B8B0A2;
+  --white-08: #C8BFAF;
+  --white-04: #D4CBBD;
 
-  --gold-accent: #b59a72;
-  --alive: #85c49c;
-  --alive-dim: rgba(133,196,156, 0.12);
-  --danger: #c77970;
-  --focus-ring: #d8d0c3;
+  --gold-accent: #C9301C;
+  --alive: #23472B;
+  --alive-dim: rgba(35, 71, 43, 0.1);
+  --danger: #C9301C;
+  --focus-ring: #C9301C;
 
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --mono: 'Courier New', 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 }
 
-/* ── Light (Day) Mode ────────────────────────────────────────── */
+/* ── Light (Day) Mode — Clay + lapis cardstock ───────────────── */
 
 [data-theme="light"] {
-  --void: #f3f0e9;
-  --depth-1: #ece8df;
-  --depth-2: #e2ddd3;
-  --depth-3: #d7d0c5;
-  --depth-4: #cac1b4;
+  --void: #DDD4C6;
+  --depth-1: #D2C8B8;
+  --depth-2: #C7BCA9;
+  --depth-3: #BBB09C;
+  --depth-4: #AEA28E;
 
-  --glow: #292621;
-  --glow-hot: #171511;
-  --glow-dim: rgba(42,34,24, 0.06);
-  --glow-trace: rgba(42,34,24, 0.03);
-  --glow-line: rgba(42,34,24, 0.09);
-  --glow-pulse: rgba(42,34,24, 0.18);
+  --glow: #142B6F;
+  --glow-hot: #0E2159;
+  --glow-dim: rgba(20, 43, 111, 0.06);
+  --glow-trace: rgba(20, 43, 111, 0.03);
+  --glow-line: rgba(20, 43, 111, 0.18);
+  --glow-pulse: rgba(20, 43, 111, 0.28);
 
-  --white-90: #24211d;
-  --white-70: #47423b;
-  --white-60: #615b52;
-  --white-45: #756e64;
-  --white-30: #8b8377;
-  --white-20: #b6aea2;
-  --white-15: #c7bfb4;
-  --white-08: #ddd6cc;
-  --white-04: #e8e3db;
+  --white-90: #142B6F;
+  --white-70: #293F7E;
+  --white-60: #465785;
+  --white-45: #5E6D96;
+  --white-30: #7A86A8;
+  --white-20: #A5A19A;
+  --white-15: #B8B0A2;
+  --white-08: #C8BFAF;
+  --white-04: #D4CBBD;
 
-  --gold-accent: #8a6a2e;
-  --alive: #2a9a5a;
-  --alive-dim: rgba(42,154,90, 0.08);
-  --danger: #a83030;
-  --focus-ring: #292621;
+  --gold-accent: #C9301C;
+  --alive: #23472B;
+  --alive-dim: rgba(35, 71, 43, 0.1);
+  --danger: #C9301C;
+  --focus-ring: #C9301C;
+}
+
+/* ── Dark (Night) Mode — Lapis + celery blueprint (zero black) ─ */
+
+[data-theme="dark"] {
+  --void: #192C5C;
+  --depth-1: #13224A;
+  --depth-2: #1F356B;
+  --depth-3: #28407D;
+  --depth-4: #314A8C;
+
+  --glow: #EBE7DA;
+  --glow-hot: #F6F3EA;
+  --glow-dim: rgba(235, 231, 218, 0.07);
+  --glow-trace: rgba(235, 231, 218, 0.03);
+  --glow-line: rgba(235, 231, 218, 0.18);
+  --glow-pulse: rgba(235, 231, 218, 0.28);
+
+  --white-90: #EBE7DA;
+  --white-70: #C8D0E2;
+  --white-60: #A9B7D4;
+  --white-45: #8698BD;
+  --white-30: #6176A3;
+  --white-20: #3E5385;
+  --white-15: #304578;
+  --white-08: #24396B;
+  --white-04: #1D305E;
+
+  --gold-accent: #DDE6A8;
+  --alive: #9FD4AE;
+  --alive-dim: rgba(159, 212, 174, 0.12);
+  --danger: #FF6A4A;
+  --focus-ring: #DDE6A8;
 }
 
 /* ── Reset ──────────────────────────────────────────────────── */
@@ -95,9 +129,9 @@ body {
 /* ── Typography ─────────────────────────────────────────────── */
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--serif);
+  font-family: var(--mono);
   font-weight: 400;
-  line-height: 1.3;
+  line-height: 1.25;
   color: var(--glow-hot);
 }
 
@@ -217,6 +251,18 @@ body.has-now-playing .page-wrapper { padding-top: 3.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Subtle matte cardstock fiber tooth & clean paper ground */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#ascii-bg { display: none !important; }
 
 .sr-only {
   position: absolute;

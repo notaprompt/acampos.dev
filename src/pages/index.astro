@@ -1,163 +1,630 @@
 ---
 import Page from '../layouts/Page.astro';
-import DitherThumb from '../components/DitherThumb.astro';
+import DeskScene from '../components/DeskScene.astro';
 import { getCollection } from 'astro:content';
 
-const projects = await getCollection('projects');
-const selected = ['forgeframe', 'creature', 'reframed'].map((slug) => projects.find((p) => p.slug === slug)!);
+const projects = (await getCollection('projects')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 const essays = (await getCollection('essays'))
   .filter((e) => e.data.status === 'published')
-  .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 4);
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+
+type ArchiveItem = {
+  id: string;
+  kind: 'research' | 'project' | 'writing';
+  featured: boolean;
+  title: string;
+  short: string;
+  summary: string;
+  format: string;
+  detail: string;
+  href: string;
+  thumb: string;
+};
+
+const researchItems: ArchiveItem[] = [
+  {
+    id: 'assistant-axis-drift',
+    kind: 'research',
+    featured: true,
+    title: 'Decomposing longitudinal persona drift on the Assistant Axis',
+    short: 'Assistant Axis drift',
+    summary: 'Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.',
+    format: 'preprint · 14 pp.',
+    detail: 'research · open access preprint with interactive trajectory lab and compliance simulator.',
+    href: '/research/assistant-axis-drift',
+    thumb: '/images/thumbs/assistant-axis-drift-96.png',
+  },
+  {
+    id: 'claims-capacity-collateral',
+    kind: 'research',
+    featured: true,
+    title: 'Claims, capacity, and collateral',
+    short: 'Claims & collateral',
+    summary: 'Following the distance between promised compute, working infrastructure, and the useful work that pays for it, with an interactive impairment scenario model.',
+    format: 'note · model',
+    detail: 'research · reconciles disclosed compute commitments against deployed capacity and downstream cashflows.',
+    href: '/research/claims-capacity-collateral',
+    thumb: '/images/thumbs/claims-capacity-collateral-96.png',
+  },
+];
+
+const featuredSlugs = new Set(['assistant-axis-drift', 'claims-capacity-collateral', 'forgeframe', 'creature', 'building-a-sovereign-mind']);
+
+const projectItems: ArchiveItem[] = projects.map((p) => {
+  const status = p.data.status || 'project';
+  const stackShort = (p.data.stack || []).slice(0, 2).join(' / ').toLowerCase();
+  return {
+    id: p.slug,
+    kind: 'project',
+    featured: featuredSlugs.has(p.slug),
+    title: p.data.title,
+    short: p.data.title,
+    summary: p.data.tagline,
+    format: stackShort ? `${status} · ${stackShort}` : status,
+    detail: (p.data.stack || []).length ? `stack: ${p.data.stack.join(', ')}` : `status: ${status}`,
+    href: `/projects/${p.slug}`,
+    thumb: `/images/thumbs/${p.slug}-96.png`,
+  };
+});
+
+const essayItems: ArchiveItem[] = essays.map((e) => {
+  const year = (e.data.date || '').slice(0, 4) || '2026';
+  const format = e.data.series && e.data.order
+    ? `${e.data.series} ${e.data.order} · ${year}`
+    : `essay · ${year}`;
+  const shortTitle = e.data.title.length > 26 ? `${e.data.title.slice(0, 25).trim()}…` : e.data.title;
+  return {
+    id: e.slug,
+    kind: 'writing',
+    featured: featuredSlugs.has(e.slug),
+    title: e.data.title,
+    short: shortTitle,
+    summary: e.data.subtitle || '',
+    format,
+    detail: `published: ${e.data.date}${e.data.updated ? ` · updated: ${e.data.updated}` : ''}`,
+    href: `/writing/${e.slug}`,
+    thumb: `/images/thumbs/${e.slug}-96.png`,
+  };
+});
+
+const records: ArchiveItem[] = [...researchItems, ...projectItems, ...essayItems];
+const counts = {
+  recent: records.filter((r) => r.featured).length,
+  research: researchItems.length,
+  project: projectItems.length,
+  writing: essayItems.length,
+  all: records.length,
+};
+const initial = records[0];
 ---
 
-<Page title="Alexander Campos" description="Empirical AI evaluation, local inference boundaries, and regulated financial operations by Alexander Campos.">
-  <section class="intro">
-    <h1>Alexander Campos</h1>
-    <p class="lede">I work on the gap between what software can do and what people can actually use.</p>
-    <p>
-      I’m in Virginia. Six years in regulated finance taught me to build for
-      bad data, awkward handoffs, and someone asking how the number was produced.
-      I bring that same habit to software and language models: measuring how
-      persistent memory and long conversations shift model behavior, and building
-      tools that keep context inspectable.
-    </p>
-    <p>
-      As intelligence gets cheaper, I’m interested in what turns it into a
-      useful outcome: infrastructure, capital, data, permissions, and a way to
-      reach the people who need it. I want to build at those points.
-    </p>
-    <p class="intro-links"><a href="/work">Work and experience</a><a href="/resume">Resume</a><a href="/about">More about me</a></p>
-  </section>
-
-  <section class="home-section first-showcase" aria-labelledby="current-research">
-    <h2 id="current-research">What I’m thinking about</h2>
-    <div class="work-list">
-      <div class="research-item-group">
-        <a href="/research/assistant-axis-drift" class="entry research-card">
-          <DitherThumb slug="assistant-axis-drift" button glow />
-          <div>
-            <h3>Decomposing longitudinal persona drift on the Assistant Axis</h3>
-            <p>Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.</p>
-          </div>
-        </a>
-        <div class="home-inline-preview">
-          <a href="/research/assistant-axis-drift#pdf-preview" class="home-preprint-link">
-            <span class="pill-arrow" aria-hidden="true">▸</span>
-            <span class="pill-label">Read full 14-page preprint</span>
-            <span class="pill-meta">14 pages · open access</span>
-          </a>
-        </div>
+<Page
+  title="Alexander Campos"
+  description="Empirical AI evaluation, local inference boundaries, and regulated financial operations by Alexander Campos."
+  hideHeaderScene
+>
+  <section id="about" class="cover" aria-label="Introduction and active specimen">
+    <div>
+      <h1 class="thesis">I work on the gap between what software can do and what people can actually use.</h1>
+      <p class="bio">
+        I’m in Virginia. Six years in regulated finance taught me to build for
+        bad data, awkward handoffs, and someone asking how the number was produced.
+        I bring that same habit to software and language models: measuring how
+        persistent memory and long conversations shift model behavior, and building
+        tools that keep context inspectable.
+      </p>
+      <p class="bio">
+        As intelligence gets cheaper, I’m interested in what turns it into a
+        useful outcome: infrastructure, capital, data, permissions, and a way to
+        reach the people who need it. I want to build at those points.
+      </p>
+      <div class="cover-links">
+        <a href="/work">work and experience</a>
+        <a href="/resume">resume</a>
+        <a href="/about">more about me</a>
       </div>
-      <a href="/research/claims-capacity-collateral" class="entry research-card">
-        <DitherThumb slug="claims-capacity-collateral" button glow />
-        <div>
-          <h3>Claims, capacity, and collateral</h3>
-          <p>Following the distance between promised compute, working infrastructure, and the useful work that pays for it, with an interactive impairment scenario model.</p>
-        </div>
-      </a>
     </div>
-    <p class="more"><a href="/research">All research</a></p>
+
+    <aside id="specimenBox" class="specimen-box" aria-label="Active Bayer specimen" tabindex="0">
+      <span
+        id="specThumb"
+        class="dither-mono spec-thumb is-playing"
+        style={`--thumb: url('${initial.thumb}')`}
+        aria-hidden="true"
+      ></span>
+      <div id="specKind" class="spec-kind">{initial.kind} · {initial.format}</div>
+      <div id="specTitle" class="spec-title">{initial.short}</div>
+      <button id="specOpenBtn" type="button" class="spec-open">open</button>
+    </aside>
   </section>
 
-  <section class="home-section" aria-labelledby="selected-work">
-    <h2 id="selected-work">Some things I’ve built</h2>
-    <div class="work-list">
-      {selected.map((p) => (
-        <a href={`/projects/${p.slug}`} class="entry project-card">
-          <DitherThumb slug={p.slug} button />
-          <div>
-            <h3>{p.data.title}</h3>
-            <p>{p.data.tagline}</p>
-          </div>
-        </a>
+  <section class="plate-section" aria-label="Studio elevation">
+    <DeskScene />
+  </section>
+
+  <section id="index" class="index-section" aria-label="Archival index">
+    <div class="index-bar">
+      <h2 class="index-heading">archival index</h2>
+      <div class="filter-row" role="group" aria-label="Filter index">
+        <button type="button" class="f-btn" data-filter="recent" aria-pressed="true">recent ({counts.recent})</button>
+        <button type="button" class="f-btn" data-filter="research" aria-pressed="false">research ({counts.research})</button>
+        <button type="button" class="f-btn" data-filter="project" aria-pressed="false">projects ({counts.project})</button>
+        <button type="button" class="f-btn" data-filter="writing" aria-pressed="false">writing ({counts.writing})</button>
+        <button type="button" class="f-btn" data-filter="all" aria-pressed="false">all ({counts.all})</button>
+      </div>
+    </div>
+
+    <div id="ledgerList" class="ledger">
+      {records.map((rec) => (
+        <button
+          type="button"
+          class:list={['ledger-row', { 'is-active': rec.id === initial.id }]}
+          data-id={rec.id}
+          data-kind={rec.kind}
+          data-featured={rec.featured ? '1' : '0'}
+          hidden={!rec.featured}
+        >
+          <span class="row-kind">{rec.kind}</span>
+          <span>
+            <span class="row-title">{rec.title}</span>
+            <span class="row-note">{rec.summary}</span>
+          </span>
+          <span class="row-spec">{rec.format}</span>
+        </button>
       ))}
     </div>
-    <p class="more"><a href="/projects">All projects</a></p>
   </section>
 
-  <section class="home-section" aria-labelledby="writing">
-    <h2 id="writing">Writing</h2>
-    <div class="writing-list">
-      {essays.map((e) => (
-        <a href={`/writing/${e.slug}`} class="entry writing-card">
-          <DitherThumb slug={e.slug} button />
-          <div>
-            <h3>{e.data.title}</h3>
-            <p>{e.data.subtitle}</p>
-          </div>
-        </a>
-      ))}
+  <aside id="readingSheet" class="reading-sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <span id="sheetKind">{initial.kind}</span>
+      <button id="sheetClose" type="button" class="sheet-close">close ×</button>
     </div>
-    <p class="more"><a href="/writing">All writing</a></p>
-  </section>
+    <div class="sheet-inner">
+      <span id="sheetThumb" class="dither-mono sheet-thumb is-playing" style={`--thumb: url('${initial.thumb}')`} aria-hidden="true"></span>
+      <h3 id="sheetTitle" class="sheet-title">{initial.title}</h3>
+      <p id="sheetMeta" class="sheet-meta">{initial.format}</p>
+      <p id="sheetBody" class="sheet-body">{initial.summary}</p>
+      <p id="sheetDetail" class="sheet-detail">{initial.detail}</p>
+      <p class="sheet-cta"><a id="sheetHref" href={initial.href}>read full page →</a></p>
+    </div>
+  </aside>
 
-  <section class="home-section closing">
-    <p>There are also some <a href="/influences">books</a>, the music playing here, and Oliver the dog.</p>
-    <p>If something here overlaps with what you’re working on, <a href="mailto:alex@campos.works">write to me</a>.</p>
-  </section>
+  <script id="archive-records" type="application/json" set:html={JSON.stringify(records)}></script>
 </Page>
 
+<script is:inline>
+  (function () {
+    function initArchive() {
+      var dataEl = document.getElementById('archive-records');
+      var ledgerList = document.getElementById('ledgerList');
+      if (!dataEl || !ledgerList || ledgerList.dataset.wired === '1') return;
+      ledgerList.dataset.wired = '1';
+
+      var records = JSON.parse(dataEl.textContent || '[]');
+      var byId = {};
+      records.forEach(function (r) { byId[r.id] = r; });
+
+      var rows = Array.from(ledgerList.querySelectorAll('.ledger-row'));
+      var filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
+      var specimenBox = document.getElementById('specimenBox');
+      var specThumb = document.getElementById('specThumb');
+      var specKind = document.getElementById('specKind');
+      var specTitle = document.getElementById('specTitle');
+      var specOpenBtn = document.getElementById('specOpenBtn');
+
+      var readingSheet = document.getElementById('readingSheet');
+      var sheetKind = document.getElementById('sheetKind');
+      var sheetThumb = document.getElementById('sheetThumb');
+      var sheetTitle = document.getElementById('sheetTitle');
+      var sheetMeta = document.getElementById('sheetMeta');
+      var sheetBody = document.getElementById('sheetBody');
+      var sheetDetail = document.getElementById('sheetDetail');
+      var sheetHref = document.getElementById('sheetHref');
+      var sheetClose = document.getElementById('sheetClose');
+
+      var activeId = records[0] ? records[0].id : '';
+
+      function updateSpecimen(id) {
+        var rec = byId[id];
+        if (!rec) return;
+        activeId = id;
+        specThumb.style.setProperty('--thumb', "url('" + rec.thumb + "')");
+        specKind.textContent = rec.kind + ' · ' + rec.format;
+        specTitle.textContent = rec.short;
+        rows.forEach(function (row) {
+          row.classList.toggle('is-active', row.getAttribute('data-id') === id);
+        });
+      }
+
+      function openSheet(id) {
+        var rec = byId[id];
+        if (!rec) return;
+        updateSpecimen(id);
+        sheetKind.textContent = rec.kind;
+        sheetThumb.style.setProperty('--thumb', "url('" + rec.thumb + "')");
+        sheetTitle.textContent = rec.title;
+        sheetMeta.textContent = rec.format;
+        sheetBody.textContent = rec.summary;
+        sheetDetail.textContent = rec.detail;
+        sheetHref.setAttribute('href', rec.href);
+        readingSheet.classList.add('is-open');
+      }
+
+      function closeSheet() {
+        readingSheet.classList.remove('is-open');
+      }
+
+      function applyFilter(filter) {
+        var firstVisible = null;
+        var activeVisible = false;
+        rows.forEach(function (row) {
+          var show = filter === 'all'
+            ? true
+            : filter === 'recent'
+              ? row.getAttribute('data-featured') === '1'
+              : row.getAttribute('data-kind') === filter;
+          row.hidden = !show;
+          if (show) {
+            if (!firstVisible) firstVisible = row.getAttribute('data-id');
+            if (row.getAttribute('data-id') === activeId) activeVisible = true;
+          }
+        });
+        filterBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-filter') === filter ? 'true' : 'false');
+        });
+        if (!activeVisible && firstVisible) updateSpecimen(firstVisible);
+      }
+
+      rows.forEach(function (row) {
+        var id = row.getAttribute('data-id');
+        row.addEventListener('mouseenter', function () { updateSpecimen(id); });
+        row.addEventListener('focus', function () { updateSpecimen(id); });
+        row.addEventListener('click', function () { openSheet(id); });
+      });
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.getAttribute('data-filter'));
+        });
+      });
+
+      if (specimenBox) {
+        specimenBox.addEventListener('click', function () { openSheet(activeId); });
+        specimenBox.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openSheet(activeId);
+          }
+        });
+      }
+      if (specOpenBtn) {
+        specOpenBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openSheet(activeId);
+        });
+      }
+      if (sheetClose) sheetClose.addEventListener('click', closeSheet);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSheet();
+      });
+    }
+
+    initArchive();
+    document.addEventListener('astro:page-load', initArchive);
+  })();
+</script>
+
 <style>
-  .intro h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.2rem; }
-  .intro .lede { font-size: clamp(1.25rem, 2.2vw, 1.55rem); line-height: 1.45; color: var(--glow-hot); max-width: 38rem; margin-bottom: 1.3rem; text-wrap: pretty; }
-  .intro > p:not(.lede) { max-width: 65ch; }
-  .intro-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-top: 0.3rem; }
-  .intro-links a, .more a { font-family: var(--mono); font-size: 0.75rem; }
-  .home-section { margin-top: 3.3rem; }
-  .home-section > h2 { margin: 0 0 1.6rem; font-size: 1.5rem; }
-  .first-showcase {
-    padding-left: 1.1rem;
-    border-left: 2px solid color-mix(in srgb, var(--gold-accent) 45%, transparent);
-  }
-  .first-showcase > h2 {
-    color: var(--gold-accent);
-  }
-  .work-list, .writing-list { display: grid; gap: 1.65rem; }
-  .entry { display: block; border: 0; text-decoration: none; }
-  .entry h3 { font-size: 1.2rem; margin: 0 0 0.35rem; }
-  .entry p { color: var(--white-60); margin: 0; max-width: 63ch; font-size: 1rem; line-height: 1.65; }
-  .entry:hover { border: 0; text-decoration: none; }
-  .entry:hover h3 { color: var(--gold-accent); }
-  .project-card,
-  .research-card,
-  .writing-card {
+  /* Row 1: About left + vertically centered Specimen in open right space */
+  .cover {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 1.2rem;
+    grid-template-columns: minmax(0, 1fr) 216px;
+    gap: clamp(1.8rem, 4.5vw, 3.8rem);
     align-items: center;
+    padding: clamp(2rem, 4vw, 3rem) 0 clamp(1.8rem, 3.4vw, 2.5rem);
   }
-  .home-inline-preview { margin-left: calc(64px + 1.2rem); margin-top: 0.6rem; }
-  .home-preprint-link {
+  .thesis {
+    margin: 0 0 1.2rem;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3vw, 2.45rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--glow);
+    max-width: 24ch;
+  }
+  .bio {
+    margin: 0 0 0.9rem;
+    font-size: 0.99rem;
+    line-height: 1.58;
+    color: var(--white-60);
+    max-width: 56ch;
+  }
+  .cover-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin-top: 1.1rem;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .cover-links a {
+    color: var(--glow);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--gold-accent);
+  }
+  .cover-links a:hover { color: var(--gold-accent); }
+
+  /* Compact hairline-framed specimen centered beside About */
+  .specimen-box {
+    width: 172px;
+    justify-self: center;
+    align-self: center;
+    border: 1px solid var(--glow);
+    padding: 8px;
+    background-color: var(--void);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .specimen-box:hover .spec-open { color: var(--gold-accent); }
+  .dither-mono {
+    display: block;
+    width: 96px;
+    height: 96px;
+    background-color: var(--glow);
+    image-rendering: pixelated;
+    -webkit-mask-image: var(--thumb);
+    mask-image: var(--thumb);
+    -webkit-mask-size: 1200% 100%;
+    mask-size: 1200% 100%;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .dither-mono.is-playing {
+    background-color: var(--gold-accent);
+    animation: mono-dither-play 1.8s steps(12, jump-none) infinite;
+  }
+  @keyframes mono-dither-play {
+    from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+    to { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  }
+  .spec-thumb { margin: 4px auto 8px; }
+  .spec-kind {
+    color: var(--white-60);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spec-title {
+    color: var(--glow);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 2px 0 6px;
+  }
+  .spec-open {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--glow);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* Row 2: Full-width studio elevation banner */
+  .plate-section {
+    padding: 0 0 clamp(2.4rem, 4.5vw, 3.4rem);
+    border-bottom: 1px solid var(--glow);
+  }
+
+  /* Row 3: Compact Archival Index (defaults to recent 5) */
+  .index-section {
+    padding: clamp(2rem, 3.8vw, 3rem) 0 clamp(2rem, 4vw, 3rem);
+  }
+  .index-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    margin-bottom: 1.15rem;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .index-heading {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--glow);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.3rem;
+  }
+  .f-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--white-60);
+    cursor: pointer;
+  }
+  .f-btn:hover { color: var(--glow); }
+  .f-btn[aria-pressed="true"] {
+    color: var(--glow);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--gold-accent);
+  }
+
+  .ledger {
+    width: 100%;
+    border-top: 1px solid var(--glow);
+  }
+  .ledger-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 210px;
+    gap: 0.45rem 1.4rem;
+    align-items: baseline;
+    padding: 13px 4px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--glow);
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    font-family: var(--body);
+  }
+  .ledger-row[hidden] { display: none; }
+  .ledger-row:hover,
+  .ledger-row:focus-visible,
+  .ledger-row.is-active {
+    background-color: var(--depth-1);
+  }
+  .ledger-row.is-active .row-title { color: var(--gold-accent); }
+  .row-kind {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
+  }
+  .row-title {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.99rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--glow);
+    margin-bottom: 0.2rem;
+  }
+  .row-note {
+    display: block;
+    font-size: 0.94rem;
+    line-height: 1.48;
+    color: var(--white-60);
+    max-width: 68ch;
+  }
+  .row-spec {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Full-height right-edge reading sheet with solid blue banner & close × */
+  .reading-sheet {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(460px, 100vw);
+    z-index: 120;
+    background-color: var(--void);
+    color: var(--glow);
+    border-left: 1px solid var(--glow);
+    padding: 0;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .reading-sheet.is-open { transform: translateX(0); }
+  .sheet-head {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid var(--glow-line);
-    border-radius: 6px;
-    background: var(--depth-1);
+    justify-content: space-between;
+    gap: 1rem;
+    background-color: var(--glow);
+    color: var(--void);
+    padding: 12px 20px;
     font-family: var(--mono);
-    font-size: 0.76rem;
-    color: var(--gold-accent);
-    text-decoration: none;
-    transition: background 140ms ease, border-color 140ms ease;
+    font-size: 12px;
+    font-weight: 700;
   }
-  .home-preprint-link:hover {
-    background: var(--glow-dim);
-    border-color: color-mix(in srgb, var(--gold-accent) 55%, transparent);
-    text-decoration: none;
+  .sheet-close {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--void);
+    cursor: pointer;
   }
-  .pill-label { flex: 1; min-width: 0; }
-  .pill-meta { color: var(--white-45); font-size: 0.7rem; white-space: nowrap; }
-  .more { margin: 1.25rem 0 0; }
-  .closing { max-width: 64ch; }
-  @media (max-width: 480px) {
-    .home-section { margin-top: 2.6rem; }
-    .first-showcase { padding-left: 0.85rem; }
-    .project-card,
-    .research-card,
-    .writing-card { grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; }
-    :is(.project-card, .research-card, .writing-card) :global(.dither-thumb) { width: 48px; height: 48px; }
-    .home-inline-preview { margin-left: 0; }
+  .sheet-close:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sheet-inner { padding: 1.6rem 1.8rem 2.4rem; }
+  .sheet-thumb { margin-bottom: 1.25rem; }
+  .sheet-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--glow);
+  }
+  .sheet-meta {
+    margin: 0 0 1.2rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
+  }
+  .sheet-body {
+    margin: 0 0 1.3rem;
+    font-size: 1rem;
+    line-height: 1.62;
+    color: var(--glow);
+  }
+  .sheet-detail {
+    margin: 0 0 1.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--glow);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--white-60);
+  }
+  .sheet-cta {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .sheet-cta a {
+    color: var(--glow);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--gold-accent);
+  }
+  .sheet-cta a:hover { color: var(--gold-accent); }
+
+  @media (max-width: 780px) {
+    .cover { grid-template-columns: 1fr; }
+    .specimen-box { justify-self: start; }
+    .ledger-row { grid-template-columns: 1fr; gap: 0.25rem; }
+    .row-spec { text-align: left; }
+    .sheet-inner { padding: 1.4rem 1.25rem 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dither-mono.is-playing { animation: none; }
+    .reading-sheet { transition: none; }
   }
 </style>

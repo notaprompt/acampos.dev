@@ -44,7 +44,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <!-- Blocking theme init — prevents flash of wrong theme -->
   <script is:inline>
     (function(){
-      var t = localStorage.getItem('theme') || 'dark';
+      var t = localStorage.getItem('theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -140,6 +140,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <!-- Styles imported via Astro frontmatter -->
 </head>
 <body>
+  <div class="paper-grain" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <!-- ASCII background canvas — reaction-diffusion substrate -->
@@ -204,6 +205,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <script is:inline>
     document.addEventListener('astro:after-swap', function () {
       // Clean up island instances before re-init
+      if (window.__deskSceneCleanup) window.__deskSceneCleanup();
       if (window.__asciiBgCleanup) window.__asciiBgCleanup();
       if (window.__musicPanelCleanup) window.__musicPanelCleanup();
       // Clear all init guards so scripts can rebuild DOM
@@ -217,7 +219,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       window.__oliverInit = false;
       window.__influencesInit = false;
       // Re-apply theme
-      var t = localStorage.getItem('theme') || 'dark';
+      var t = localStorage.getItem('theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
       // Re-execute island scripts
       var islands = [

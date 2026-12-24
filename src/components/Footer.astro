@@ -1,28 +1,68 @@
 ---
-const year = new Date().getFullYear();
 const links = [
-  { href: 'mailto:alex@campos.works', label: 'Email' },
-  { href: 'https://github.com/notaprompt', label: 'GitHub' },
-  { href: 'https://x.com/flapfinned', label: 'X' },
-  { href: '/resume', label: 'Resume' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/guestbook', label: 'Guestbook' },
+  { href: 'https://github.com/notaprompt', label: 'github' },
+  { href: 'https://x.com/flapfinned', label: 'x' },
+  { href: 'mailto:alex@campos.works', label: 'email' },
+  { href: '/resume', label: 'resume' },
+  { href: '/guestbook', label: 'guestbook' },
 ];
 ---
 
-<footer>
+<footer class="colophon">
+  <span>Alexander Campos · Virginia</span>
+  <span>oliver asleep on the rug</span>
   <nav aria-label="Footer">
     <ul>
-      {links.map(link => <li><a href={link.href}>{link.label}</a></li>)}
+      {links.map((link, i) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+          {i < links.length - 1 && <span class="col-x" aria-hidden="true">×</span>}
+        </li>
+      ))}
     </ul>
   </nav>
-  <p>Alexander Campos, {year}. Virginia.</p>
 </footer>
 
 <style>
-  footer { margin-top: 3rem; padding-top: 1rem; color: var(--white-60); font-size: 0.9rem; }
-  ul { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-  li { margin: 0; }
-  a { color: var(--white-70); }
-  p { margin: 0; }
+  .colophon {
+    margin-top: 2rem;
+    border-top: 1px solid var(--glow);
+    padding: 1.1rem 0 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white-60);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.65rem;
+  }
+  li {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  a {
+    color: var(--glow);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--gold-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .col-x {
+    color: var(--white-60);
+    user-select: none;
+  }
 </style>

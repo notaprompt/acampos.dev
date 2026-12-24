@@ -551,8 +551,8 @@ const initial = records[0];
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    background-color: var(--glow);
-    color: var(--void);
+    background-color: var(--sheet-banner-bg, var(--glow));
+    color: var(--sheet-banner-fg, var(--void));
     padding: 12px 20px;
     font-family: var(--mono);
     font-size: 12px;
@@ -563,7 +563,7 @@ const initial = records[0];
     border: 0;
     padding: 0;
     font: inherit;
-    color: var(--void);
+    color: var(--sheet-banner-fg, var(--void));
     cursor: pointer;
   }
   .sheet-close:hover {

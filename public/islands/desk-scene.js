@@ -17,7 +17,7 @@
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var initThemeAttr = document.documentElement.getAttribute('data-theme');
-  var currentTheme = initThemeAttr === 'dark' ? 'mono-lapis' : initThemeAttr === 'legacy' ? 'legacy-obsidian' : 'stock-clay';
+  var currentTheme = initThemeAttr === 'light' ? 'stock-clay' : initThemeAttr === 'dark' ? 'mono-lapis' : 'legacy-obsidian';
   var ledsMinimal = true;
   var STAMP_MODES = ['riso'];
   var stampIdx = 0;
@@ -82,17 +82,17 @@
   }
 
   function setSceneTheme(t) {
-    currentTheme = t === 'dark' ? 'mono-lapis' : t === 'legacy' ? 'legacy-obsidian' : 'stock-clay';
+    currentTheme = t === 'light' ? 'stock-clay' : t === 'dark' ? 'mono-lapis' : 'legacy-obsidian';
     syncLightsLabel();
     render();
   }
   window.__setDeskSceneTheme = setSceneTheme;
 
   function toggleLights() {
-    var cur = document.documentElement.getAttribute('data-theme') || 'light';
-    var next = cur === 'light' ? 'dark' : cur === 'dark' ? 'legacy' : 'light';
+    var cur = document.documentElement.getAttribute('data-theme') || 'legacy';
+    var next = cur === 'legacy' ? 'light' : cur === 'light' ? 'dark' : 'legacy';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (err) {}
+    try { localStorage.setItem('campos-theme', next); } catch (err) {}
     setSceneTheme(next);
     if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'light' ? 0.0 : 1.0);
   }
@@ -662,6 +662,7 @@
         const vcy = vy0 + vh / 2 + chaseY * vh * 0.12 + bendY1 * 2.4;
         const ivcx = Math.round(vcx), ivcy = Math.round(vcy);
         // Build 18 depth slices sorted far-to-near (undistorted orthogonal rectangles with true bass-zoom lunge)
+        const legacyMode = isLegacy();
         const sweepPos = (visTime * 0.35 + sBass * 0.25) % 1;
         const rectCount = 18;
         const slices = [];
@@ -686,17 +687,20 @@
           const ry1 = Math.round(rcy + rh / 2);
           let sweepDist = Math.abs(zRaw - sweepPos);
           if (sweepDist > 0.5) sweepDist = 1 - sweepDist;
-          const col = (z >= 0.56 || (playing && (sweepDist < 0.10 || (flashEnergy > 0.22 && z > 0.30)))) ? C_SPOT : C_INK;
+          const col = legacyMode
+            ? ((z >= 0.62 || (playing && flashEnergy > 0.24 && z > 0.34)) ? C_SPOT : (z >= 0.34 || (playing && sweepDist < 0.11)) ? C_AMB : C_INK)
+            : ((z >= 0.56 || (playing && (sweepDist < 0.10 || (flashEnergy > 0.22 && z > 0.30)))) ? C_SPOT : C_INK);
           slices.push({ z: z, rx0: rx0, ry0: ry0, rx1: rx1, ry1: ry1, rcx: rcx, rcy: rcy, rw: rw, rh: rh, col: col });
         }
         slices.sort(function (a, b) { return a.z - b.z; });
         // 1. S-curved 4-corner corridor rails connecting consecutive slices (bends cleanly with the tunnel)
+        const railCol = legacyMode ? C_STAMP_B : C_INK;
         for (let si = 0; si < slices.length - 1; si++) {
           const sa = slices[si], sb = slices[si + 1];
-          drawClippedLine(sa.rx0, sa.ry0, sb.rx0, sb.ry0, vx0, vy0, vx1, vy1, C_INK, 2);
-          drawClippedLine(sa.rx1, sa.ry0, sb.rx1, sb.ry0, vx0, vy0, vx1, vy1, C_INK, 2);
-          drawClippedLine(sa.rx1, sa.ry1, sb.rx1, sb.ry1, vx0, vy0, vx1, vy1, C_INK, 2);
-          drawClippedLine(sa.rx0, sa.ry1, sb.rx0, sb.ry1, vx0, vy0, vx1, vy1, C_INK, 2);
+          drawClippedLine(sa.rx0, sa.ry0, sb.rx0, sb.ry0, vx0, vy0, vx1, vy1, railCol, 2);
+          drawClippedLine(sa.rx1, sa.ry0, sb.rx1, sb.ry0, vx0, vy0, vx1, vy1, railCol, 2);
+          drawClippedLine(sa.rx1, sa.ry1, sb.rx1, sb.ry1, vx0, vy0, vx1, vy1, railCol, 2);
+          drawClippedLine(sa.rx0, sa.ry1, sb.rx0, sb.ry1, vx0, vy0, vx1, vy1, railCol, 2);
         }
         // 2. Advancing perspective floor rungs rushing toward the viewer
         for (let gi = 0; gi < 8; gi++) {
@@ -724,7 +728,7 @@
         if (playing && (sLoud > 0.24 || flashEnergy > 0.22)) {
           const streakCount = 8 + Math.floor(Math.min(1, sLoud + flashEnergy * 0.5) * 4);
           const streakLen = 0.20 + sLoud * 0.20 + flashEnergy * 0.14;
-          const streakCol = flashEnergy > 0.32 ? C_SPOT : C_INK;
+          const streakCol = flashEnergy > 0.32 ? C_SPOT : (legacyMode ? C_AMB : C_INK);
           for (let ski = 0; ski < streakCount; ski++) {
             const ang = (ski / streakCount) * Math.PI * 2 + visTime * 0.32;
             const ex = vcx + Math.cos(ang) * 72;
@@ -890,17 +894,18 @@
         const dark = isDarkGround();
         const legacy = isLegacy();
         const bgRgb = legacy ? [12, 11, 10] : dark ? [25, 44, 92] : [221, 212, 198];
-        const inkRgb = legacy ? [209, 203, 184] : dark ? [235, 231, 218] : [20, 43, 111];
+        const inkRgb = legacy ? [221, 211, 194] : dark ? [235, 231, 218] : [20, 43, 111];
         const spotRgb = legacy ? [196, 69, 77] : dark ? [221, 230, 168] : [201, 48, 28];
         const stampRgb = getStampRgb(inkRgb);
-        const stampBlueRgb = legacy ? [140, 158, 94] : inkRgb;
-        const stampMixRgb = legacy ? [240, 232, 220] : dark ? [246, 242, 236] : [36, 18, 54];
-        const glassRgb = legacy ? [8, 8, 7]
+        const stampBlueRgb = legacy ? [94, 139, 194] : inkRgb;
+        const stampMixRgb = legacy ? [212, 168, 87] : dark ? [246, 242, 236] : [36, 18, 54];
+        const glassRgb = legacy ? [20, 32, 50]
           : currentTheme === 'mono-lapis' ? [14, 24, 52]
           : currentTheme === 'mono-acg' ? [26, 30, 17]
           : currentTheme === 'mono-pine' ? [14, 27, 19]
           : [20, 22, 24];
         const grnRgb = legacy ? [140, 158, 94] : [34, 184, 98];
+        const ambRgb = legacy ? [212, 168, 87] : [229, 154, 36];
         const redRgb = legacy ? [196, 69, 77] : [201, 48, 28];
         const palMap = ledsMinimal
           ? [
@@ -909,7 +914,7 @@
               spotRgb,          // C_SPOT
               glassRgb,         // C_GLASS (night window sky only)
               grnRgb,           // C_GRN (power/server LEDs)
-              [229, 154, 36],   // C_AMB (lamp filaments & printer)
+              ambRgb,           // C_AMB (lamp filaments, printer & legacy gold tunnel)
               redRgb,           // C_RED (3D printer nozzle)
               [53, 66, 57],     // C_DIM (LED off state)
               [224, 228, 224],  // C_LITE (night stars)

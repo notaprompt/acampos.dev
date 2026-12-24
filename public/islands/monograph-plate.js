@@ -4,7 +4,8 @@
   window.__monographPlateWired = true;
 
   function isDark() {
-    return document.documentElement.getAttribute('data-theme') === 'dark';
+    var t = document.documentElement.getAttribute('data-theme') || 'legacy';
+    return t === 'dark' || t === 'legacy';
   }
 
   function renderBayerPlate(fig) {
@@ -82,7 +83,7 @@
 
       var stretch = p96 > p4 + 12;
       var span = stretch ? (p96 - p4) : 255;
-      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      var theme = document.documentElement.getAttribute('data-theme') || 'legacy';
       var ink = theme === 'legacy' ? [12, 11, 10] : theme === 'dark' ? [25, 44, 92] : [20, 43, 111];
       var paper = theme === 'legacy' ? [221, 211, 194] : theme === 'dark' ? [235, 231, 218] : [221, 212, 198];
 

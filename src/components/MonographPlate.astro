@@ -83,6 +83,10 @@ const {
   }
 
   .mono-plate[data-plate-mode="duotone"]:not(.is-original) .plate-frame img {
+    filter: url(#plate-duotone-legacy);
+  }
+
+  :global([data-theme="light"]) .mono-plate[data-plate-mode="duotone"]:not(.is-original) .plate-frame img {
     filter: url(#plate-duotone-light);
   }
 

@@ -44,7 +44,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <!-- Blocking theme init — prevents flash of wrong theme -->
   <script is:inline>
     (function(){
-      var t = localStorage.getItem('theme') || 'light';
+      var t = localStorage.getItem('campos-theme') || 'legacy';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -162,9 +162,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       <filter id="plate-duotone-legacy" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="0" />
         <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.0471 0.8667" />
-          <feFuncG type="table" tableValues="0.0431 0.8275" />
-          <feFuncB type="table" tableValues="0.0392 0.7608" />
+          <feFuncR type="table" tableValues="0.0471 0.48 0.8667" />
+          <feFuncG type="table" tableValues="0.0431 0.41 0.8275" />
+          <feFuncB type="table" tableValues="0.0392 0.29 0.7608" />
         </feComponentTransfer>
       </filter>
     </defs>
@@ -215,10 +215,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         var btn = document.getElementById('theme-toggle');
         if (!btn) return;
         btn.addEventListener('click', function() {
-          var current = document.documentElement.getAttribute('data-theme') || 'light';
-          var next = current === 'light' ? 'dark' : current === 'dark' ? 'legacy' : 'light';
+          var current = document.documentElement.getAttribute('data-theme') || 'legacy';
+          var next = current === 'legacy' ? 'light' : current === 'light' ? 'dark' : 'legacy';
           document.documentElement.setAttribute('data-theme', next);
-          localStorage.setItem('theme', next);
+          localStorage.setItem('campos-theme', next);
           if (window.__setDeskSceneTheme) window.__setDeskSceneTheme(next);
           if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'light' ? 0.0 : 1.0);
         });
@@ -248,7 +248,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       window.__oliverInit = false;
       window.__influencesInit = false;
       // Re-apply theme
-      var t = localStorage.getItem('theme') || 'light';
+      var t = localStorage.getItem('campos-theme') || 'legacy';
       document.documentElement.setAttribute('data-theme', t);
       // Re-execute island scripts
       var islands = [

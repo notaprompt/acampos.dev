@@ -6,6 +6,8 @@ date: "2026-07-22"
 updated: "2026-12-09"
 ---
 
+import MonographPlate from '../../components/MonographPlate.astro';
+
 For more than sixty-four hours, memory maintenance was overdue. The processes were alive. New material kept arriving. Nothing told me the background job meant to keep that store usable had stopped running.
 
 That failure taught me more than a crash would have. A crash announces itself. This system looked healthy while stalling behind schedule.
@@ -13,6 +15,13 @@ That failure taught me more than a crash would have. A crash announces itself. T
 I call the setup [CREATURE](/projects/creature), and [ForgeFrame](/projects/forgeframe) is its memory engine (`@forgeframe/server` over MCP). The vocabulary comes from an interest in artificial life. Dreaming handles maintenance and associative recombination, and an organ is a capability with a declared boundary. That naming helps me map dependencies across parts. Whether software has subjective experience is a separate question outside these mechanisms.
 
 The practical question is simpler: what can an assistant do when its memory, model routes, and approvals stay where the user can inspect them?
+
+<MonographPlate
+  src="/creature/norn.jpg"
+  alt="The original 1996 Creatures game: Albia rendered from a photographed physical model, a norn mid-sentence, and the Science Kit window open on her genetics."
+  caption="Creatures (1996) — Norn and Science Kit genetics window"
+  mode="bayer"
+/>
 
 ## Keeping context without keeping everything
 
@@ -23,6 +32,13 @@ ForgeFrame stores records in SQLite using FTS5 keyword indexing alongside local 
 Those are policy choices with trade-offs. Exempting a principle stops a nightly job from erasing it. It also freezes an early judgment across future sessions. If I write a weak rule in March, it still steers retrieval in October unless I go back and edit it myself.
 
 Maintenance runs on two tracks. One cleans up the graph by weakening stale edges, flagging duplicates, and checking structure. The other proposes links between records that were never recalled together, which I call dreaming. Those candidates need review because semantic similarity between two notes does not make their link true. A graph looks convincing on screen, yet it earns its keep only when it brings back an old constraint before I repeat a mistake.
+
+<MonographPlate
+  src="/creature/plate.webp"
+  alt="An illuminated plate rendered from ASCII characters depicting the pixel office, titled CREATURE with FORGEFRAME beneath."
+  caption="CREATURE / FORGEFRAME — ASCII pixel-office plate"
+  mode="bayer"
+/>
 
 ## A boundary with an address
 
@@ -39,6 +55,14 @@ Each check guards one concrete path. A hostname check restricts where that helpe
 The sixty-four-hour stall led to the Keeper, a small scheduler that reads machine state and arbitrates background tasks. Memory consolidation, local GPU generation, and interactive work all share the same unified memory.
 
 Each component registers its request with the Keeper. The Keeper grants a time window, denies it with a reason, or queues it until GPU load clears. Its log shows why a pass stayed idle. Without that trace, an idle service looks indistinguishable from a stuck one.
+
+<MonographPlate
+  src="/creature/keeper.png"
+  alt="The Keeper's panel: needs filed by individual organs — consolidation pressure, model residency, GPU contention — each scored, with grants, denials and leases arbitrated in one place."
+  caption="the keeper — organ needs arbitrated in one place"
+  mode="duotone"
+  maxWidth="520px"
+/>
 
 I turned that sixty-four-hour outage timeline into a unit replay test: given the same starvation window, does the scheduler queue the overdue pass and drain it once compute frees up? That shift turned a vague goal about self-maintenance into assertions I could check in code.
 

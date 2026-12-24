@@ -141,6 +141,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <filter id="plate-duotone-light" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0784 0.8667" />
+          <feFuncG type="table" tableValues="0.1686 0.8314" />
+          <feFuncB type="table" tableValues="0.4353 0.7765" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="plate-duotone-dark" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0745 0.9216" />
+          <feFuncG type="table" tableValues="0.1333 0.9059" />
+          <feFuncB type="table" tableValues="0.2902 0.8549" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <!-- ASCII background canvas — reaction-diffusion substrate -->
@@ -178,6 +198,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <script is:inline src="/islands/influences.js"></script>
   <script is:inline src="/islands/assistant.js"></script>
   <script is:inline src="/islands/me-mode.js"></script>
+  <script is:inline src="/islands/monograph-plate.js"></script>
 
   <!-- Theme toggle handler -->
   <script is:inline>

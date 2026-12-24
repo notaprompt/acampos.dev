@@ -28,7 +28,12 @@ const updatedDate = essay.data.updated && new Date(`${essay.data.updated}T00:00:
     <header class="essay-header">
       <h1>{essay.data.title}</h1>
       <p class="subtitle">{essay.data.subtitle}</p>
-      <p class="date"><time datetime={essay.data.date}>{publishedDate}</time>{updatedDate && <>. Revised <time datetime={essay.data.updated}>{updatedDate}</time>.</>}</p>
+      <p class="date">
+        {essay.data.series && essay.data.order && (
+          <span>{essay.data.series} · part {essay.data.order} · </span>
+        )}
+        <time datetime={essay.data.date}>{publishedDate}</time>{updatedDate && <>. Revised <time datetime={essay.data.updated}>{updatedDate}</time>.</>}
+      </p>
     </header>
     <div class="essay-body">
       <Content />

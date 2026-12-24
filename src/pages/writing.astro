@@ -31,7 +31,12 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateS
           <DitherThumb slug={essay.slug} size={64} button glow={idx === 0} />
           <div class="writing-body">
             <h2 id={`essay-${essay.slug}`}>{essay.data.title}</h2>
-            <p class="date"><time datetime={essay.data.date}>{formatDate(essay.data.date)}</time></p>
+            <p class="date">
+              {essay.data.series && essay.data.order && (
+                <span>{essay.data.series} · part {essay.data.order} · </span>
+              )}
+              <time datetime={essay.data.date}>{formatDate(essay.data.date)}</time>
+            </p>
             <p class="subtitle">{essay.data.subtitle}</p>
           </div>
         </a>

@@ -44,7 +44,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <!-- Blocking theme init — prevents flash of wrong theme -->
   <script is:inline>
     (function(){
-      var t = localStorage.getItem('theme') || 'dark';
+      var t = localStorage.getItem('theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -140,6 +140,27 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <!-- Styles imported via Astro frontmatter -->
 </head>
 <body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <filter id="plate-duotone-light" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0784 0.8667" />
+          <feFuncG type="table" tableValues="0.1686 0.8314" />
+          <feFuncB type="table" tableValues="0.4353 0.7765" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="plate-duotone-dark" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0745 0.9216" />
+          <feFuncG type="table" tableValues="0.1333 0.9059" />
+          <feFuncB type="table" tableValues="0.2902 0.8549" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <!-- ASCII background canvas — reaction-diffusion substrate -->
@@ -177,6 +198,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <script is:inline src="/islands/influences.js"></script>
   <script is:inline src="/islands/assistant.js"></script>
   <script is:inline src="/islands/me-mode.js"></script>
+  <script is:inline src="/islands/monograph-plate.js"></script>
 
   <!-- Theme toggle handler -->
   <script is:inline>
@@ -204,6 +226,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <script is:inline>
     document.addEventListener('astro:after-swap', function () {
       // Clean up island instances before re-init
+      if (window.__deskSceneCleanup) window.__deskSceneCleanup();
       if (window.__asciiBgCleanup) window.__asciiBgCleanup();
       if (window.__musicPanelCleanup) window.__musicPanelCleanup();
       // Clear all init guards so scripts can rebuild DOM
@@ -217,7 +240,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       window.__oliverInit = false;
       window.__influencesInit = false;
       // Re-apply theme
-      var t = localStorage.getItem('theme') || 'dark';
+      var t = localStorage.getItem('theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
       // Re-execute island scripts
       var islands = [

@@ -131,7 +131,7 @@
   var audioCtx = null;
   var analyser = null;
   var sourceNode = null;
-  var panelOpen = window.innerWidth > 1240 && !window.location.pathname.startsWith('/hall');
+  var panelOpen = false;
   var startOpen = panelOpen;
   var peaks = [];
   var peakDecay = [];
@@ -283,6 +283,9 @@
     if (isPlaying) playTrack();
   }
 
+  window.__mpTogglePlay = togglePlay;
+  window.__mpNextTrack = nextTrack;
+
   function toggleShuffle() {
     isShuffled = !isShuffled;
     if (isShuffled) {
@@ -324,9 +327,9 @@
     '#mp-toggle {',
     '  position: fixed; right: 0; top: 50%; z-index: 9600;',
     '  transform: translateY(-50%); writing-mode: vertical-rl;',
-    '  background: var(--depth-3); color: var(--white-30);',
-    '  border: 1px solid var(--white-08); border-right: none;',
-    '  padding: 12px 5px; font-family: var(--mono); font-size: 0.6rem;',
+    '  background: var(--depth-1); color: var(--white-60);',
+    '  border: 1px solid var(--glow-line); border-right: none;',
+    '  padding: 12px 7px; font-family: var(--mono); font-size: 0.62rem;',
     '  letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer;',
     '  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s, background 0.2s;',
     '  backdrop-filter: blur(6px);',
@@ -437,10 +440,10 @@
     '/* Now-playing banner (top bar) — marquee ticker */',
     '#now-playing {',
     '  position: fixed; top: 0; left: 0; right: 0; z-index: 9500;',
-    '  background: var(--depth-1); border-bottom: 1px solid var(--white-08);',
+    '  background: #142B6F; border-bottom: 2px solid #C9301C;',
     '  padding: 6px 0; font-family: var(--mono); font-size: 0.7rem;',
     '  overflow: hidden; white-space: nowrap;',
-    '  backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.4s, left 0.3s ease, right 0.3s ease;',
+    '  opacity: 0; transition: opacity 0.4s, left 0.3s ease, right 0.3s ease;',
     '  pointer-events: none;',
     '}',
     '@media (min-width: 1181px) {',
@@ -456,12 +459,12 @@
     '  0% { transform: translateX(0); }',
     '  100% { transform: translateX(-100%); }',
     '}',
-    '.np-label { color: var(--white-30); text-transform: uppercase; letter-spacing: 0.1em; }',
-    '.np-track { color: var(--gold-accent); }',
-    '.np-artist { color: var(--white-45); }',
-    '.np-sep { color: var(--white-15); }',
+    '.np-label { color: rgba(255, 255, 255, 0.72); text-transform: uppercase; letter-spacing: 0.1em; }',
+    '.np-track { color: #FFFFFF; font-weight: 700; }',
+    '.np-artist { color: rgba(255, 255, 255, 0.85); }',
+    '.np-sep { color: #C9301C; }',
     '.np-spacer { display: inline-block; width: 60px; }',
-    '.np-weather { color: var(--white-30); }',
+    '.np-weather { color: rgba(255, 255, 255, 0.78); }',
     '#sp-search { width: 100%; background: var(--white-08); border: 1px solid var(--white-15); color: var(--white-70); font-family: var(--mono); font-size: 0.65rem; padding: 5px 8px; margin-top: 6px; outline: none; }',
     '#sp-results { max-height: 160px; overflow-y: auto; margin-top: 4px; }',
     '.sp-result { padding: 5px 6px; font-size: 0.62rem; color: var(--white-60); cursor: pointer; border-bottom: 1px solid var(--white-04); }',
@@ -510,7 +513,6 @@
     '    touch-action: manipulation;',
     '  }',
     '  #mp-toggle.shifted { right: 80vw !important; max-width: none; right: min(80vw, 320px) !important; }',
-    '  #mp-mini { display: block; }',
     '}',
     '',
     '/* Mobile mini-player */',
@@ -521,33 +523,56 @@
     '  left: 0;',
     '  right: 0;',
     '  z-index: 200;',
-    '  background: rgba(8, 8, 8, 0.95);',
-    '  border-top: 1px solid rgba(232, 220, 200, 0.06);',
-    '  backdrop-filter: blur(8px);',
-    '  -webkit-backdrop-filter: blur(8px);',
+    '  background: #142B6F;',
+    '  border-top: 2px solid #C9301C;',
+    '  backdrop-filter: none;',
+    '  -webkit-backdrop-filter: none;',
     '}',
     '#mp-mini-inner {',
     '  display: flex;',
     '  align-items: center;',
-    '  gap: 10px;',
+    '  gap: 12px;',
     '  padding: 10px 14px;',
     '  padding-bottom: max(10px, env(safe-area-inset-bottom));',
     '}',
-    '#mp-mini-play, #mp-mini-next {',
+    '#mp-mini-play {',
+    '  background: transparent;',
+    '  border: none;',
+    '  color: #FFFFFF;',
+    '  font-family: var(--mono, "JetBrains Mono", monospace);',
+    '  font-size: 12px;',
+    '  font-weight: 700;',
+    '  cursor: pointer;',
+    '  padding: 6px 8px;',
+    '  min-width: 44px;',
+    '  min-height: 40px;',
+    '  display: inline-flex;',
+    '  align-items: center;',
+    '  justify-content: center;',
+    '  gap: 6px;',
+    '  text-decoration: underline;',
+    '  text-underline-offset: 4px;',
+    '  text-decoration-thickness: 2px;',
+    '  text-decoration-color: #C9301C;',
+    '  flex-shrink: 0;',
+    '}',
+    '#mp-mini-play:hover, #mp-mini-play:active { color: #FF7A59; }',
+    '#mp-mini-next {',
     '  background: none;',
     '  border: none;',
-    '  color: var(--glow, #E8DCC8);',
-    '  font-size: 14px;',
+    '  color: #FFFFFF;',
+    '  font-size: 13px;',
     '  cursor: pointer;',
     '  padding: 8px;',
-    '  opacity: 0.7;',
-    '  min-width: 44px;',
-    '  min-height: 44px;',
+    '  opacity: 0.9;',
+    '  min-width: 40px;',
+    '  min-height: 40px;',
     '  display: flex;',
     '  align-items: center;',
     '  justify-content: center;',
+    '  flex-shrink: 0;',
     '}',
-    '#mp-mini-play:active, #mp-mini-next:active { opacity: 1; }',
+    '#mp-mini-next:hover, #mp-mini-next:active { color: #FF7A59; opacity: 1; }',
     '#mp-mini-info {',
     '  flex: 1;',
     '  min-width: 0;',
@@ -557,35 +582,39 @@
     '}',
     '#mp-mini-title {',
     '  font-family: var(--mono, "JetBrains Mono", monospace);',
-    '  font-size: 11px;',
-    '  color: var(--glow, #E8DCC8);',
+    '  font-size: 12px;',
+    '  font-weight: 700;',
+    '  color: #FFFFFF;',
     '  white-space: nowrap;',
     '  overflow: hidden;',
     '  text-overflow: ellipsis;',
     '}',
     '#mp-mini-artist {',
     '  font-family: var(--mono, "JetBrains Mono", monospace);',
-    '  font-size: 9px;',
-    '  color: rgba(232, 220, 200, 0.4);',
+    '  font-size: 10px;',
+    '  color: rgba(255, 255, 255, 0.78);',
     '  white-space: nowrap;',
     '  overflow: hidden;',
     '  text-overflow: ellipsis;',
     '}',
     '#mp-mini-progress {',
-    '  width: 40px;',
-    '  height: 2px;',
-    '  background: rgba(232, 220, 200, 0.08);',
-    '  border-radius: 1px;',
+    '  width: 56px;',
+    '  height: 3px;',
+    '  background: rgba(255, 255, 255, 0.22);',
+    '  border-radius: 0;',
     '  overflow: hidden;',
     '  flex-shrink: 0;',
     '}',
     '#mp-mini-fill {',
     '  height: 100%;',
-    '  background: var(--gold-accent, #b8965a);',
+    '  background: #C9301C;',
     '  width: 0%;',
     '  transition: width 0.3s linear;',
     '}',
-    '@media (max-width: 1180px) { #mp-mini { display: block; } }',
+    '@media (max-width: 1180px) {',
+    '  body.has-now-playing #mp-mini { display: block; }',
+    '  body.has-now-playing { padding-bottom: 64px; }',
+    '}',
   ].join('\n');
   document.head.appendChild(style);
 
@@ -658,7 +687,7 @@
   miniPlayer.id = 'mp-mini';
   miniPlayer.innerHTML = [
     '<div id="mp-mini-inner">',
-    '  <button id="mp-mini-play" type="button">\u25B6</button>',
+    '  <button id="mp-mini-play" type="button">play</button>',
     '  <div id="mp-mini-info">',
     '    <span id="mp-mini-title">\u2014</span>',
     '    <span id="mp-mini-artist"></span>',
@@ -666,7 +695,7 @@
     '  <div id="mp-mini-progress">',
     '    <div id="mp-mini-fill"></div>',
     '  </div>',
-    '  <button id="mp-mini-next" type="button">\u25B6\u25B6</button>',
+    '  <button id="mp-mini-next" type="button">next</button>',
     '</div>',
   ].join('\n');
   document.body.appendChild(miniPlayer);
@@ -790,6 +819,9 @@
       hasPlayedOnce = true;
       playBtn.classList.remove('pulse-hint');
     }
+    window.dispatchEvent(new CustomEvent('campos-music-state', {
+      detail: { playing: isPlaying, track: window.__mpCurrentTrack || null }
+    }));
   }
 
   // Pulse the play button until first interaction
@@ -887,6 +919,9 @@
     trackHtml += track.title;
     var npTrack = banner.querySelector('.np-track');
     if (npTrack) npTrack.innerHTML = trackHtml;
+    window.dispatchEvent(new CustomEvent('campos-music-state', {
+      detail: { playing: isPlaying, track: track }
+    }));
   }
   if (window.__mpCurrentTrack) {
     updateNowPlaying(window.__mpCurrentTrack);
@@ -940,7 +975,7 @@
   var origUpdatePlayBtn = updatePlayBtn;
   updatePlayBtn = function () {
     origUpdatePlayBtn();
-    if (miniPlayBtn) miniPlayBtn.textContent = isPlaying ? '\u275A\u275A' : '\u25B6';
+    if (miniPlayBtn) miniPlayBtn.textContent = isPlaying ? 'pause' : 'play';
   };
 
   // Update mini progress bar

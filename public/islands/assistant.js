@@ -531,7 +531,7 @@
   // ── Spawn Oliver in his room ────────────────────────────────
   function spawnInRoom(name) {
     var isOliver = name.toLowerCase() === 'oliver';
-    var startOpen = window.innerWidth > 1240 && !window.location.pathname.startsWith('/hall');
+    var startOpen = false;
     var roomOpen = startOpen;
 
     // ── Interaction state flag ──
@@ -596,7 +596,7 @@
     // ── Toggle button ──
     var toggle = document.createElement('button');
     toggle.id = 'or-toggle';
-    toggle.className = startOpen ? 'shifted' : 'glow';
+    toggle.className = startOpen ? 'shifted' : '';
     toggle.textContent = esc(name);
     toggle.setAttribute('aria-label', 'Toggle ' + esc(name) + ' room');
     document.body.appendChild(toggle);
@@ -1209,9 +1209,9 @@
       '#or-toggle {',
       '  position: fixed; left: 0; top: 50%; z-index: 9600;',
       '  transform: translateY(-50%); writing-mode: vertical-rl; text-orientation: mixed;',
-      '  background: var(--depth-3); color: var(--white-30);',
-      '  border: 1px solid var(--white-08); border-left: none;',
-      '  padding: 12px 5px; font-family: var(--mono); font-size: 0.6rem;',
+      '  background: var(--depth-1); color: var(--white-60);',
+      '  border: 1px solid var(--glow-line); border-left: none;',
+      '  padding: 12px 7px; font-family: var(--mono); font-size: 0.62rem;',
       '  letter-spacing: 0.15em; text-transform: lowercase; cursor: pointer;',
       '  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s, background 0.2s;',
       '  backdrop-filter: blur(6px);',

@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import MonographPlate from '../components/MonographPlate.astro';
 ---
 
 <Page title="About · Alexander Campos" description="Alex Campos, Virginia. Regulated bank operations, empirical AI evaluation, boundary software, music, and Oliver.">
@@ -15,10 +16,14 @@ import Page from '../layouts/Page.astro';
       A short map of the questions behind those builds lives on the <a href="/projects#questions">projects page</a>.
     </p>
 
-    <figure class="office-photo">
-      <img src="/images/office.jpg" alt="Oliver, a grey French bulldog, sitting at my laptop" width="1600" height="1200" loading="lazy" decoding="async" />
-      <figcaption>Oliver, helping.</figcaption>
-    </figure>
+    <MonographPlate
+      src="/images/office.jpg"
+      alt="Oliver, a grey French bulldog, sitting at my laptop"
+      caption="Oliver, helping."
+      mode="duotone"
+      crop
+      objectPosition="center 40%"
+    />
 
     <p>
       The word I keep coming back to is sovereignty. Having a say in the systems
@@ -59,7 +64,4 @@ import Page from '../layouts/Page.astro';
 
 <style>
   .lede { font-size: 1.2rem; color: var(--glow-hot); }
-  .office-photo { margin: 2.2rem 0; }
-  .office-photo img { display: block; width: 100%; height: auto; max-height: 330px; object-fit: cover; object-position: center 40%; }
-  .office-photo figcaption { font-size: 0.8rem; color: var(--white-60); margin-top: 0.55rem; font-style: normal; }
 </style>

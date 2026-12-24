@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import MonographPlate from '../../components/MonographPlate.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -83,15 +84,12 @@ const updatedLabel = formatUpdated(entry.data.updated);
     {shots.length > 0 && (
       <div class="project-screenshots">
         {shots.map((shot, i) => (
-          <figure class="project-screenshot">
-            <img
-              src={shot.src}
-              alt={shot.caption ?? `${entry.data.title} screenshot ${i + 1}`}
-              loading="lazy"
-              decoding="async"
-            />
-            {shot.caption && <figcaption>{shot.caption}</figcaption>}
-          </figure>
+          <MonographPlate
+            src={shot.src}
+            alt={shot.caption ?? `${entry.data.title} screenshot ${i + 1}`}
+            caption={shot.caption}
+            mode="duotone"
+          />
         ))}
       </div>
     )}
@@ -139,26 +137,8 @@ const updatedLabel = formatUpdated(entry.data.updated);
 
   .project-screenshots {
     display: grid;
-    gap: 2rem;
-    margin-top: 3rem;
-  }
-
-  .project-screenshot {
-    margin: 0;
-  }
-
-  .project-screenshot img {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .project-screenshot figcaption {
-    margin-top: 0.75rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    line-height: 1.6;
-    color: var(--white-45);
+    gap: 1rem;
+    margin-top: 2.5rem;
   }
 
   .back-nav {

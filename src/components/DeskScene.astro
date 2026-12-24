@@ -6,12 +6,22 @@
 <div class="desk-scene-wrap" role="banner" aria-label="Studio elevation">
   <canvas id="desk-scene" width="480" height="210" aria-label="Pixel illustration of Alexander Campos's studio room with live audio-reactive monitor tunnel"></canvas>
   <div class="plate-foot">
-    <span>studio elevation</span>
-    <span class="audio-inline">
-      <span id="ds-track-label" class="audio-now">screen: locked</span>
-      <button id="ds-play-btn" type="button" class="text-btn">play</button>
+    <div class="plate-audio">
+      <button id="ds-play-btn" type="button" class="play-btn" aria-pressed="false">
+        <span id="ds-play-icon" class="play-sq" aria-hidden="true">▶</span>
+        <span id="ds-play-text">play</span>
+      </button>
+      <span class="foot-sep" aria-hidden="true">×</span>
       <button id="ds-next-btn" type="button" class="text-btn">next</button>
-    </span>
+      <span class="foot-dash" aria-hidden="true">—</span>
+      <span class="track-wrap">
+        <span id="ds-track-title" class="track-title">Music is Math</span><span id="ds-track-artist" class="track-artist">, Boards of Canada</span>
+      </span>
+    </div>
+    <div class="plate-room">
+      <span id="ds-room-hint" class="room-hint" aria-live="polite"></span>
+      <button id="ds-lights-btn" type="button" class="text-btn">lights: day</button>
+    </div>
   </div>
 
   <!-- Accessible navigation overlay — keyboard-focusable links for canvas objects -->
@@ -48,24 +58,86 @@
   .plate-foot {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.4rem 1.6rem;
-    margin-top: 0.5rem;
+    gap: 0.45rem 1.5rem;
+    margin-top: 0.65rem;
     font-family: var(--mono);
     font-size: 12px;
     color: var(--white-60);
   }
 
-  .audio-inline {
+  .plate-audio {
     display: inline-flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem 0.9rem;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    min-width: 0;
   }
 
-  .audio-now {
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
     color: var(--glow);
+    cursor: pointer;
+  }
+
+  .play-btn:hover,
+  .play-btn[aria-pressed="true"] {
+    color: var(--gold-accent);
+  }
+
+  .play-sq {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    background: var(--gold-accent);
+    color: #FFFFFF;
+    font-size: 9px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  :global([data-theme="dark"]) .play-sq {
+    color: #192C5C;
+  }
+
+  .foot-sep,
+  .foot-dash {
+    color: var(--white-45);
+  }
+
+  .track-wrap {
+    min-width: 0;
+  }
+
+  .track-title {
+    color: var(--glow);
+    font-weight: 700;
+  }
+
+  .track-artist {
+    color: var(--white-60);
+  }
+
+  .plate-room {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .room-hint {
+    color: var(--gold-accent);
+    font-size: 12px;
   }
 
   .text-btn {

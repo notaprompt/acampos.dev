@@ -36,19 +36,52 @@
   var bendAngle2 = 1.4;
   var bendX1 = 0, bendY1 = 0, bendX2 = 0, bendY2 = 0;
 
-  var trackLabel = document.getElementById('ds-track-label');
   var playBtn = document.getElementById('ds-play-btn');
+  var playIcon = document.getElementById('ds-play-icon');
+  var playText = document.getElementById('ds-play-text');
   var nextBtn = document.getElementById('ds-next-btn');
+  var trackTitleEl = document.getElementById('ds-track-title');
+  var trackArtistEl = document.getElementById('ds-track-artist');
+  var roomHintEl = document.getElementById('ds-room-hint');
+  var lightsBtn = document.getElementById('ds-lights-btn');
+
+  var HOTSPOT_HINTS = {
+    lamp: 'lamp → lights',
+    ultrawide: 'monitor → play / pause',
+    hifi: 'hi-fi → play / pause',
+    speakers: 'speakers → next track',
+    speakersR: 'speakers → next track',
+    books: 'bookshelf → influences',
+    art: 'frame → about',
+    crt: 'crt → projects',
+    oliverRug: 'oliver → room'
+  };
 
   function isDarkGround() {
     return currentTheme === 'mono-lapis';
   }
 
+  function syncLightsLabel() {
+    if (lightsBtn) {
+      lightsBtn.textContent = isDarkGround() ? 'lights: night' : 'lights: day';
+    }
+  }
+
   function setSceneTheme(t) {
     currentTheme = t === 'dark' ? 'mono-lapis' : 'stock-clay';
+    syncLightsLabel();
     render();
   }
   window.__setDeskSceneTheme = setSceneTheme;
+
+  function toggleLights() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (err) {}
+    setSceneTheme(next);
+    if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'dark' ? 1.0 : 0.0);
+  }
 
   function syncAudioCaption(detail) {
     var audioEl = document.getElementById('music-player-audio');
@@ -57,12 +90,20 @@
       ? detail.playing
       : !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0);
     playing = isOn;
-    var name = tr ? ((tr.title || '') + (tr.artist ? ' — ' + tr.artist : '')) : 'ready';
-    if (trackLabel) {
-      trackLabel.textContent = (isOn ? 'screen: ' : 'screen: locked · ') + name;
+    if (trackTitleEl) {
+      trackTitleEl.textContent = (tr && tr.title) ? tr.title : 'ready';
+    }
+    if (trackArtistEl) {
+      trackArtistEl.textContent = (tr && tr.artist) ? ', ' + tr.artist : '';
     }
     if (playBtn) {
-      playBtn.textContent = isOn ? 'pause' : 'play';
+      playBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    }
+    if (playIcon) {
+      playIcon.textContent = isOn ? '❚❚' : '▶';
+    }
+    if (playText) {
+      playText.textContent = isOn ? 'pause' : 'play';
     }
   }
 
@@ -79,6 +120,7 @@
   }
   if (playBtn) playBtn.addEventListener('click', onPlayClick);
   if (nextBtn) nextBtn.addEventListener('click', onNextClick);
+  if (lightsBtn) lightsBtn.addEventListener('click', toggleLights);
 
       const C_PAPER = 0, C_INK = 1, C_SPOT = 2, C_GLASS = 3, C_GRN = 4, C_AMB = 5, C_RED = 6, C_DIM = 7, C_LITE = 8, C_STAMP = 9, C_STAMP_B = 10, C_STAMP_MIX = 11;
 
@@ -828,22 +870,22 @@
     }
     hoverId = hit ? hit.id : null;
     canvas.style.cursor = hit ? 'pointer' : 'default';
+    if (roomHintEl) {
+      roomHintEl.textContent = hoverId && HOTSPOT_HINTS[hoverId] ? HOTSPOT_HINTS[hoverId] : '';
+    }
     render();
   }
 
   function onMouseLeave() {
     hoverId = null;
     canvas.style.cursor = 'default';
+    if (roomHintEl) roomHintEl.textContent = '';
     render();
   }
 
   function onClick() {
     if (hoverId === 'lamp') {
-      var cur = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (err) {}
-      setSceneTheme(next);
+      toggleLights();
     } else if (hoverId === 'ultrawide' || hoverId === 'hifi') {
       if (typeof window.__mpTogglePlay === 'function') window.__mpTogglePlay();
     } else if (hoverId === 'speakers' || hoverId === 'speakersR') {
@@ -959,6 +1001,7 @@
   }
 
   syncAudioCaption(null);
+  syncLightsLabel();
   render();
   if (!reducedMotion) {
     iv = setInterval(step, 55);
@@ -971,6 +1014,7 @@
     canvas.removeEventListener('click', onClick);
     if (playBtn) playBtn.removeEventListener('click', onPlayClick);
     if (nextBtn) nextBtn.removeEventListener('click', onNextClick);
+    if (lightsBtn) lightsBtn.removeEventListener('click', toggleLights);
     window.removeEventListener('campos-music-state', onMusicState);
   };
 })();

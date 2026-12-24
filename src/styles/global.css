@@ -182,10 +182,12 @@
 html {
   height: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100%;
+  overflow-x: clip;
   background: var(--void);
   color: var(--glow);
   font-family: var(--body);

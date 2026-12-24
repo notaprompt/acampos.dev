@@ -3,7 +3,6 @@ title: "Reframed"
 tagline: "Resume tailoring with two versions, a visible change log, and the applicant in control."
 status: "shipped"
 stack: ["Next.js", "TypeScript", "Anthropic", "Neon Postgres", "Upstash Redis", "Stripe", "React PDF"]
-demo: "https://reframed.works"
 order: 3
 screenshots:
   - src: "/images/projects/reframed-landing.jpg"
@@ -32,6 +31,6 @@ Much of the work sits around the model call: preserving the applicant's input th
 
 ## Where it stands
 
-Reframed is live at [reframed.works](https://reframed.works), with authentication, billing, tailoring, and export connected in one workflow. Distribution is the next commercial problem to solve: finding a repeatable way to reach applicants.
+Reframed shipped with authentication, billing, tailoring, and export connected in one workflow (hosted demo paused during infrastructure migration). Distribution is the next commercial problem to solve: finding a repeatable way to reach applicants.
 
 Unusual resume layouts can still break extraction. Analysis takes time across several model steps, and the applicant needs to review the final wording before using it.

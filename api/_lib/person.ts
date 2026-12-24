@@ -38,7 +38,7 @@ export const PROJECTS = [
   },
   {
     name: 'Reframed',
-    url: 'https://reframed.works',
+    url: 'https://campos.works/projects/reframed',
     description: "A live resume tool with several analytical perspectives and signed records of text changes. Its receipts document editing; they do not prove a claim is true.",
     status: 'shipped',
   },

@@ -7,6 +7,7 @@ interface Props {
   maxWidth?: string;
   crop?: boolean;
   objectPosition?: string;
+  loading?: 'eager' | 'lazy';
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   maxWidth,
   crop = false,
   objectPosition = 'center 40%',
+  loading = 'eager',
 } = Astro.props;
 ---
 
@@ -29,8 +31,8 @@ const {
     <img
       src={src}
       alt={alt}
-      loading="lazy"
-      decoding="async"
+      loading={loading}
+      decoding={loading === 'eager' ? 'sync' : 'async'}
       style={crop ? `object-position: ${objectPosition};` : undefined}
     />
     {mode === 'bayer' && <canvas class="plate-bayer" aria-hidden="true"></canvas>}

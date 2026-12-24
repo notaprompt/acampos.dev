@@ -6,7 +6,7 @@
       "name": "ForgeFrame Memory",
       "description": "Persistent memory for AI agents. Things you use strengthen. Things you ignore fade. Principles never decay. SQLite + FTS5, runs locally.",
       "version": "0.2.0",
-      "homepage": "https://github.com/notaprompt/forgeframe",
+      "homepage": "https://github.com/notaprompt/forgeframe-mcp",
       "install": {
         "npm": "@forgeframe/server",
         "command": "npx @forgeframe/server"

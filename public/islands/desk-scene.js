@@ -898,9 +898,9 @@
         const inkRgb = legacy ? [221, 211, 194] : dark ? [235, 231, 218] : [20, 43, 111];
         const spotRgb = legacy ? [196, 69, 77] : dark ? [221, 230, 168] : [201, 48, 28];
         const stampRgb = getStampRgb(inkRgb);
-        const stampBlueRgb = legacy ? [94, 139, 194] : inkRgb;
+        const stampBlueRgb = legacy ? [116, 150, 186] : inkRgb;
         const stampMixRgb = legacy ? [212, 168, 87] : dark ? [246, 242, 236] : [36, 18, 54];
-        const glassRgb = legacy ? [20, 32, 50]
+        const glassRgb = legacy ? [18, 28, 44]
           : currentTheme === 'mono-lapis' ? [14, 24, 52]
           : currentTheme === 'mono-acg' ? [26, 30, 17]
           : currentTheme === 'mono-pine' ? [14, 27, 19]

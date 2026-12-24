@@ -502,8 +502,8 @@
     '[data-theme="legacy"] .np-sep { color: #C9A96E; }',
     '.np-spacer { display: inline-block; width: 60px; }',
     '.np-weather { color: rgba(255, 255, 255, 0.78); }',
-    '[data-theme="legacy"] .np-weather { color: #88AEDB; }',
-    '[data-theme="legacy"] #now-playing .wx-temp, [data-theme="legacy"] #now-playing .wx-desc, [data-theme="legacy"] #now-playing .wx-loc { color: #88AEDB; }',
+    '[data-theme="legacy"] .np-weather { color: #7496BA; }',
+    '[data-theme="legacy"] #now-playing .wx-temp, [data-theme="legacy"] #now-playing .wx-desc, [data-theme="legacy"] #now-playing .wx-loc { color: #7496BA; }',
     '#sp-search { width: 100%; background: var(--white-08); border: 1px solid var(--white-15); color: var(--white-70); font-family: var(--mono); font-size: 0.65rem; padding: 5px 8px; margin-top: 6px; outline: none; }',
     '#sp-results { max-height: 160px; overflow-y: auto; margin-top: 4px; }',
     '.sp-result { padding: 5px 6px; font-size: 0.62rem; color: var(--white-60); cursor: pointer; border-bottom: 1px solid var(--white-04); }',
@@ -1102,14 +1102,14 @@
     '#D8B35C', // warm brass
     '#C4454D', // oxblood maroon
     '#98303B', // deep maroon
-    '#5E8BC2', // slate blue
-    '#3E6496', // deep slate blue
+    '#7496BA', // slate blue
+    '#4A6B8F', // deep slate blue
     '#8C9E5E', // olive
     '#6E7F46', // dark olive
     '#DDD3C2', // warm parchment
     '#B59A72', // v1 gold
     '#C4454D', // maroon anchor
-    '#5E8BC2', // slate blue anchor
+    '#7496BA', // slate blue anchor
   ];
   var PALETTE = PALETTE_DARK;
   // Pre-computed rgba versions for alpha blending
@@ -1733,7 +1733,7 @@
     // OPTICAL ILLUSION: chromatic depth — warm near, cool far
     // Human eye focuses red wavelengths in front of blue — literally looks closer
     var warmCol = theme === 'legacy' ? '#C4454D' : theme === 'dark' ? '#FF6A4A' : '#C9301C'; // maroon / coral / vermilion
-    var coolCol = theme === 'legacy' ? '#5E8BC2' : theme === 'dark' ? '#78A6EC' : '#142B6F'; // slate blue / drafting blue / lapis
+    var coolCol = theme === 'legacy' ? '#7496BA' : theme === 'dark' ? '#78A6EC' : '#142B6F'; // slate blue / drafting blue / lapis
     var rectCount = 28;
     for (var ri = 0; ri < rectCount; ri++) {
       var zRaw = ((ri / rectCount) + hallZ) % 1;

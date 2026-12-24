@@ -319,8 +319,8 @@ const initial = records[0];
   /* Row 1: About left + vertically centered Specimen in open right space */
   .cover {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 216px;
-    gap: clamp(1.8rem, 4.5vw, 3.8rem);
+    grid-template-columns: minmax(0, 56ch) minmax(176px, 1fr);
+    gap: clamp(1.25rem, 4vw, 3.5rem);
     align-items: center;
     padding: clamp(2rem, 4vw, 3rem) 0 clamp(1.8rem, 3.4vw, 2.5rem);
   }
@@ -360,7 +360,7 @@ const initial = records[0];
 
   /* Compact hairline-framed specimen centered beside About */
   .specimen-box {
-    width: 172px;
+    width: min(100%, 198px);
     justify-self: center;
     align-self: center;
     border: 1px solid var(--glow);
@@ -617,11 +617,13 @@ const initial = records[0];
   .sheet-cta a:hover { color: var(--gold-accent); }
 
   @media (max-width: 780px) {
-    .cover { grid-template-columns: 1fr; }
-    .specimen-box { justify-self: start; }
     .ledger-row { grid-template-columns: 1fr; gap: 0.25rem; }
     .row-spec { text-align: left; }
     .sheet-inner { padding: 1.4rem 1.25rem 2rem; }
+  }
+  @media (max-width: 520px) {
+    .cover { grid-template-columns: 1fr; }
+    .specimen-box { justify-self: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     .dither-mono.is-playing { animation: none; }

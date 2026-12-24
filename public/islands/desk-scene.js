@@ -747,7 +747,7 @@
       function getStampRgb(inkRgb) {
         const mode = STAMP_MODES[stampIdx];
         const dark = isDarkGround();
-        if (mode === 'riso') return dark ? [255, 106, 74] : [201, 48, 28];
+        if (mode === 'riso') return [201, 48, 28];
         if (mode === 'white') return [255, 255, 255];
         if (mode === 'pine') return dark ? [127, 168, 130] : [35, 71, 43];
         if (mode === 'blue') return dark ? [90, 140, 255] : [0, 56, 255];
@@ -761,7 +761,7 @@
         const inkRgb = dark ? [235, 231, 218] : [20, 43, 111];
         const spotRgb = dark ? [221, 230, 168] : [201, 48, 28];
         const stampRgb = getStampRgb(inkRgb);
-        const stampBlueRgb = dark ? [115, 165, 255] : [0, 56, 255];
+        const stampBlueRgb = inkRgb;
         const stampMixRgb = dark ? [246, 242, 236] : [36, 18, 54];
         const glassRgb = currentTheme === 'mono-lapis' ? [14, 24, 52]
           : currentTheme === 'mono-acg' ? [26, 30, 17]
@@ -775,7 +775,7 @@
               glassRgb,         // C_GLASS (night window sky only)
               [34, 184, 98],    // C_GRN (power/server LEDs)
               [229, 154, 36],   // C_AMB (lamp filaments & printer)
-              [220, 59, 42],    // C_RED (3D printer nozzle)
+              [201, 48, 28],     // C_RED (3D printer nozzle)
               [53, 66, 57],     // C_DIM (LED off state)
               [224, 228, 224],  // C_LITE (night stars)
               stampRgb,         // C_STAMP (independent stamp chop / vermilion pass)

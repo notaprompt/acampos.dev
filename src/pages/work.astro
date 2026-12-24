@@ -14,15 +14,34 @@ import DitherThumb from '../components/DitherThumb.astro';
     </p>
 
     <nav class="work-nav" aria-label="On this page">
-      <a href="#software">Software &amp; research</a>
       <a href="#operations">Operations</a>
+      <a href="#software">Software &amp; evals</a>
       <a href="/projects">All projects</a>
       <a href="/resume">Resume</a>
       <a href="/alexander-campos-resume.pdf" download>Grab resume (PDF)</a>
     </nav>
 
+    <section id="operations">
+      <h2>Regulated operations &amp; controls</h2>
+      <ul class="ops-list">
+        <li>
+          <strong>Monitoring &amp; data scale:</strong> Built production observability across hundreds of daily file transmissions and tens of millions of monthly records (roughly twice the population of Virginia in rows every month), turning a prototype into two formally owned production controls (78% drop in manual checks).
+        </li>
+        <li>
+          <strong>Supplier standards &amp; governance:</strong> Reworked a ~400-page integration guide into testable specifications across dozens of external suppliers and ~300 maintenance codes, and own L2/L5 SOP repository governance (200-300 documents, FMEAs, SIPOC, RACI) across 8-9 teams.
+        </li>
+        <li>
+          <strong>Reporting automation &amp; remediation:</strong> Automated quarterly executive reporting across six teams and supplier scorecards (50+ hours saved per quarter), and isolated a core SQL logic defect affecting 20,000+ accounts.
+        </li>
+        <li>
+          <strong>Governed workflow rollout &amp; enablement:</strong> Established the department's first human-gated LLM remediation workflows (scoped instructions, cross-account checks, explicit sign-off), trained frontline staff org-wide, and applied Business Process Management (BPM) controls across handoffs and outage framing.
+        </li>
+      </ul>
+      <p class="note">Full timeline and technical history are on <a href="/resume">my resume</a>.</p>
+    </section>
+
     <section id="software">
-      <h2>Independent software &amp; research</h2>
+      <h2>Production boundaries, evals &amp; systems</h2>
 
       <div class="build-card">
         <DitherThumb slug="forgeframe" size={64} button glow />
@@ -41,14 +60,14 @@ import DitherThumb from '../components/DitherThumb.astro';
       <div class="build-card">
         <DitherThumb slug="assistant-axis-drift" size={64} button glow />
         <div class="build-body">
-          <h3><a href="/research/assistant-axis-drift">Model evaluation &amp; interpretability</a></h3>
+          <h3><a href="/projects/assay">Assay &amp; adversarial model evaluation</a></h3>
           <p>
-            I ran a pre-registered multi-turn persona drift audit across 2,359 scored
-            OpenAI and Claude conversations plus 1,152 public MLX turns, separating
-            user framing from cross-chat memory and model updates. Alongside that research,
-            I write adversarial finance evaluation tasks under contract and built
-            <a href="https://github.com/notaprompt/assay">Assay</a>, a TypeScript rubric
-            workbench that enforces human authorship at compile time.
+            Built <a href="/projects/assay">Assay</a>, a TypeScript rubric workbench
+            whose compiler-enforced guards block LLM text from shipped eval fields,
+            alongside adversarial finance evaluation tasks written under contract.
+            In parallel, ran the pre-registered <a href="/research/assistant-axis-drift">Assistant Axis drift audit</a>
+            across 2,359 scored conversations and 1,152 public MLX turns to separate
+            user framing from cross-chat memory and model updates.
           </p>
         </div>
       </div>
@@ -66,23 +85,7 @@ import DitherThumb from '../components/DitherThumb.astro';
         </div>
       </div>
 
-      <p><a href="/projects">All projects</a>, including CREATURE, DEUCE, Assay, Golem, and earlier client prototypes.</p>
-    </section>
-
-    <section id="operations">
-      <h2>Operations background</h2>
-      <ul class="ops-list">
-        <li>
-          <strong>Monitoring &amp; data scale:</strong> Built production observability across hundreds of daily file transmissions and tens of millions of monthly records (roughly twice the population of Virginia in rows every month), turning a prototype into two formally owned production controls (78% drop in manual checks).
-        </li>
-        <li>
-          <strong>Supplier standards &amp; governance:</strong> Reworked a ~400-page integration guide into testable specifications across dozens of external suppliers and ~300 maintenance codes, and own L2/L5 SOP repository governance (200-300 documents, FMEAs, SIPOC, RACI) across 8-9 teams.
-        </li>
-        <li>
-          <strong>Reporting automation &amp; remediation:</strong> Automated quarterly executive reporting across six teams and supplier scorecards (50+ hours saved per quarter), and isolated a core SQL logic defect affecting 20,000+ accounts.
-        </li>
-      </ul>
-      <p class="note">Full timeline and technical history are on <a href="/resume">my resume</a>.</p>
+      <p><a href="/projects">All projects</a>, including CREATURE, DEUCE, Assay, Golem, and earlier prototypes.</p>
     </section>
 
     <section>

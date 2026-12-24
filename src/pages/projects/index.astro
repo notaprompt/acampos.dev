@@ -4,12 +4,14 @@ import { getCollection } from 'astro:content';
 import DitherThumb from '../../components/DitherThumb.astro';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const inUse = new Set(['active', 'shipped']);
-const projects = all.filter((project) => inUse.has(project.data.status));
-const earlier = all.filter((project) => !inUse.has(project.data.status));
-const micro = (await getCollection('micro'))
+const allMicro = (await getCollection('micro'))
   .filter((entry) => !entry.data.hidden)
   .sort((a, b) => a.data.order - b.data.order);
+const flagshipSlugs = new Set(['forgeframe', 'reframed']);
+const projects = all.filter((project) => flagshipSlugs.has(project.slug));
+const assayEntry = allMicro.find((entry) => entry.slug === 'assay');
+const earlier = all.filter((project) => !flagshipSlugs.has(project.slug));
+const micro = allMicro.filter((entry) => entry.slug !== 'assay');
 
 const statusText = {
   active: 'In development',
@@ -73,7 +75,35 @@ const lineage = [
     </section>
 
     <ul class="project-list">
-      {projects.map(project => (
+      {projects.filter((p) => p.slug === 'forgeframe').map(project => (
+        <li class="project-entry">
+          <DitherThumb slug={project.slug} size={64} />
+          <div class="project-body">
+            <h2><a href={`/projects/${project.slug}`}>{project.data.title}</a></h2>
+            <p class="project-tagline">{project.data.tagline}</p>
+            <div class="project-meta">
+              <span>{statusText[project.data.status]}</span>
+              {project.data.repo && <a href={project.data.repo}>Source</a>}
+              {project.data.demo && <a href={project.data.demo}>Visit site</a>}
+            </div>
+          </div>
+        </li>
+      ))}
+      {assayEntry && (
+        <li class="project-entry">
+          <DitherThumb slug="cipher" size={64} />
+          <div class="project-body">
+            <h2><a href={`/projects/${assayEntry.slug}`}>{assayEntry.data.title}</a></h2>
+            <p class="project-tagline">{assayEntry.data.tagline}</p>
+            <div class="project-meta">
+              <span>{statusText[assayEntry.data.status]}</span>
+              {assayEntry.data.repo && <a href={assayEntry.data.repo}>Source</a>}
+              <a href={`/projects/${assayEntry.slug}`}>Notes</a>
+            </div>
+          </div>
+        </li>
+      )}
+      {projects.filter((p) => p.slug !== 'forgeframe').map(project => (
         <li class="project-entry">
           <DitherThumb slug={project.slug} size={64} />
           <div class="project-body">
@@ -91,8 +121,8 @@ const lineage = [
 
     {earlier.length > 0 && (
       <section class="project-section" aria-labelledby="earlier-heading">
-        <h2 id="earlier-heading">Earlier work and ideas</h2>
-        <p>Experiments that stopped, changed shape, or have yet to be built.</p>
+        <h2 id="earlier-heading">Earlier &amp; personal builds</h2>
+        <p>Personal infrastructure, forecasting experiments, and prototypes that informed the work above.</p>
         <ul class="project-list">
           {earlier.map(project => (
             <li class="project-entry">

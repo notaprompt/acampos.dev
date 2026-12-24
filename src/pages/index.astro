@@ -5,13 +5,14 @@ import SpecimenSpotlight from '../components/SpecimenSpotlight.astro';
 import { getCollection } from 'astro:content';
 
 const projects = (await getCollection('projects')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const micro = (await getCollection('micro')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 const essays = (await getCollection('essays'))
   .filter((e) => e.data.status === 'published')
   .sort((a, b) => b.data.date.localeCompare(a.data.date));
 
 type ArchiveItem = {
   id: string;
-  kind: 'research' | 'project' | 'writing';
+  kind: 'research' | 'project' | 'writing' | 'operations';
   featured: boolean;
   title: string;
   short: string;
@@ -22,19 +23,34 @@ type ArchiveItem = {
   thumb: string;
 };
 
+const operationsItem: ArchiveItem = {
+  id: 'regulated-operations-controls',
+  kind: 'operations',
+  featured: true,
+  title: 'Regulated financial operations & production controls',
+  short: 'Operations & controls',
+  summary: 'Six years across production SQL observability, supplier file standards, L2/L5 SOP and FMEA governance, and governed internal LLM rollout in regulated finance.',
+  format: '6 yrs · controls / bpm',
+  detail: 'operations · automated monitoring across tens of millions of monthly records, two owned controls (-78% manual checks), and frontline enablement.',
+  href: '/work#operations',
+  thumb: '/images/thumbs/claims-capacity-collateral-96.png',
+};
+
+const assayEntry = micro.find((m) => m.slug === 'assay');
+const assayItem: ArchiveItem | null = assayEntry ? {
+  id: 'assay',
+  kind: 'project',
+  featured: true,
+  title: assayEntry.data.title,
+  short: assayEntry.data.title,
+  summary: assayEntry.data.tagline,
+  format: 'shipped · typescript / evals',
+  detail: `stack: ${(assayEntry.data.stack || []).join(', ')}`,
+  href: '/projects/assay',
+  thumb: '/images/thumbs/cipher-96.png',
+} : null;
+
 const researchItems: ArchiveItem[] = [
-  {
-    id: 'assistant-axis-drift',
-    kind: 'research',
-    featured: true,
-    title: 'Decomposing longitudinal persona drift on the Assistant Axis',
-    short: 'Assistant Axis drift',
-    summary: 'Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.',
-    format: 'preprint · 14 pp.',
-    detail: 'research · open access preprint with interactive trajectory lab and compliance simulator.',
-    href: '/research/assistant-axis-drift',
-    thumb: '/images/thumbs/assistant-axis-drift-96.png',
-  },
   {
     id: 'claims-capacity-collateral',
     kind: 'research',
@@ -47,11 +63,23 @@ const researchItems: ArchiveItem[] = [
     href: '/research/claims-capacity-collateral',
     thumb: '/images/thumbs/claims-capacity-collateral-96.png',
   },
+  {
+    id: 'assistant-axis-drift',
+    kind: 'research',
+    featured: true,
+    title: 'Decomposing longitudinal persona drift on the Assistant Axis',
+    short: 'Assistant Axis drift',
+    summary: 'Pre-registered interpretability audit separating user framing from cross-chat memory updates across 21 months of chats, with an interactive multi-turn trajectory lab and compliance simulator.',
+    format: 'preprint · 14 pp.',
+    detail: 'research · open access preprint with interactive trajectory lab and compliance simulator.',
+    href: '/research/assistant-axis-drift',
+    thumb: '/images/thumbs/assistant-axis-drift-96.png',
+  },
 ];
 
-const featuredSlugs = new Set(['assistant-axis-drift', 'claims-capacity-collateral', 'forgeframe', 'creature', 'building-a-sovereign-mind']);
+const featuredSlugs = new Set(['forgeframe', 'assay', 'regulated-operations-controls', 'claims-capacity-collateral', 'assistant-axis-drift']);
 
-const projectItems: ArchiveItem[] = projects.map((p) => {
+const projectItemsAll: ArchiveItem[] = projects.map((p) => {
   const status = p.data.status || 'project';
   const stackShort = (p.data.stack || []).slice(0, 2).join(' / ').toLowerCase();
   return {
@@ -67,6 +95,14 @@ const projectItems: ArchiveItem[] = projects.map((p) => {
     thumb: `/images/thumbs/${p.slug}-96.png`,
   };
 });
+
+const forgeframeItem = projectItemsAll.find((p) => p.id === 'forgeframe');
+const otherProjectItems = projectItemsAll.filter((p) => p.id !== 'forgeframe');
+const projectItems: ArchiveItem[] = [
+  ...(forgeframeItem ? [forgeframeItem] : []),
+  ...(assayItem ? [assayItem] : []),
+  ...otherProjectItems,
+];
 
 const essayItems: ArchiveItem[] = essays.map((e) => {
   const year = (e.data.date || '').slice(0, 4) || '2026';
@@ -88,7 +124,14 @@ const essayItems: ArchiveItem[] = essays.map((e) => {
   };
 });
 
-const records: ArchiveItem[] = [...researchItems, ...projectItems, ...essayItems];
+const records: ArchiveItem[] = [
+  ...(forgeframeItem ? [forgeframeItem] : []),
+  operationsItem,
+  ...(assayItem ? [assayItem] : []),
+  ...researchItems,
+  ...otherProjectItems,
+  ...essayItems,
+];
 const counts = {
   recent: records.filter((r) => r.featured).length,
   research: researchItems.length,

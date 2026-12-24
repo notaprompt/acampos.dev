@@ -17,8 +17,8 @@ import PdfPreview from '../components/PdfPreview.astro';
         <a href="https://campos.works">campos.works</a>
       </p>
       <nav class="resume-nav" aria-label="Resume sections">
-        <a href="#ai-research">AI &amp; research</a>
         <a href="#operations-exp">Operations</a>
+        <a href="#ai-research">AI &amp; systems</a>
         <a href="#skills">Skills</a>
         <a href="#education">Education</a>
         <a href="/alexander-campos-resume.pdf" class="grab-resume-btn" download>Grab resume (PDF)</a>
@@ -40,18 +40,6 @@ import PdfPreview from '../components/PdfPreview.astro';
       <p>
         Six years in regulated financial services leading vendor integrations, production controls, and SQL exception monitoring across tens of millions of monthly records and dozens of external suppliers. Outside work, I build and evaluate AI systems across three layers: enforced inference boundaries with PII scrubbing, provenance logs, and user-owned NREM/REM memory (<a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a>, <a href="https://github.com/notaprompt/guardian">Guardian</a>), empirical multi-turn model evaluations across 2,359 scored transcripts and local MLX weights, and compute-capacity governance research.
       </p>
-    </section>
-
-    <section id="ai-research">
-      <h2>AI evaluation, research &amp; systems</h2>
-      <div class="role">
-        <ul>
-          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/research/assistant-axis-drift#pdf-preview">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25067068">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
-          <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
-          <li><strong>Inference boundary, routing &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): 3-tier localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter. Authored a multi-provider TypeScript model router (40-60% inference cost reduction) and 7-class drift classifier; shipped solo full-stack app <a href="/projects/reframed">Reframed</a> (Next.js, TypeScript, Postgres, Stripe, Tauri/Rust; Agent-SEO verified across 12 crawlers), <a href="https://github.com/notaprompt/guardian">Guardian</a>, and bilingual QuickBooks matcher <a href="/projects/orellana-tools">Orellana Tools</a>.</li>
-          <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>
-        </ul>
-      </div>
     </section>
 
     <section id="operations-exp">
@@ -90,6 +78,18 @@ import PdfPreview from '../components/PdfPreview.astro';
       </div>
 
       <p class="note">Full employer history and 1-page PDF resume available on request via <a href="mailto:alex@campos.works">alex@campos.works</a>.</p>
+    </section>
+
+    <section id="ai-research">
+      <h2>AI boundaries, evaluation &amp; research</h2>
+      <div class="role">
+        <ul>
+          <li><strong>Inference boundary, routing &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): 3-tier localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter. Authored a multi-provider TypeScript model router (40-60% inference cost reduction) and 7-class drift classifier; shipped solo full-stack app <a href="/projects/reframed">Reframed</a> (Next.js, TypeScript, Postgres, Stripe, Tauri/Rust; Agent-SEO verified across 12 crawlers), <a href="https://github.com/notaprompt/guardian">Guardian</a>, and bilingual QuickBooks matcher <a href="/projects/orellana-tools">Orellana Tools</a>.</li>
+          <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
+          <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>
+          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/research/assistant-axis-drift#pdf-preview">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25067068">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
+        </ul>
+      </div>
     </section>
 
     <section id="skills">

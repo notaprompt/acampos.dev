@@ -536,23 +536,27 @@
     '  padding-bottom: max(10px, env(safe-area-inset-bottom));',
     '}',
     '#mp-mini-play {',
-    '  background: #C9301C;',
+    '  background: transparent;',
     '  border: none;',
     '  color: #FFFFFF;',
-    '  font-size: 13px;',
+    '  font-family: var(--mono, "JetBrains Mono", monospace);',
+    '  font-size: 12px;',
+    '  font-weight: 700;',
     '  cursor: pointer;',
-    '  width: 34px;',
-    '  height: 34px;',
-    '  min-width: 34px;',
-    '  min-height: 34px;',
-    '  padding: 0;',
-    '  opacity: 1;',
-    '  display: flex;',
+    '  padding: 6px 8px;',
+    '  min-width: 44px;',
+    '  min-height: 40px;',
+    '  display: inline-flex;',
     '  align-items: center;',
     '  justify-content: center;',
+    '  gap: 6px;',
+    '  text-decoration: underline;',
+    '  text-underline-offset: 4px;',
+    '  text-decoration-thickness: 2px;',
+    '  text-decoration-color: #C9301C;',
     '  flex-shrink: 0;',
     '}',
-    '#mp-mini-play:hover, #mp-mini-play:active { background: #E03A24; }',
+    '#mp-mini-play:hover, #mp-mini-play:active { color: #FF7A59; }',
     '#mp-mini-next {',
     '  background: none;',
     '  border: none;',
@@ -683,7 +687,7 @@
   miniPlayer.id = 'mp-mini';
   miniPlayer.innerHTML = [
     '<div id="mp-mini-inner">',
-    '  <button id="mp-mini-play" type="button">\u25B6</button>',
+    '  <button id="mp-mini-play" type="button">play</button>',
     '  <div id="mp-mini-info">',
     '    <span id="mp-mini-title">\u2014</span>',
     '    <span id="mp-mini-artist"></span>',
@@ -691,7 +695,7 @@
     '  <div id="mp-mini-progress">',
     '    <div id="mp-mini-fill"></div>',
     '  </div>',
-    '  <button id="mp-mini-next" type="button">\u25B6\u25B6</button>',
+    '  <button id="mp-mini-next" type="button">next</button>',
     '</div>',
   ].join('\n');
   document.body.appendChild(miniPlayer);
@@ -971,7 +975,7 @@
   var origUpdatePlayBtn = updatePlayBtn;
   updatePlayBtn = function () {
     origUpdatePlayBtn();
-    if (miniPlayBtn) miniPlayBtn.textContent = isPlaying ? '\u275A\u275A' : '\u25B6';
+    if (miniPlayBtn) miniPlayBtn.textContent = isPlaying ? 'pause' : 'play';
   };
 
   // Update mini progress bar

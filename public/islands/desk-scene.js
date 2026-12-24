@@ -37,7 +37,6 @@
   var bendX1 = 0, bendY1 = 0, bendX2 = 0, bendY2 = 0;
 
   var playBtn = document.getElementById('ds-play-btn');
-  var playIcon = document.getElementById('ds-play-icon');
   var playText = document.getElementById('ds-play-text');
   var nextBtn = document.getElementById('ds-next-btn');
   var trackTitleEl = document.getElementById('ds-track-title');
@@ -98,9 +97,6 @@
     }
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-    }
-    if (playIcon) {
-      playIcon.textContent = isOn ? '❚❚' : '▶';
     }
     if (playText) {
       playText.textContent = isOn ? 'pause' : 'play';

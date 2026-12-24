@@ -1695,6 +1695,27 @@
     flashEnergy = Math.min(1, flashEnergy + hit * 3);
     flashEnergy *= 0.88;
 
+    // Expose live choreography state so the desk monitor stays in 100% real-time sync
+    window.__musicVisState = {
+      ts: performance.now(),
+      hallZ: ((hallZ % 1) + 1) % 1,
+      visTime: visTime,
+      bendX1: bendX1,
+      bendY1: bendY1,
+      bendX2: bendX2,
+      bendY2: bendY2,
+      chaseX: chaseX,
+      chaseY: chaseY,
+      sBass: sBass,
+      sMid: sMid,
+      sHigh: sHigh,
+      sVocal: sVocal,
+      loudness: loudness,
+      flashEnergy: flashEnergy,
+      hit: hit,
+      reverse: reverseTimer > 0,
+    };
+
     // G-force tilt — spring physics, tilts opposite to lateral acceleration
     // When thrown left (targetVelX < 0) you lean right, like a rollercoaster seat
     var leanForce = -targetVelX * 1.8;
@@ -2021,7 +2042,7 @@
         var ey = sy + (vpy - sy) * slLen;
         // Vary alpha per line
         var slA = slAlphaBase * (0.3 + 0.7 * Math.abs(Math.sin(sl * 7.3 + visTime)));
-        var slCol = isDark ? '255,255,255' : '40,30,15';
+        var slCol = theme === 'legacy' ? '221,211,194' : theme === 'dark' ? '235,231,218' : '20,43,111';
         ctx.strokeStyle = 'rgba(' + slCol + ',' + slA + ')';
         ctx.lineWidth = 0.3 + loudness * 0.8;
         ctx.beginPath();
@@ -2034,7 +2055,7 @@
     // ═══ TUNNEL VIGNETTE — dark edges in dark mode, white edges in light ═══
     var vigR = Math.max(w, h) * 0.75;
     var vigGrad = ctx.createRadialGradient(vpx, vpy, vigR * 0.3, vpx, vpy, vigR);
-    var vigCol = isDark ? '0,0,0' : '244,239,230';
+    var vigCol = theme === 'legacy' ? '12,11,10' : theme === 'dark' ? '25,44,92' : '221,212,198';
     vigGrad.addColorStop(0, 'rgba(' + vigCol + ',0)');
     vigGrad.addColorStop(0.6, 'rgba(' + vigCol + ',0)');
     vigGrad.addColorStop(0.85, 'rgba(' + vigCol + ',' + (0.15 + loudness * 0.1) + ')');

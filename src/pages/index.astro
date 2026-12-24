@@ -132,7 +132,7 @@ const initial = records[0];
         style={`--thumb: url('${initial.thumb}')`}
         aria-hidden="true"
       ></span>
-      <div id="specKind" class="spec-kind">{initial.kind} · {initial.format}</div>
+      <div id="specKind" class="spec-kind">{initial.format}</div>
       <div id="specTitle" class="spec-title">{initial.short}</div>
       <button id="specOpenBtn" type="button" class="spec-open">open</button>
     </aside>
@@ -230,7 +230,7 @@ const initial = records[0];
         if (!rec) return;
         activeId = id;
         specThumb.style.setProperty('--thumb', "url('" + rec.thumb + "')");
-        specKind.textContent = rec.kind + ' · ' + rec.format;
+        specKind.textContent = rec.format;
         specTitle.textContent = rec.short;
         rows.forEach(function (row) {
           row.classList.toggle('is-active', row.getAttribute('data-id') === id);
@@ -338,7 +338,7 @@ const initial = records[0];
     margin: 0 0 0.9rem;
     font-size: 0.99rem;
     line-height: 1.58;
-    color: var(--white-60);
+    color: var(--white-70);
     max-width: 56ch;
   }
   .cover-links {
@@ -360,7 +360,7 @@ const initial = records[0];
 
   /* Compact hairline-framed specimen centered beside About */
   .specimen-box {
-    width: min(100%, 198px);
+    width: min(100%, 212px);
     justify-self: center;
     align-self: center;
     border: 1px solid var(--glow);
@@ -516,7 +516,7 @@ const initial = records[0];
     display: block;
     font-size: 0.94rem;
     line-height: 1.48;
-    color: var(--white-60);
+    color: var(--white-70);
     max-width: 68ch;
   }
   .row-spec {

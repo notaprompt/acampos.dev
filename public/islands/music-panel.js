@@ -1042,35 +1042,35 @@
   var waveData = null;
 
   // ── Mood palette — full spectral sweep, pulled from scene colors ──
-  // Dark mode: luminous, glowing — light on void
+  // Night mode (Lapis + celery blueprint): chalk, celery, sky, coral
   var PALETTE_DARK = [
-    '#b8965a',  // gold (lamp, accent)
-    '#d4a843',  // warm amber (desk glow)
-    '#e8a060',  // burnt orange (sunset window)
-    '#c75050',  // ember red (danger)
-    '#c86090',  // dusty rose (portal pink)
-    '#a050c8',  // violet (portal purple)
-    '#6868d0',  // periwinkle (night sky)
-    '#5090c8',  // slate blue (window light)
-    '#40a8a0',  // teal (deep water)
-    '#5BF29B',  // mint (monitor alive)
-    '#90d870',  // chartreuse (fresh)
-    '#E8DCC8',  // warm white (glow)
+    '#DDE6A8', // celery accent
+    '#9FD4AE', // mint chalk
+    '#6EC2C9', // cyan blueprint
+    '#78A6EC', // bright lapis sky
+    '#A4B8EE', // pale periwinkle
+    '#D6B2E0', // lilac highlight
+    '#FF6A4A', // vermilion coral
+    '#F08A5B', // warm coral
+    '#EBE7DA', // chalk paper
+    '#C8D8A0', // soft celery
+    '#82BAE3', // drafting blue
+    '#EBE7DA', // chalk anchor
   ];
-  // Light mode: deeper, richer — dark on cream
+  // Day mode (Clay + lapis stock): lapis, steel, mineral teal, moss, vermilion
   var PALETTE_LIGHT = [
-    '#7a5520',  // deep gold
-    '#9a6818',  // dark amber
-    '#a05828',  // rust
-    '#8a2020',  // dark red
-    '#8a3058',  // plum
-    '#602090',  // deep violet
-    '#3838a0',  // indigo
-    '#285888',  // dark slate blue
-    '#1a6860',  // dark teal
-    '#1a7a42',  // forest green
-    '#4a7830',  // olive
-    '#4a3f2e',  // warm brown
+    '#142B6F', // deep lapis
+    '#1E3E94', // cobalt ink
+    '#2C5AA0', // blueprint steel
+    '#2B6E84', // mineral teal
+    '#23472B', // moss ink
+    '#466B4C', // sage print
+    '#C9301C', // vermilion accent
+    '#D94B2B', // warm vermilion
+    '#A6293B', // carmine ink
+    '#523B82', // indigo violet
+    '#263E8A', // ultramarine
+    '#142B6F', // lapis anchor
   ];
   var PALETTE = PALETTE_DARK;
   // Pre-computed rgba versions for alpha blending
@@ -1534,7 +1534,7 @@
 
     // ── Tunnel curves — sweeping S-curves that follow the song ──
     // Two bend points at different rates create winding narrative path
-    var bendDrive = isSilent ? 0.008 : (0.006 + sVocal * 0.02 + loudness * 0.01);
+    var bendDrive = isSilent ? 0.0068 : (0.005 + sVocal * 0.017 + loudness * 0.0085);
     bendAngle1 += bendDrive;
     bendAngle2 -= bendDrive * 0.7 + Math.sin(visTime * 0.15) * 0.003;
     // Bass hits = the road bends harder
@@ -1567,9 +1567,9 @@
     var forwardDir = reverseTimer > 0 ? -0.6 : 1;
 
     // ── Feedback zoom — loudness drives the rush ──
-    var feedbackZoom = 1.012 + loudness * 0.025 + hit * 0.06;
-    if (isSilent) feedbackZoom = 1.006;
-    if (reverseTimer > 0) feedbackZoom = 1 / (1.012 + loudness * 0.01);
+    var feedbackZoom = 1.010 + loudness * 0.021 + hit * 0.05;
+    if (isSilent) feedbackZoom = 1.005;
+    if (reverseTimer > 0) feedbackZoom = 1 / (1.010 + loudness * 0.0085);
     var zoomCx = w / 2 + chaseX * w * 0.15;
     var zoomCy = h / 2 + chaseY * h * 0.12;
     ctx.save();
@@ -1582,7 +1582,7 @@
     ctx.restore();
     var isDark = document.documentElement.dataset.theme !== 'light';
     PALETTE = isDark ? PALETTE_DARK : PALETTE_LIGHT;
-    var voidBg = isDark ? '0,0,0' : '240,235,225';
+    var voidBg = isDark ? '25,44,92' : '221,212,198';
     // Uniform void fade
     ctx.fillStyle = 'rgba(' + voidBg + ', 0.14)';
     ctx.fillRect(0, 0, w, h);
@@ -1595,12 +1595,12 @@
     ctx.fillStyle = centerFade;
     ctx.fillRect(0, 0, w, h);
 
-    visTime += 0.016;
+    visTime += 0.0135;
 
-    // Forward motion — loudness = gas pedal, silence = brakes
+    // Forward motion — loudness = gas pedal, silence = brakes (dialed back ~15%)
     var fwdSpeed = isSilent
-      ? 0.008
-      : 0.012 + loudness * 0.06 + hit * 0.3;
+      ? 0.0068
+      : 0.010 + loudness * 0.050 + hit * 0.25;
     hallZ += fwdSpeed * forwardDir;
 
     // Melody color — multi-feature spectral analysis drives palette position
@@ -1671,8 +1671,8 @@
     // ═══ LAYER 1: INFINITE HALL — receding rectangles ═══
     // OPTICAL ILLUSION: chromatic depth — warm near, cool far
     // Human eye focuses red wavelengths in front of blue — literally looks closer
-    var warmCol = isDark ? '#e8a060' : '#a05828'; // warm amber/orange
-    var coolCol = isDark ? '#6868d0' : '#3838a0'; // cool blue/violet
+    var warmCol = isDark ? '#FF6A4A' : '#C9301C'; // vermilion / coral
+    var coolCol = isDark ? '#78A6EC' : '#142B6F'; // lapis / drafting blue
     var rectCount = 28;
     for (var ri = 0; ri < rectCount; ri++) {
       var zRaw = ((ri / rectCount) + hallZ) % 1;
@@ -1927,7 +1927,7 @@
       var sc = screenCorners[ai];
       var aoR = Math.max(w, h) * 0.35;
       var aoGrad = ctx.createRadialGradient(sc[0], sc[1], 0, sc[0], sc[1], aoR);
-      var aoBase = isDark ? '0,0,0' : '80,70,55';
+      var aoBase = isDark ? '12,22,52' : '20,43,111';
       aoGrad.addColorStop(0, 'rgba(' + aoBase + ',0.45)');
       aoGrad.addColorStop(0.25, 'rgba(' + aoBase + ',0.2)');
       aoGrad.addColorStop(0.5, 'rgba(' + aoBase + ',0.05)');

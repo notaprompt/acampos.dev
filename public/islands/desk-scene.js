@@ -28,7 +28,12 @@
   var liveKick = false;
   var kickHold = 0;
   var freqBuf = null;
+  var waveBuf = null;
   var sBass = 0, sMid = 0, sHigh = 0, prevBass = 0, sLoud = 0;
+  var sRms = 0, sVocal = 0, prevVocal = 0, sTotal = 0;
+  var flashEnergy = 0, reverseTimer = 0;
+  var chaseX = 0, chaseY = 0, steerAngle = 0;
+  var lastFrameTs = 0, lastDrawTs = 0, furnitureAccum = 0, rafId = null;
 
   var hallZ = 0;
   var visTime = 0;
@@ -598,19 +603,19 @@
         // Full-screen 120x46 pure-integer reactive infinite-hall tunnel on native clay paper
         const vx0 = sx0 + 1, vy0 = sy0 + 6, vw = sw0 - 2, vh = sh0 - 7;
         const vx1 = vx0 + vw - 1, vy1 = vy0 + vh - 1;
-        const vcx = vx0 + vw / 2 + bendX1 * 5;
-        const vcy = vy0 + vh / 2 + bendY1 * 2.2;
+        const vcx = vx0 + vw / 2 + chaseX * vw * 0.14 + bendX1 * 6.5;
+        const vcy = vy0 + vh / 2 + chaseY * vh * 0.12 + bendY1 * 3.0;
         const ivcx = Math.round(vcx), ivcy = Math.round(vcy);
         // 4 dotted perspective corridor rails radiating from vanishing point to viewport corners
         drawClippedLine(ivcx, ivcy, vx0, vy0, vx0, vy0, vx1, vy1, C_INK, 3);
         drawClippedLine(ivcx, ivcy, vx1, vy0, vx0, vy0, vx1, vy1, C_INK, 3);
         drawClippedLine(ivcx, ivcy, vx1, vy1, vx0, vy0, vx1, vy1, C_INK, 3);
         drawClippedLine(ivcx, ivcy, vx0, vy1, vx0, vy0, vx1, vy1, C_INK, 3);
-        // 18 sweeping S-bend warped quads matched to music-panel.js choreography
-        const sweepPos = (visTime * 0.35) % 1;
+        // 18 sweeping S-bend warped quads driven by per-bin FFT + RMS loudness + hits
+        const sweepPos = (visTime * 0.35 + sBass * 0.25) % 1;
         const rectCount = 18;
         for (let ri = 0; ri < rectCount; ri++) {
-          const zRaw = ((ri / rectCount) + hallZ) % 1;
+          const zRaw = (((ri / rectCount) + hallZ) % 1 + 1) % 1;
           const z = Math.pow(zRaw, 2.2);
           if (z < 0.04) continue;
           const b1 = Math.sin(z * Math.PI * 1.2);
@@ -618,18 +623,20 @@
           const rw = (vw + 8) * z;
           const rh = (vh + 6) * z;
           const p = z * z;
-          const rcx = vcx + (vx0 + vw / 2 - vcx) * p + (bendX1 * b1 + bendX2 * b2s) * 14;
-          const rcy = vcy + (vy0 + vh / 2 - vcy) * p + (bendY1 * b1 + bendY2 * b2s) * 5.2;
+          const rcx = vcx + (vx0 + vw / 2 - vcx) * p + (bendX1 * b1 + bendX2 * b2s) * 18;
+          const rcy = vcy + (vy0 + vh / 2 - vcy) * p + (bendY1 * b1 + bendY2 * b2s) * 6.8;
           const rx0 = Math.round(rcx - rw / 2);
           const ry0 = Math.round(rcy - rh / 2);
           const rx1 = Math.round(rcx + rw / 2);
           const ry1 = Math.round(rcy + rh / 2);
-          const beat = playing ? (hasLiveFft ? Math.min(1, sMid * 1.45) : (Math.sin(visTime * 1.5 + z * 5.0) * 0.5 + 0.5)) : 0;
-          const warp = Math.round(beat * z * 1.5 + (kick ? z * 1.1 : 0));
+          const fv = (playing && hasLiveFft && freqBuf)
+            ? (freqBuf[Math.floor(z * freqBuf.length) % freqBuf.length] / 255)
+            : (playing ? (Math.sin(visTime * 1.5 + z * 5.0) * 0.5 + 0.5) * 0.45 : 0);
+          const warp = Math.round(fv * z * 4.2 + flashEnergy * z * 2.0);
           const w65 = Math.round(warp * 0.65);
           let sweepDist = Math.abs(zRaw - sweepPos);
           if (sweepDist > 0.5) sweepDist = 1 - sweepDist;
-          const col = (z >= 0.58 || (playing && sweepDist < 0.09)) ? C_SPOT : C_INK;
+          const col = (z >= 0.58 || (playing && (sweepDist < 0.095 || (flashEnergy > 0.25 && z > 0.34)))) ? C_SPOT : C_INK;
           const qx0 = rx0 - warp, qy0 = ry0 - warp;
           const qx1 = rx1 + warp, qy1 = ry0 - w65;
           const qx2 = rx1 + w65,  qy2 = ry1 + warp;
@@ -638,7 +645,7 @@
           drawClippedLine(qx1, qy1, qx2, qy2, vx0, vy0, vx1, vy1, col, 0);
           drawClippedLine(qx2, qy2, qx3, qy3, vx0, vy0, vx1, vy1, col, 0);
           drawClippedLine(qx3, qy3, qx0, qy0, vx0, vy0, vx1, vy1, col, 0);
-          if (kick && z >= 0.72) {
+          if ((liveKick || flashEnergy > 0.38) && z >= 0.68) {
             drawClippedRect(rx0 + 1, ry0 + 1, rx1 - 1, ry1 - 1, vx0, vy0, vx1, vy1, col);
           }
         }
@@ -906,12 +913,24 @@
   var frame = 0;
   var iv = null;
 
-  function step() {
-    frame++;
+  function loop(ts) {
+    rafId = requestAnimationFrame(loop);
+    if (!lastFrameTs) {
+      lastFrameTs = ts;
+      lastDrawTs = ts;
+    }
+    var rawDtMs = ts - lastFrameTs;
+    lastFrameTs = ts;
+    var dt = Math.min(2.0, Math.max(0.5, rawDtMs / 16.667));
+
     var audioEl = document.getElementById('music-player-audio');
     var nowPlaying = !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0);
     if (nowPlaying !== playing) syncAudioCaption({ playing: nowPlaying, track: window.__mpCurrentTrack });
     playing = nowPlaying;
+
+    // Save battery when paused: redraw at ~15fps while idle, full 60fps while music plays
+    if (!playing && (ts - lastDrawTs) < 66) return;
+    lastDrawTs = ts;
 
     var analyser = window.__musicPlayerAnalyser;
     var prof = (window.__mpCurrentTrack && window.__mpCurrentTrack.profile) || {
@@ -922,65 +941,119 @@
       hasLiveFft = true;
       var len = analyser.frequencyBinCount;
       if (!freqBuf || freqBuf.length !== len) freqBuf = new Uint8Array(len);
+      if (!waveBuf || waveBuf.length !== len) waveBuf = new Uint8Array(len);
       analyser.getByteFrequencyData(freqBuf);
+      analyser.getByteTimeDomainData(waveBuf);
 
-      var third = Math.max(1, Math.floor(len / 3));
-      var bass = 0, mid = 0, high = 0;
+      // True RMS loudness from time-domain waveform
+      var rmsSq = 0;
+      for (var w = 0; w < len; w++) {
+        var ws = (waveBuf[w] - 128) / 128;
+        rmsSq += ws * ws;
+      }
+      var rms = Math.sqrt(rmsSq / Math.max(1, len));
+      sRms = sRms * 0.75 + rms * 0.25;
+      var loudness = Math.min(1, sRms * 3.0);
+      var isSilent = sRms < 0.02;
+
+      var bassEnd = Math.max(1, Math.floor(len * 0.15));
+      var midEnd = Math.max(bassEnd + 1, Math.floor(len * 0.55));
+      var vocStart = Math.floor(len * 0.10);
+      var vocEnd = Math.max(vocStart + 1, Math.floor(len * 0.40));
+      var bass = 0, mid = 0, high = 0, vocal = 0, total = 0;
       for (var i = 0; i < len; i++) {
         var v = freqBuf[i] / 255;
-        if (i < third) bass += v;
-        else if (i < third * 2) mid += v;
+        total += v;
+        if (i < bassEnd) bass += v;
+        else if (i < midEnd) mid += v;
         else high += v;
+        if (i >= vocStart && i < vocEnd) vocal += v;
       }
-      bass /= third;
-      mid /= third;
-      high /= Math.max(1, len - third * 2);
+      bass /= bassEnd;
+      mid /= Math.max(1, midEnd - bassEnd);
+      high /= Math.max(1, len - midEnd);
+      vocal /= Math.max(1, vocEnd - vocStart);
+      total /= Math.max(1, len);
 
       sBass = sBass * 0.65 + bass * 0.35;
       sMid = sMid * 0.68 + mid * 0.32;
       sHigh = sHigh * 0.72 + high * 0.28;
-      sLoud = (sBass * 0.55 + sMid * 0.3 + sHigh * 0.15);
+      sVocal = sVocal * 0.8 + vocal * 0.2;
+      sTotal = sTotal * 0.72 + total * 0.28;
+      sLoud = loudness;
 
       var hit = Math.max(0, sBass - prevBass);
       prevBass = sBass;
+      var vocalDelta = vocal - prevVocal;
+      prevVocal = sVocal;
 
-      if (hit > prof.hitThresh || sBass > 0.56) {
-        kickHold = 3;
+      var hitThresh = prof.hitThresh || 0.04;
+      if (hit > hitThresh * 1.2 || sBass > 0.58) {
+        kickHold = 5;
+        flashEnergy = Math.min(1, flashEnergy + hit * 3.6);
+        bendAngle1 += (Math.random() - 0.5) * 1.5;
+        bendAngle2 += (Math.random() - 0.5) * 1.2;
       } else if (kickHold > 0) {
         kickHold--;
       }
       liveKick = kickHold > 0;
+      flashEnergy *= Math.pow(0.88, dt);
 
-      visTime += 0.048 + sLoud * 0.03;
-      hallZ = (hallZ + 0.006 + sLoud * 0.015 + hit * 0.05) % 1;
+      if (vocalDelta > 0.03) {
+        bendAngle1 += vocalDelta * 3.4;
+        bendAngle2 -= vocalDelta * 2.6;
+      }
 
-      var bendDrive = 0.008 + sMid * 0.024;
-      bendAngle1 += bendDrive;
-      bendAngle2 -= bendDrive * 0.7 + Math.sin(visTime * 0.15) * 0.002;
-      var amp = Math.min(1.4, (0.45 + sLoud * 0.95) * (prof.bendAmp || 1.2));
-      var tx1 = Math.cos(bendAngle1) * amp * 0.62;
-      var ty1 = Math.sin(bendAngle1) * amp * 0.5;
-      var tx2 = Math.cos(bendAngle2) * amp * 0.55;
-      var ty2 = Math.sin(bendAngle2) * amp * 0.4;
-      bendX1 += (tx1 - bendX1) * 0.065;
-      bendY1 += (ty1 - bendY1) * 0.065;
-      bendX2 += (tx2 - bendX2) * 0.05;
-      bendY2 += (ty2 - bendY2) * 0.05;
+      if (hit > Math.max(hitThresh * 1.4, 0.05) && reverseTimer <= 0 && Math.random() < 0.08) {
+        reverseTimer = 24 + Math.floor(Math.random() * 24);
+      }
+      if (reverseTimer > 0) reverseTimer--;
+      var forwardDir = reverseTimer > 0 ? -0.55 : 1;
+
+      var fwdSpeed = isSilent ? 0.0022 : (0.0055 + loudness * 0.032 + hit * 0.16);
+      visTime += (isSilent ? 0.008 : (0.0135 + loudness * 0.02)) * dt;
+      hallZ = ((hallZ + fwdSpeed * forwardDir * dt) % 1 + 1) % 1;
+
+      steerAngle += (0.003 + sMid * 0.008) * dt;
+      var txChase = Math.cos(steerAngle) * (0.12 + sMid * 0.35);
+      var tyChase = Math.sin(steerAngle) * (0.10 + sHigh * 0.25);
+      chaseX += (txChase - chaseX) * Math.min(1, 0.04 * dt);
+      chaseY += (tyChase - chaseY) * Math.min(1, 0.04 * dt);
+
+      var bendDrive = isSilent ? 0.004 : (0.0045 + sVocal * 0.017 + loudness * 0.009);
+      bendAngle1 += bendDrive * dt;
+      bendAngle2 -= (bendDrive * 0.7 + Math.sin(visTime * 0.15) * 0.0025) * dt;
+      var amp = Math.min(1.5, (0.45 + loudness * 0.95) * (prof.bendAmp || 1.2));
+      var tx1 = Math.cos(bendAngle1) * amp * 0.7;
+      var ty1 = Math.sin(bendAngle1) * amp * 0.55;
+      var tx2 = Math.cos(bendAngle2) * amp * 0.62;
+      var ty2 = Math.sin(bendAngle2) * amp * 0.45;
+      var chaseB1 = Math.min(1, 0.045 * dt);
+      var chaseB2 = Math.min(1, 0.035 * dt);
+      bendX1 += (tx1 - bendX1) * chaseB1;
+      bendY1 += (ty1 - bendY1) * chaseB1;
+      bendX2 += (tx2 - bendX2) * chaseB2;
+      bendY2 += (ty2 - bendY2) * chaseB2;
     } else if (playing) {
       hasLiveFft = false;
       liveKick = false;
-      visTime += 0.048;
-      hallZ = (hallZ + 0.01) % 1;
-      bendAngle1 += 0.014;
-      bendAngle2 -= 0.01;
-      bendX1 += (Math.cos(bendAngle1) * 0.58 - bendX1) * 0.055;
-      bendY1 += (Math.sin(bendAngle1) * 0.45 - bendY1) * 0.055;
-      bendX2 += (Math.cos(bendAngle2) * 0.48 - bendX2) * 0.045;
-      bendY2 += (Math.sin(bendAngle2) * 0.36 - bendY2) * 0.045;
+      flashEnergy *= Math.pow(0.88, dt);
+      visTime += 0.016 * dt;
+      hallZ = (hallZ + 0.006 * dt) % 1;
+      bendAngle1 += 0.008 * dt;
+      bendAngle2 -= 0.006 * dt;
+      bendX1 += (Math.cos(bendAngle1) * 0.55 - bendX1) * 0.04;
+      bendY1 += (Math.sin(bendAngle1) * 0.42 - bendY1) * 0.04;
+      bendX2 += (Math.cos(bendAngle2) * 0.45 - bendX2) * 0.03;
+      bendY2 += (Math.sin(bendAngle2) * 0.34 - bendY2) * 0.03;
     } else {
       hasLiveFft = false;
       liveKick = false;
       kickHold = 0;
+      reverseTimer = 0;
+      flashEnergy = 0;
+      chaseX *= 0.9;
+      chaseY *= 0.9;
       visTime += 0.012;
       hallZ = (hallZ + 0.0018) % 1;
       bendAngle1 += 0.004;
@@ -992,7 +1065,11 @@
     }
 
     // Calm desk furniture (printer/steam/Zzz/LEDs) at ~220ms
-    if (frame % 4 === 0) tickCount++;
+    furnitureAccum += rawDtMs;
+    if (furnitureAccum >= 220) {
+      furnitureAccum = furnitureAccum % 220;
+      tickCount++;
+    }
     render();
   }
 
@@ -1000,11 +1077,11 @@
   syncLightsLabel();
   render();
   if (!reducedMotion) {
-    iv = setInterval(step, 55);
+    rafId = requestAnimationFrame(loop);
   }
 
   window.__deskSceneCleanup = function () {
-    if (iv) { clearInterval(iv); iv = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     canvas.removeEventListener('mousemove', onMouseMove);
     canvas.removeEventListener('mouseleave', onMouseLeave);
     canvas.removeEventListener('click', onClick);

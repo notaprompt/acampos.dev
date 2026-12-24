@@ -1,14 +1,7 @@
-// Hybrid Monograph Print Plates — client-side 4x4 Bayer 1-bit dithering & original/print toggle
+// Hybrid Monograph Print Plates — client-side Classic Mac Atkinson 1-bit dithering & original/print toggle
 (function () {
   if (window.__monographPlateWired) return;
   window.__monographPlateWired = true;
-
-  var BAYER_4 = [
-    0, 8, 2, 10,
-    12, 4, 14, 6,
-    3, 11, 1, 9,
-    15, 7, 13, 5,
-  ];
 
   function isDark() {
     return document.documentElement.getAttribute('data-theme') === 'dark';
@@ -37,7 +30,7 @@
     var ch = img.clientHeight || Math.round(cw * (nh / nw));
     var aspect = isCropped && ch > 0 ? cw / ch : nw / nh;
 
-    var tw = Math.min(440, Math.max(260, Math.round(cw * 0.55)));
+    var tw = Math.min(560, Math.max(360, Math.round(cw * 0.85)));
     var th = Math.max(120, Math.round(tw / aspect));
 
     var sx = 0, sy = 0, sw = nw, sh = nh;
@@ -101,22 +94,38 @@
       var out = ctx.createImageData(tw, th);
       var od = out.data;
 
+      // Bill Atkinson 1-bit error diffusion (diffuses 6/8 of error across 6 neighbors)
+      var work = new Float32Array(total);
+      for (var k = 0; k < total; k++) {
+        var n = stretch ? (lum[k] - p4) / span : lum[k] / 255;
+        if (n < 0) n = 0;
+        else if (n > 1) n = 1;
+        work[k] = n;
+      }
+
       for (var y = 0; y < th; y++) {
         var rowOff = y * tw;
-        var bRow = (y & 3) * 4;
         for (var x = 0; x < tw; x++) {
           var idx = rowOff + x;
-          var n = stretch ? (lum[idx] - p4) / span : lum[idx] / 255;
-          if (n < 0) n = 0;
-          else if (n > 1) n = 1;
-          n = Math.pow(n, 0.95);
-          var t = (BAYER_4[bRow + (x & 3)] + 0.5) / 16;
-          var col = n < t ? ink : paper;
+          var oldVal = work[idx];
+          var newVal = oldVal < 0.5 ? 0 : 1;
+          var err = (oldVal - newVal) * 0.125;
+          var col = newVal === 0 ? ink : paper;
           var p = idx * 4;
           od[p] = col[0];
           od[p + 1] = col[1];
           od[p + 2] = col[2];
           od[p + 3] = 255;
+
+          if (x + 1 < tw) work[idx + 1] += err;
+          if (x + 2 < tw) work[idx + 2] += err;
+          if (y + 1 < th) {
+            var nextRow = idx + tw;
+            if (x - 1 >= 0) work[nextRow - 1] += err;
+            work[nextRow] += err;
+            if (x + 1 < tw) work[nextRow + 1] += err;
+          }
+          if (y + 2 < th) work[idx + tw * 2] += err;
         }
       }
 

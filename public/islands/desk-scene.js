@@ -331,7 +331,6 @@
         const hHit = active ? bands.highHit : 0;
         const flash = active ? bands.flash : 0;
         const kick = active && bands.kick;
-        const phase = active ? bands.phase : 0;
         const waveDir = x < 200 ? 1 : -1;
         const wxBase = waveDir > 0 ? x + 30 : x - 3;
 
@@ -346,69 +345,37 @@
         vLine(x + 2, y + 3, y + 100, C_INK);
         vLine(x + 19, y + 3, y + 100, C_INK);
 
-        // Tweeter (driven by high frequencies + treble transients)
-        const twHot = active && (high > 0.24 || hHit > 0.03);
-        bCircleFill(x + 11, y + 13, 3, high > 0.25 ? PAT_DARK_75 : PAT_CHECK_50, twHot ? C_SPOT : sc);
-        px(x + 11, y + 13, twHot ? C_SPOT : C_PAPER);
-        if (active && (high > 0.22 || hHit > 0.025)) {
-          const spOff = Math.round(phase * 3) * waveDir;
-          px(wxBase + spOff, y + 11, C_SPOT);
-          px(wxBase + (spOff === 0 ? waveDir : 0), y + 15, C_INK);
-        }
+        // Tweeter (driven subtly by high frequencies + treble transients)
+        const twHot = active && (high > 0.26 || hHit > 0.035);
+        bCircleFill(x + 11, y + 13, 3, twHot ? PAT_DARK_75 : PAT_CHECK_50, sc);
+        px(x + 11, y + 13, twHot ? C_INK : C_PAPER);
 
-        // Midrange driver (3-stage cone driven by mid/vocal bands)
-        const midPat = mid > 0.42 ? PAT_DARK_75 : mid > 0.22 ? PAT_CHECK_50 : PAT_DOT_25;
-        const midCap = mid > 0.42 ? 3 : 2;
+        // Midrange driver (restrained architectural cone driven by mid/vocal bands)
+        const midPat = mid > 0.44 ? PAT_DARK_75 : mid > 0.22 ? PAT_CHECK_50 : PAT_DOT_25;
+        const midCap = (active && (mid > 0.44 || vocal > 0.38)) ? 3 : 2;
         bCircleFill(x + 11, y + 30, 6, midPat, sc);
         bCircleFill(x + 11, y + 30, midCap, PAT_INK, sc);
-        if (active && vocal > 0.34) {
-          px(x + 11, y + 30, C_SPOT);
-        }
-        if (active && (vocal > 0.30 || mid > 0.36)) {
-          const mwX = wxBase + waveDir;
-          vLine(mwX, y + 28, y + 32, vocal > 0.36 ? C_SPOT : C_INK);
-        }
 
-        // 8-inch Woofer (4-stage continuous excursion driven by bass + kick flash)
-        const bassLvl = active ? Math.min(1, bass * 1.15 + flash * 0.55) : 0;
-        if (!active || bassLvl < 0.18) {
+        // 8-inch Woofer (always r=8; clean C_INK response + single kick arc)
+        const bassLvl = active ? Math.min(1, bass * 1.1 + flash * 0.5) : 0;
+        if (!active || bassLvl < 0.20) {
           bCircleFill(x + 11, y + 54, 8, PAT_CHECK_50, sc);
           bCircleFill(x + 11, y + 54, 3, PAT_PAPER, sc);
-        } else if (bassLvl < 0.38) {
+        } else if (bassLvl < 0.46 && !kick) {
           bCircleFill(x + 11, y + 54, 8, PAT_DARK_75, sc);
           bCircleFill(x + 11, y + 54, 3, PAT_PAPER, sc);
           px(x + 9, y + 52, C_PAPER);
-        } else if (bassLvl < 0.60 && !kick) {
+        } else {
           bCircleFill(x + 11, y + 54, 8, PAT_DARK_75, sc);
           bCircleFill(x + 11, y + 54, 4, PAT_PAPER, sc);
-          bCircleFill(x + 11, y + 54, 1, PAT_INK, C_INK);
-          // Inner acoustic arc
-          vLine(wxBase + waveDir, y + 50, y + 58, C_INK);
-          px(wxBase, y + 49, C_INK);
-          px(wxBase, y + 59, C_INK);
-        } else {
-          // Full kick excursion + 2-tier expanding pixel soundwave arcs
-          bCircleFill(x + 11, y + 54, 9, PAT_INK, C_SPOT);
-          bCircleFill(x + 11, y + 54, 4, PAT_PAPER, sc);
-          bCircleFill(x + 11, y + 54, 1, PAT_SPOT, C_SPOT);
-          const a1X = wxBase + waveDir * 2;
-          vLine(a1X, y + 49, y + 59, C_SPOT);
-          px(a1X - waveDir, y + 48, C_SPOT);
-          px(a1X - waveDir, y + 60, C_SPOT);
-          const travel = Math.round(phase * 4);
-          const a2X = wxBase + waveDir * (5 + travel);
-          vLine(a2X, y + 47, y + 61, C_INK);
-          px(a2X - waveDir, y + 46, C_INK);
-          px(a2X - waveDir, y + 62, C_INK);
+          px(x + 11, y + 54, C_INK);
+          vLine(wxBase + waveDir, y + 51, y + 57, C_INK);
+          px(wxBase, y + 50, C_INK);
+          px(wxBase, y + 58, C_INK);
         }
 
-        // Bass reflex port (pulses on deepest sub-bass)
-        patRect(x + 6, y + 76, 10, 8, sub > 0.28 ? PAT_INK : PAT_DARK_75, sc);
-        if (active && sub > 0.28) {
-          const pOff = (phase > 0.5 ? 1 : 0) * waveDir;
-          px(wxBase + pOff, y + 78, C_INK);
-          px(wxBase + pOff, y + 81, C_INK);
-        }
+        // Bass reflex port (subtle depth pulse on deepest sub-bass)
+        patRect(x + 6, y + 76, 10, 8, (active && sub > 0.30) ? PAT_INK : PAT_DARK_75, sc);
 
         // Isolation spike feet
         vLine(x + 3, y + 104, y + 107, sc);
@@ -765,22 +732,6 @@
             const ix2 = ex + (vcx - ex) * streakLen;
             const iy2 = ey + (vcy - ey) * streakLen;
             drawClippedLine(Math.round(ex), Math.round(ey), Math.round(ix2), Math.round(iy2), vx0, vy0, vx1, vy1, streakCol, 0);
-          }
-        }
-        // 5. Live 1px audio oscilloscope line across the vanishing plane
-        if (playing && hasLiveFft && waveBuf && sLoud > 0.03) {
-          const wAmp = Math.min(7, 2.5 + sLoud * 5 + flashEnergy * 3);
-          const wx0 = vx0 + 4, wx1 = vx1 - 4;
-          const wSpan = wx1 - wx0;
-          let prevWx = wx0;
-          let prevWy = ivcy;
-          for (let wx = wx0; wx <= wx1; wx += 2) {
-            const bi = Math.floor(((wx - wx0) / wSpan) * (waveBuf.length - 1));
-            const norm = (waveBuf[bi] - 128) / 128;
-            const wy = Math.max(vy0 + 1, Math.min(vy1 - 1, Math.round(ivcy + norm * wAmp)));
-            if (wx > wx0) drawClippedLine(prevWx, prevWy, wx, wy, vx0, vy0, vx1, vy1, C_SPOT, 0);
-            prevWx = wx;
-            prevWy = wy;
           }
         }
         // Minimal 5x6 pixel padlock when locked/paused

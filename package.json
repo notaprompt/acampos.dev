@@ -11,7 +11,8 @@
     "test:watch": "node --experimental-strip-types --no-warnings --import ./scripts/register-ts.mjs --test --watch tests/*.test.ts",
     "typecheck": "tsc --noEmit --skipLibCheck --module nodenext --target es2022 --moduleResolution nodenext --strict api/_lib/*.ts api/_routes/*.ts api/_routes/*/*.ts api/*.ts",
     "bulk": "node --experimental-strip-types --no-warnings scripts/bulk-snapshot.mjs",
-    "verify": "npm run typecheck && npm run build && npm test"
+    "verify": "npm run typecheck && npm run build && npm test",
+    "deploy": "npm run verify && npx wrangler pages deploy dist --project-name campos-works --branch main"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.88.0",

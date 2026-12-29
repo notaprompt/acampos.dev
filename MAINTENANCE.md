@@ -6,17 +6,24 @@ unpublished (see "Unpublished pages").
 
 ## Deploying
 
-Pushing to `main` deploys to campos.works through Vercel, usually live within a
-minute. There is no staging step, so verify before pushing:
+Pushing to `main` deploys to campos.works on Cloudflare Pages (`campos-works`)
+via `.github/workflows/deploy.yml`, which runs `npm run verify` before
+uploading `dist/`. There is no staging step, so verify locally before pushing:
 
 ```sh
 npm run verify      # typecheck + build + tests
 ```
 
+For a manual local deploy (if needed):
+
+```sh
+npm run deploy      # verify + wrangler pages deploy dist --project-name campos-works --branch main
+```
+
 Then confirm on the live site, for example:
 
 ```sh
-curl -s "https://campos.works/?v=$(date +%s)" | grep -c "what software can do"
+curl -s "https://campos.works/?v=$(date +%s)" | grep -c "what systems produce"
 ```
 
 **Commits:** public repo. Message is the change only. No Claude co-author line.

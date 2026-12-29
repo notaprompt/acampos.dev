@@ -1,0 +1,401 @@
+---
+---
+
+<figure class="cb-plate" aria-labelledby="cb-plate-caption">
+  <div class="cb-frame">
+    <div class="cb-head">
+      <span class="cb-head-title">FIG. 01 · FAIL-CLOSED EDGE CONTROL LOOP</span>
+      <span class="cb-head-meta">WORKERS + D1 · $0/MO FREE TIER</span>
+    </div>
+
+    <div class="cb-canvas-wrap">
+      <svg
+        class="cb-svg"
+        viewBox="0 0 780 334"
+        role="img"
+        aria-label="Cloud Backoffice architecture diagram showing Cron and Webhook ingress, D1 atomic reservation with two-error circuit breaker, three-layer bounded inference with pre-model safety gate, four-second edge model, post-model grounding validator, static fallback, and delivery failover."
+      >
+        <defs>
+          <pattern id="cb-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="0.85" class="cb-dot" />
+          </pattern>
+          <marker id="cb-arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="cb-arrow-head-ink" />
+          </marker>
+          <marker id="cb-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="cb-arrow-head-accent" />
+          </marker>
+          <marker id="cb-arrow-alive" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="cb-arrow-head-alive" />
+          </marker>
+        </defs>
+
+        <!-- Drafting dot field -->
+        <rect x="0" y="0" width="780" height="334" fill="url(#cb-dots)" />
+
+        <!-- Top feedback loop: Delivery -> D1 Ledger -->
+        <path
+          d="M 704 84 L 704 26 L 248 26 L 248 81"
+          fill="none"
+          class="cb-line-alive"
+          marker-end="url(#cb-arrow-alive)"
+        />
+        <rect x="364" y="16" width="224" height="20" rx="2" class="cb-pill-bg" />
+        <text x="476" y="29.5" text-anchor="middle" class="cb-pill-alive">NON-BOT SIGNALS → NEXT-DAY QUEUE RANK</text>
+
+        <!-- Main horizontal connectors -->
+        <line x1="152" y1="132" x2="173" y2="132" class="cb-line-ink" marker-end="url(#cb-arrow-ink)" />
+        <line x1="320" y1="132" x2="351" y2="132" class="cb-line-ink" marker-end="url(#cb-arrow-ink)" />
+        <line x1="610" y1="132" x2="645" y2="132" class="cb-line-ink" marker-end="url(#cb-arrow-ink)" />
+
+        <!-- Stage 01: Ingress -->
+        <g class="cb-node">
+          <rect x="20" y="84" width="132" height="96" class="cb-box" />
+          <line x1="20" y1="106" x2="152" y2="106" class="cb-box-rule" />
+          <text x="30" y="99" class="cb-tag">01 · INGRESS</text>
+          <text x="30" y="127" class="cb-title">Cron / Webhook</text>
+          <text x="30" y="147" class="cb-sub">ET wall-clock ticks</text>
+          <text x="30" y="163" class="cb-sub">HMAC + keyed SHA-256</text>
+        </g>
+
+        <!-- Stage 02: D1 Ledger -->
+        <g class="cb-node">
+          <rect x="176" y="84" width="144" height="96" class="cb-box" />
+          <line x1="176" y1="106" x2="320" y2="106" class="cb-box-rule" />
+          <text x="186" y="99" class="cb-tag">02 · D1 LEDGER</text>
+          <text x="186" y="127" class="cb-title">Atomic Reserve</text>
+          <text x="186" y="147" class="cb-sub">UPDATE ... CASE lock</text>
+          <text x="186" y="163" class="cb-sub">Live thread check</text>
+        </g>
+
+        <!-- Stage 03: Three-Layer Bounded Inference Enclosure -->
+        <g class="cb-enclosure">
+          <rect x="344" y="56" width="276" height="138" class="cb-group-box" />
+          <rect x="354" y="47" width="188" height="17" class="cb-pill-bg" />
+          <text x="360" y="59" class="cb-group-label">03 · THREE-LAYER BOUNDED WALL</text>
+
+          <!-- L1: Pre-Model Gate -->
+          <rect x="354" y="84" width="78" height="96" class="cb-box-inner" />
+          <text x="393" y="102" text-anchor="middle" class="cb-tag-accent">L1 · 0MS</text>
+          <text x="393" y="124" text-anchor="middle" class="cb-title-sm">Pre-Model</text>
+          <text x="393" y="139" text-anchor="middle" class="cb-title-sm">Gate</text>
+          <text x="393" y="161" text-anchor="middle" class="cb-sub-sm">Safety match</text>
+
+          <!-- L1 -> L2 -->
+          <line x1="432" y1="132" x2="442" y2="132" class="cb-line-ink" marker-end="url(#cb-arrow-ink)" />
+
+          <!-- L2: Bounded Edge LLM -->
+          <rect x="444" y="84" width="80" height="96" class="cb-box-model" />
+          <text x="484" y="102" text-anchor="middle" class="cb-tag">L2 · 4S CAP</text>
+          <text x="484" y="124" text-anchor="middle" class="cb-title-sm">Edge LLM</text>
+          <text x="484" y="144" text-anchor="middle" class="cb-sub-sm">Promise.race</text>
+          <text x="484" y="161" text-anchor="middle" class="cb-sub-sm">Closed JSON</text>
+
+          <!-- L2 -> L3 -->
+          <line x1="524" y1="132" x2="534" y2="132" class="cb-line-ink" marker-end="url(#cb-arrow-ink)" />
+
+          <!-- L3: Post-Model Grounding Guard -->
+          <rect x="536" y="84" width="74" height="96" class="cb-box-inner" />
+          <text x="573" y="102" text-anchor="middle" class="cb-tag-accent">L3 · POST</text>
+          <text x="573" y="124" text-anchor="middle" class="cb-title-sm">Grounding</text>
+          <text x="573" y="139" text-anchor="middle" class="cb-title-sm">Guard</text>
+          <text x="573" y="161" text-anchor="middle" class="cb-sub-sm">Strips extras</text>
+        </g>
+
+        <!-- Stage 04: Delivery -->
+        <g class="cb-node">
+          <rect x="648" y="84" width="112" height="96" class="cb-box" />
+          <line x1="648" y1="106" x2="760" y2="106" class="cb-box-rule" />
+          <text x="658" y="99" class="cb-tag">04 · DELIVERY</text>
+          <text x="658" y="127" class="cb-title">Alert / Voice</text>
+          <text x="658" y="147" class="cb-sub">Primary API</text>
+          <text x="658" y="163" class="cb-sub">3.5s abort cap</text>
+        </g>
+
+        <!-- Fail-closed vertical branches -->
+        <!-- D1 -> Circuit Breaker -->
+        <line x1="248" y1="180" x2="248" y2="243" class="cb-line-accent" marker-end="url(#cb-arrow-accent)" />
+        <rect x="200" y="204" width="96" height="17" rx="2" class="cb-pill-bg" />
+        <text x="248" y="216" text-anchor="middle" class="cb-pill-accent">2 ERRORS / DAY</text>
+
+        <!-- L1 -> 0ms Safety Halt -->
+        <line x1="393" y1="180" x2="393" y2="243" class="cb-line-accent" marker-end="url(#cb-arrow-accent)" />
+        <rect x="355" y="204" width="76" height="17" rx="2" class="cb-pill-bg" />
+        <text x="393" y="216" text-anchor="middle" class="cb-pill-accent">SAFETY HIT</text>
+
+        <!-- L2 -> Static Fallback -->
+        <line x1="484" y1="180" x2="484" y2="243" class="cb-line-accent" marker-end="url(#cb-arrow-accent)" />
+        <rect x="437" y="204" width="94" height="17" rx="2" class="cb-pill-bg" />
+        <text x="484" y="216" text-anchor="middle" class="cb-pill-accent">&gt;4S / BAD JSON</text>
+
+        <!-- Static Fallback merges back into Delivery -->
+        <path
+          d="M 610 279 L 633 279 L 633 154 L 645 154"
+          fill="none"
+          class="cb-line-ink-dashed"
+          marker-end="url(#cb-arrow-ink)"
+        />
+
+        <!-- Delivery -> Channel Failover -->
+        <line x1="704" y1="180" x2="704" y2="243" class="cb-line-accent" marker-end="url(#cb-arrow-accent)" />
+        <rect x="665" y="204" width="78" height="17" rx="2" class="cb-pill-bg" />
+        <text x="704" y="216" text-anchor="middle" class="cb-pill-accent">3.5S STALL</text>
+
+        <!-- Bottom-left legend block -->
+        <g class="cb-legend">
+          <rect x="20" y="246" width="132" height="66" class="cb-legend-box" />
+          <text x="30" y="263" class="cb-tag">SIGNAL KEY</text>
+          <line x1="30" y1="278" x2="50" y2="278" class="cb-line-ink" />
+          <text x="56" y="281.5" class="cb-sub-sm">Bounded path</text>
+          <line x1="30" y1="296" x2="50" y2="296" class="cb-line-accent" />
+          <text x="56" y="299.5" class="cb-sub-sm">Fail-closed exit</text>
+        </g>
+
+        <!-- Fail-closed Box 1: Circuit Breaker -->
+        <g class="cb-fail-node">
+          <rect x="176" y="246" width="144" height="66" class="cb-box-fail" />
+          <text x="186" y="267" class="cb-title-fail">D1 Circuit Breaker</text>
+          <text x="186" y="285" class="cb-sub">Halts rest of day</text>
+          <text x="186" y="300" class="cb-sub">Sends operator alert</text>
+        </g>
+
+        <!-- Fail-closed Box 2: 0ms Safety Halt -->
+        <g class="cb-fail-node">
+          <rect x="344" y="246" width="112" height="66" class="cb-box-fail-solid" />
+          <text x="354" y="267" class="cb-title-fail">0ms Safety Halt</text>
+          <text x="354" y="285" class="cb-sub">Immediate alert</text>
+          <text x="354" y="300" class="cb-sub">Skips LLM</text>
+        </g>
+
+        <!-- Fail-closed Box 3: Static Fallback -->
+        <g class="cb-fail-node">
+          <rect x="470" y="246" width="140" height="66" class="cb-box-fail" />
+          <text x="480" y="267" class="cb-title-fail">Static Fallback</text>
+          <text x="480" y="285" class="cb-sub">Deterministic fields</text>
+          <text x="480" y="300" class="cb-sub">Continues to delivery</text>
+        </g>
+
+        <!-- Fail-closed Box 4: Channel Failover -->
+        <g class="cb-fail-node">
+          <rect x="648" y="246" width="112" height="66" class="cb-box-fail" />
+          <text x="658" y="267" class="cb-title-fail">Failover Path</text>
+          <text x="658" y="285" class="cb-sub">Raw-MIME OAuth</text>
+          <text x="658" y="300" class="cb-sub">DTMF keypad</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption id="cb-plate-caption" class="cb-caption">
+    Every model call sits inside deterministic walls. Safety matches exit at 0ms, slow or malformed inference drops to a static template, and repeated upstream errors trip a daily D1 halt.
+  </figcaption>
+</figure>
+
+<style>
+  .cb-plate {
+    margin: 2rem 0 2.25rem;
+  }
+
+  .cb-frame {
+    border: 1px solid var(--glow);
+    background: var(--void);
+    overflow: hidden;
+  }
+
+  .cb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--sheet-banner-bg);
+    color: var(--sheet-banner-fg);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .cb-head-meta {
+    opacity: 0.82;
+    font-weight: 500;
+  }
+
+  .cb-canvas-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cb-svg {
+    display: block;
+    width: 100%;
+    min-width: 620px;
+    height: auto;
+    font-family: var(--mono);
+  }
+
+  .cb-dot {
+    fill: var(--glow-line);
+  }
+
+  .cb-box {
+    fill: var(--void);
+    stroke: var(--glow);
+    stroke-width: 1.25;
+  }
+
+  .cb-box-rule {
+    stroke: var(--glow-line);
+    stroke-width: 1;
+  }
+
+  .cb-group-box {
+    fill: var(--glow-trace);
+    stroke: var(--glow);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .cb-box-inner {
+    fill: var(--void);
+    stroke: var(--glow);
+    stroke-width: 1.15;
+  }
+
+  .cb-box-model {
+    fill: var(--depth-1);
+    stroke: var(--glow-hot);
+    stroke-width: 1.5;
+  }
+
+  .cb-box-fail {
+    fill: var(--void);
+    stroke: var(--gold-accent);
+    stroke-width: 1.15;
+    stroke-dasharray: 4 3;
+  }
+
+  .cb-box-fail-solid {
+    fill: var(--depth-1);
+    stroke: var(--gold-accent);
+    stroke-width: 1.4;
+  }
+
+  .cb-legend-box {
+    fill: var(--void);
+    stroke: var(--glow-line);
+    stroke-width: 1;
+  }
+
+  .cb-pill-bg {
+    fill: var(--void);
+  }
+
+  .cb-line-ink {
+    stroke: var(--glow);
+    stroke-width: 1.35;
+  }
+
+  .cb-line-ink-dashed {
+    stroke: var(--glow);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+
+  .cb-line-accent {
+    stroke: var(--gold-accent);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 3;
+  }
+
+  .cb-line-alive {
+    stroke: var(--alive);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 3;
+  }
+
+  .cb-arrow-head-ink {
+    fill: var(--glow);
+  }
+
+  .cb-arrow-head-accent {
+    fill: var(--gold-accent);
+  }
+
+  .cb-arrow-head-alive {
+    fill: var(--alive);
+  }
+
+  .cb-tag {
+    fill: var(--white-60);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .cb-tag-accent {
+    fill: var(--gold-accent);
+    font-size: 8.2px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .cb-group-label {
+    fill: var(--glow-hot);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .cb-title {
+    fill: var(--glow-hot);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .cb-title-sm {
+    fill: var(--glow-hot);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .cb-title-fail {
+    fill: var(--gold-accent);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .cb-sub {
+    fill: var(--white-60);
+    font-size: 9.2px;
+  }
+
+  .cb-sub-sm {
+    fill: var(--white-60);
+    font-size: 8.6px;
+  }
+
+  .cb-pill-accent {
+    fill: var(--gold-accent);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .cb-pill-alive {
+    fill: var(--alive);
+    font-size: 8.2px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .cb-caption {
+    margin-top: 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--white-60);
+  }
+</style>

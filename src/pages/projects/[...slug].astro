@@ -1,6 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import MonographPlate from '../../components/MonographPlate.astro';
+import CloudBackofficeDiagram from '../../components/CloudBackofficeDiagram.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -76,6 +77,8 @@ const updatedLabel = formatUpdated(entry.data.updated);
         {download && <a href={download}>Download</a>}
       </div>
     </header>
+
+    {entry.slug === 'cloud-backoffice' && <CloudBackofficeDiagram />}
 
     <div class="project-content">
       <Content />

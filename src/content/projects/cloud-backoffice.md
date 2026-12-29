@@ -13,27 +13,6 @@ My first automated operating loop ran on a MacBook. Closing the lid broke everyt
 
 The result is a pair of Cloudflare Workers backed by D1 (SQLite at the edge), Workers AI, and two cron schedules. Treated as a working reference architecture, it shows how thin a cloud-native operating backbone can get once fixed server costs drop out of the equation.
 
-```text
-Cron / Webhook (HMAC + keyed SHA-256)
-  │
-  ▼
-D1 Atomic Reserve (UPDATE ... CASE · 2-error halt · thread check)
-  │
-  ▼
-Layer 1 · Pre-Model Gate ──(0ms safety hit)──▶ Halt & alert
-  │
-  ▼
-Layer 2 · Bounded Model (4s Promise.race · closed JSON schema)
-  │                         │
-  │                    (timeout / invalid JSON)
-  ▼                         ▼
-Layer 3 · Grounding Guard  Deterministic Fallback
-  │ (strips invented parts) │
-  └────────────┬────────────┘
-               ▼
-Delivery ──(3.5s stall)──▶ Raw-MIME OAuth / DTMF keypad
-```
-
 ## Operating invariants over glue code
 
 Every design decision came from an operational failure that breaks trust in real customer workflows:

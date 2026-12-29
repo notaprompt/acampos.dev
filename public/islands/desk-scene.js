@@ -17,7 +17,7 @@
   var imgData = ctx.createImageData(W, H);
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var initThemeAttr = document.documentElement.getAttribute('data-theme');
+  var initThemeAttr = document.documentElement.getAttribute('data-theme') || 'light';
   var currentTheme = initThemeAttr === 'light' ? 'stock-clay' : initThemeAttr === 'dark' ? 'mono-lapis' : 'legacy-obsidian';
   var ledsMinimal = true;
   var STAMP_MODES = ['riso'];
@@ -49,8 +49,13 @@
   var nextBtn = document.getElementById('ds-next-btn');
   var trackTitleEl = document.getElementById('ds-track-title');
   var trackArtistEl = document.getElementById('ds-track-artist');
+  var scrubEl = document.getElementById('ds-scrub');
+  var scrubFillEl = document.getElementById('ds-scrub-fill');
+  var scrubHeadEl = document.getElementById('ds-scrub-head');
+  var timeEl = document.getElementById('ds-time');
   var roomHintEl = document.getElementById('ds-room-hint');
   var lightsBtn = document.getElementById('ds-lights-btn');
+  var isScrubbing = false;
 
   var HOTSPOT_HINTS = {
     lamp: 'lamp → lights',
@@ -90,12 +95,92 @@
   window.__setDeskSceneTheme = setSceneTheme;
 
   function toggleLights() {
-    var cur = document.documentElement.getAttribute('data-theme') || 'legacy';
-    var next = cur === 'legacy' ? 'light' : cur === 'light' ? 'dark' : 'legacy';
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = cur === 'light' ? 'dark' : cur === 'dark' ? 'legacy' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('campos-theme', next); } catch (err) {}
     setSceneTheme(next);
     if (window.__setAsciiTheme) window.__setAsciiTheme(next === 'light' ? 0.0 : 1.0);
+  }
+
+  function formatTrackTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    var total = Math.floor(sec);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function syncTrackProgress(overrideFrac) {
+    var audioEl = document.getElementById('music-player-audio');
+    var dur = audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    var cur = audioEl && Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
+    var frac = typeof overrideFrac === 'number'
+      ? Math.min(1, Math.max(0, overrideFrac))
+      : (dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0);
+    var pct = (frac * 100).toFixed(2) + '%';
+    if (scrubFillEl) scrubFillEl.style.width = pct;
+    if (scrubHeadEl) scrubHeadEl.style.left = pct;
+    if (scrubEl) scrubEl.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+    if (timeEl) {
+      var shownCur = typeof overrideFrac === 'number' && dur > 0 ? frac * dur : cur;
+      timeEl.textContent = dur > 0
+        ? formatTrackTime(shownCur) + ' / ' + formatTrackTime(dur)
+        : formatTrackTime(shownCur);
+    }
+  }
+
+  function seekToClientX(clientX, commit) {
+    if (!scrubEl) return;
+    var rect = scrubEl.getBoundingClientRect();
+    if (!rect.width) return;
+    var frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    syncTrackProgress(frac);
+    if (commit) {
+      var audioEl = document.getElementById('music-player-audio');
+      if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = frac * audioEl.duration;
+      }
+    }
+  }
+
+  function onScrubDown(e) {
+    if (!scrubEl) return;
+    isScrubbing = true;
+    scrubEl.classList.add('is-scrubbing');
+    try { scrubEl.setPointerCapture(e.pointerId); } catch (err) {}
+    seekToClientX(e.clientX, true);
+  }
+
+  function onScrubMove(e) {
+    if (!isScrubbing) return;
+    seekToClientX(e.clientX, true);
+  }
+
+  function onScrubUp(e) {
+    if (!isScrubbing || !scrubEl) return;
+    isScrubbing = false;
+    scrubEl.classList.remove('is-scrubbing');
+    try { scrubEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    seekToClientX(e.clientX, true);
+  }
+
+  function onScrubKey(e) {
+    var audioEl = document.getElementById('music-player-audio');
+    if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 5);
+      syncTrackProgress();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      audioEl.currentTime = Math.max(0, audioEl.currentTime - 5);
+      syncTrackProgress();
+    }
+  }
+
+  function onAudioProgressEvent() {
+    if (!isScrubbing) syncTrackProgress();
   }
 
   function syncAudioCaption(detail) {
@@ -117,12 +202,31 @@
     if (playText) {
       playText.textContent = isOn ? 'pause' : 'play';
     }
+    syncTrackProgress();
   }
 
   function onMusicState(e) {
     syncAudioCaption(e && e.detail);
   }
   window.addEventListener('campos-music-state', onMusicState);
+
+  var boundAudioEl = document.getElementById('music-player-audio');
+  if (boundAudioEl) {
+    boundAudioEl.addEventListener('timeupdate', onAudioProgressEvent);
+    boundAudioEl.addEventListener('loadedmetadata', onAudioProgressEvent);
+    boundAudioEl.addEventListener('durationchange', onAudioProgressEvent);
+    boundAudioEl.addEventListener('seeked', onAudioProgressEvent);
+    boundAudioEl.addEventListener('play', onAudioProgressEvent);
+    boundAudioEl.addEventListener('pause', onAudioProgressEvent);
+    boundAudioEl.addEventListener('ended', onAudioProgressEvent);
+  }
+  if (scrubEl) {
+    scrubEl.addEventListener('pointerdown', onScrubDown);
+    scrubEl.addEventListener('pointermove', onScrubMove);
+    scrubEl.addEventListener('pointerup', onScrubUp);
+    scrubEl.addEventListener('pointercancel', onScrubUp);
+    scrubEl.addEventListener('keydown', onScrubKey);
+  }
 
   function onPlayClick() {
     if (typeof window.__mpTogglePlay === 'function') window.__mpTogglePlay();
@@ -894,7 +998,7 @@
       function flush() {
         const dark = isDarkGround();
         const legacy = isLegacy();
-        const bgRgb = legacy ? [12, 11, 10] : dark ? [25, 44, 92] : [221, 212, 198];
+        const bgRgb = legacy ? [12, 11, 10] : dark ? [25, 44, 92] : [236, 234, 226];
         const inkRgb = legacy ? [221, 211, 194] : dark ? [235, 231, 218] : [20, 43, 111];
         const spotRgb = legacy ? [196, 69, 77] : dark ? [221, 230, 168] : [201, 48, 28];
         const stampRgb = getStampRgb(inkRgb);
@@ -1214,6 +1318,22 @@
     if (playBtn) playBtn.removeEventListener('click', onPlayClick);
     if (nextBtn) nextBtn.removeEventListener('click', onNextClick);
     if (lightsBtn) lightsBtn.removeEventListener('click', toggleLights);
+    if (scrubEl) {
+      scrubEl.removeEventListener('pointerdown', onScrubDown);
+      scrubEl.removeEventListener('pointermove', onScrubMove);
+      scrubEl.removeEventListener('pointerup', onScrubUp);
+      scrubEl.removeEventListener('pointercancel', onScrubUp);
+      scrubEl.removeEventListener('keydown', onScrubKey);
+    }
+    if (boundAudioEl) {
+      boundAudioEl.removeEventListener('timeupdate', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('loadedmetadata', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('durationchange', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('seeked', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('play', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('pause', onAudioProgressEvent);
+      boundAudioEl.removeEventListener('ended', onAudioProgressEvent);
+    }
     window.removeEventListener('campos-music-state', onMusicState);
   };
 })();

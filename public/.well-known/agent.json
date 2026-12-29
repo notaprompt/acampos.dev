@@ -4,7 +4,7 @@
   "handle": "alexcampos",
   "type": "person",
   "url": "https://campos.works",
-  "description": "Builds software, works in operations, and writes about the systems people depend on. Research interests include compute economics, ownership, and individual agency. Background includes six years in regulated finance.",
+  "description": "Works in regulated financial operations and builds checking and boundary tools around language models. Focuses on inspectable permissions, evaluation workbenches, and keeping records of what broke.",
   "contact": {
     "email": "alex@campos.works"
   },
@@ -28,8 +28,26 @@
     {
       "name": "ForgeFrame",
       "url": "https://campos.works/projects/forgeframe",
-      "description": "Open-source agent memory over MCP, using SQLite and FTS5. Supports retrieval, use-based strengthening, decay, and protected principles.",
+      "description": "Localhost PII/secret scrubbing proxy, disk provenance ledger, unpaid-pilot brief redaction, and 11-harness SQLite/FTS5 memory exporter over MCP.",
       "status": "active"
+    },
+    {
+      "name": "Cloud Backoffice",
+      "url": "https://campos.works/projects/cloud-backoffice",
+      "description": "A $0/mo Cloudflare Worker and D1 reference architecture for cloud-native small-business operations with atomic send reservations, daily error circuit breakers, and bounded edge inference.",
+      "status": "active"
+    },
+    {
+      "name": "Assay",
+      "url": "https://campos.works/projects/assay",
+      "description": "Local TypeScript evaluation workbench separating reference foils from shipped rubric criteria at compile time and gating workbook export on weighted pass-rate math.",
+      "status": "shipped"
+    },
+    {
+      "name": "Slop Cop",
+      "url": "https://campos.works/projects/slop-cop",
+      "description": "Local two-pass prose checking script combining phrase linting with sequential 4-bit Qwen3.5-9B and Gemma 4 E4B scoring before publishing.",
+      "status": "shipped"
     },
     {
       "name": "CREATURE",
@@ -75,5 +93,5 @@
     "server_package": "@forgeframe/server",
     "install": "npx @forgeframe/server"
   },
-  "updated": "2026-12-08"
+  "updated": "2026-12-29"
 }

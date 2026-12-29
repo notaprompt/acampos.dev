@@ -58,9 +58,15 @@ Because coding harnesses fragment context across separate vendors and unpaid pil
 - **Two-stage NREM/REM offline consolidation (`dream-nrem.ts`, `dream-rem.ts`, `dream-seeding.ts`, `dream-curriculum.ts`):** Sleep pressure (`>= 20`) triggers NREM Hebbian decay, cluster scanning, deduplication proposals, and valence backfill. Deeper sleep pressure (`>= 50`) runs REM anti-Hebbian recombination across disconnected graph clusters while excluding self-generated and constitutional memories, then emits grounded preference pairs for local LoRA tuning. Empirical replay results and 48-hour correction logs live in [notaprompt/creature-dreams](https://github.com/notaprompt/creature-dreams).
 - **Epistemic drift, bounded construal, and contradictions (`drift.ts`, `construal-radius.ts`, `contradictions.ts`):** Measures cluster shift across time windows, expands recall neighborhoods with a Castanheira et al. (2026) / Ho et al. (2022) bounded-radius operator, and flags conflicting principle records without auto-resolving tensions unreviewed.
 
+## What broke and what is actually enforced
+
+- **Unpaid pilot logging.** Third-party pilot harnesses run under unpaid terms that log outbound prompts. The exporter treats those targets as unpaid pilots by default, drops `local-only` notes from generated briefs, and redacts `sensitive` entries unless you explicitly pass `--paid-api`.
+- **A template bug before the drift runs.** Pre-flight testing on Qwen-3 caught an empty `<think>` tag bug in the Jinja template that quietly dragged Assistant Axis scores down by nearly four points before I patched it.
+- **Enforced vs. warning-only today.** The local proxy scrubs prompts, logs hashes to disk, and rehydrates replies before anything leaves the machine. Inside the MCP server itself, `sovereigntyCheck` is still a Wave 1 log-only stub: it prints structured warnings when non-public memories head toward a frontier model while returning `allowed: true` until Wave 2 runtime blocking is wired in.
+
 ***
 
-**Updated December 9, 2026.**
+**Updated December 29, 2026.**
 
 - **What changed:** Moved from building local SQLite storage alone to shipping two-stage NREM/REM anti-collapse consolidation, an 11-harness sovereign exporter across Hermes/OpenCode/OpenClaw/Amp/fx/Pi/omp/Claude/Codex/Gemini/Cursor, and auditing persistent cross-chat drift in the pre-registered [Assistant Axis drift lab](/research/assistant-axis-drift), [14-page PDF](/papers/assistant-axis-drift.pdf), and [Zenodo archive (`10.5281/zenodo.25067068`)](https://doi.org/10.5281/zenodo.25067068).
 - **What I found:** Cross-chat memory and model rollouts coincided with `-7.21` (OpenAI) and `-9.26` (Claude) Turn-0 persona residuals, Turns 0–2 predicted late severe collapse at `AUC = 0.876`, static Activation Capping still leaked negative slope across all 18 drift trajectories, and late-2026 `Qwen3.8-27B` still collapsed on 100% of therapy and recursive scripts.

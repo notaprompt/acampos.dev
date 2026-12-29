@@ -45,14 +45,14 @@
   --body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 }
 
-/* ── Light (Day) Mode — Clay + lapis cardstock ───────────────── */
+/* ── Light (Day) Mode — Crisp archival paper + lapis ink ───── */
 
 [data-theme="light"] {
-  --void: #DDD4C6;
-  --depth-1: #D2C8B8;
-  --depth-2: #C7BCA9;
-  --depth-3: #BBB09C;
-  --depth-4: #AEA28E;
+  --void: #ECEAE2;
+  --depth-1: #E3E0D6;
+  --depth-2: #D8D4C8;
+  --depth-3: #CCC8BA;
+  --depth-4: #BFBBA9;
 
   --glow: #142B6F;
   --glow-hot: #0E2159;
@@ -66,17 +66,17 @@
   --white-60: #465785;
   --white-45: #5E6D96;
   --white-30: #7A86A8;
-  --white-20: #A5A19A;
-  --white-15: #B8B0A2;
-  --white-08: #C8BFAF;
-  --white-04: #D4CBBD;
+  --white-20: #A5A49D;
+  --white-15: #C8C4B6;
+  --white-08: #D8D5C9;
+  --white-04: #E5E2D8;
 
   --gold-accent: #C9301C;
   --maroon-accent: #C9301C;
   --blue-accent: #142B6F;
   --meta-ink: var(--white-60);
   --sheet-banner-bg: #142B6F;
-  --sheet-banner-fg: #DDD4C6;
+  --sheet-banner-fg: #ECEAE2;
   --spot-wash-top: rgba(255, 250, 240, 0.42);
   --spot-shade-bot: rgba(20, 43, 111, 0.09);
   --spot-rim-top: rgba(201, 48, 28, 0.28);

@@ -7,11 +7,12 @@ const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.da
 const allMicro = (await getCollection('micro'))
   .filter((entry) => !entry.data.hidden)
   .sort((a, b) => a.data.order - b.data.order);
-const flagshipSlugs = new Set(['forgeframe', 'reframed']);
+const flagshipSlugs = new Set(['forgeframe', 'cloud-backoffice', 'reframed']);
 const projects = all.filter((project) => flagshipSlugs.has(project.slug));
 const assayEntry = allMicro.find((entry) => entry.slug === 'assay');
+const slopEntry = allMicro.find((entry) => entry.slug === 'slop-cop');
 const earlier = all.filter((project) => !flagshipSlugs.has(project.slug));
-const micro = allMicro.filter((entry) => entry.slug !== 'assay');
+const micro = allMicro.filter((entry) => entry.slug !== 'assay' && entry.slug !== 'slop-cop');
 
 const statusText = {
   active: 'In development',
@@ -21,38 +22,130 @@ const statusText = {
   concept: 'Concept',
 };
 
+const forgeframeProject = projects.find((p) => p.slug === 'forgeframe');
+const backofficeProject = projects.find((p) => p.slug === 'cloud-backoffice');
+const reframedProject = projects.find((p) => p.slug === 'reframed');
+
+type FeaturedCard = {
+  slug: string;
+  title: string;
+  tagline: string;
+  status: keyof typeof statusText;
+  repo?: string;
+  demo?: string;
+  notes?: boolean;
+};
+
+const featuredCards: FeaturedCard[] = [
+  ...(forgeframeProject ? [{ slug: forgeframeProject.slug, title: forgeframeProject.data.title, tagline: forgeframeProject.data.tagline, status: forgeframeProject.data.status, repo: forgeframeProject.data.repo, demo: forgeframeProject.data.demo }] : []),
+  ...(backofficeProject ? [{ slug: backofficeProject.slug, title: backofficeProject.data.title, tagline: backofficeProject.data.tagline, status: backofficeProject.data.status, notes: true }] : []),
+  ...(assayEntry ? [{ slug: assayEntry.slug, title: assayEntry.data.title, tagline: assayEntry.data.tagline, status: assayEntry.data.status, repo: assayEntry.data.repo, notes: true }] : []),
+  ...(slopEntry ? [{ slug: slopEntry.slug, title: slopEntry.data.title, tagline: slopEntry.data.tagline, status: slopEntry.data.status, repo: slopEntry.data.repo, notes: true }] : []),
+  ...(reframedProject ? [{ slug: reframedProject.slug, title: reframedProject.data.title, tagline: reframedProject.data.tagline, status: reframedProject.data.status, repo: reframedProject.data.repo, demo: reframedProject.data.demo }] : []),
+];
+
 const lineage = [
   { attempt: 'TRIM', question: 'How does recursive self-modeling form and shift a person’s identity over time?' },
   { attempt: 'Guardian', href: '/projects/guardian', question: 'Can a local workspace hold context across sessions and make a model’s reframing visible?' },
   { attempt: 'ForgeFrame', href: '/projects/forgeframe', question: 'Can one person own the memory, sensitivity rules, and data boundary that their agents run on?' },
+  { attempt: 'Cloud Backoffice', href: '/projects/cloud-backoffice', question: 'Can an unattended $0/mo Cloudflare Worker and D1 loop hold circuit breakers, atomic retries, and bounded edge inference?' },
+  { attempt: 'Assay', href: '/projects/assay', question: 'Can the TypeScript compiler block LLM-generated text from entering shipped evaluation rubrics?' },
+  { attempt: 'Slop Cop', href: '/projects/slop-cop', question: 'Can a dual-family local MLX pass catch synthetic cadence before any page or preprint ships?' },
   { attempt: 'Reframed', href: '/projects/reframed', question: 'Can a model sharpen someone’s writing without changing what they actually meant or did?' },
+  { attempt: 'DEUCE', href: '/projects/deuce', question: 'Can cryptographic pre-commitment keep a forecast ledger honest when backtests turn negative?' },
   { attempt: 'CREATURE', href: '/projects/creature', question: 'Can local agents consolidate notes offline and handle background work behind explicit approval gates?' },
-  { attempt: 'Mirror', href: '/creature', question: 'Can a strictly local profile track commitments and blindspots with receipts while staying inspectable?' },
-  { attempt: 'Herald', href: '/creature', question: 'Can outside news and reading enter local context as reviewable proposals without publishing on its own?' },
   { attempt: 'Learn Loop', href: 'https://github.com/notaprompt/learn-loop', question: 'Can an agent quiz you from your own notes and target confident mistakes before explaining the answer?' },
   { attempt: 'Assistant Axis', href: '/research/assistant-axis-drift', question: 'Can we measure how model behavior shifts across long multi-turn runs and persistent memory updates?' },
-  { attempt: 'Lares', question: 'Can a scrubbing proxy, inspectable Markdown memory, and rewindable runs fit inside a quiet Mac tool?' },
 ];
 ---
 
 <Page
   title="Projects · Alexander Campos"
-  description="Software, agent infrastructure, evaluation tooling, and prototypes by Alexander Campos."
+  description="Checking tools, local boundaries, evaluation workbenches, and prototypes by Alexander Campos."
 >
   <article class="projects">
     <h1>Projects</h1>
     <p class="intro">
-      Products and tools built around work I wanted to do better: applying for a
-      job, keeping context across sessions, finding useful reading, and testing a
-      forecast.
+      Tools I built because I wanted to see what a model was doing, check my own
+      work before it left the machine, or keep a record I could look back at later.
+      Most of them share one habit: put the check in code and leave the misses in
+      the log.
     </p>
+
+    <section class="controllers-section" id="controllers" aria-labelledby="controllers-heading">
+      <h2 id="controllers-heading">What each tool checks, and what broke</h2>
+      <p class="lineage-note">
+        The boundary each project actually enforces, a real bug or surprise it ran
+        into, and what gets left on disk.
+      </p>
+      <table class="lineage-table controllers-table">
+        <thead>
+          <tr>
+            <th scope="col">System</th>
+            <th scope="col">What it checks</th>
+            <th scope="col">What broke or surprised me</th>
+            <th scope="col">What stays on disk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="/projects/forgeframe">ForgeFrame</a></th>
+            <td>Scrubs personal data on localhost and redacts sensitive notes when exporting configs to unpaid pilot harnesses.</td>
+            <td>Pilot tools log prompts by default; the server-side sovereignty check is still warning-only while runtime blocking gets finished.</td>
+            <td>Local request log with prompt hashes and dry-run config diffs.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/projects/cloud-backoffice">Cloud Backoffice</a></th>
+            <td>Atomic D1 send reservations, daily error circuit breakers, live thread checks, and bounded edge inference with deterministic fallbacks.</td>
+            <td>Closing a laptop stalled local crons; static rules misread human replies; an unconstrained edge model invented details and timed out.</td>
+            <td>D1 state tables, daily halt ledger, and hashed webhook audit logs on Cloudflare free tier.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/projects/assay">Assay</a></th>
+            <td>Keeps reference foils separate from shipped rubric criteria in TypeScript and re-checks pass-rate math on export.</td>
+            <td>Early drafts rejected accepted finance workbooks by counting rows; negative guardrails also had to sum raw.</td>
+            <td>Unit tests plus corpus calibration so noisy lint rules fail the build.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/projects/slop-cop">Slop Cop</a></th>
+            <td>Checks drafts for filler phrases first, then scores the stripped text with two local models from different families.</td>
+            <td>Raw HTML and CSS braces fooled early runs into grading boilerplate as original writing; one threshold broke across model families.</td>
+            <td>A local pass/fail gate run on this site and READMEs before publishing.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/research/assistant-axis-drift">Assistant Axis</a></th>
+            <td>Pre-registered audit separating user framing from cross-chat memory and model updates across 21 months of chats.</td>
+            <td>An empty Qwen-3 template tag dragged scores down before pre-flight caught it; static capping still leaked drift on every run.</td>
+            <td>Locked pre-registration hash, open archive, and an interactive browser lab.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/projects/reframed">Reframed</a></th>
+            <td>Shows every sentence-level resume edit beside the original and signs a text-overlap record before PDF export.</td>
+            <td>A more aggressive third rewrite mode blurred what the applicant actually did and got cut; odd PDF layouts still trip extraction.</td>
+            <td>Signed Honesty Receipt (checks edit integrity, never factual truth).</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/projects/deuce">DEUCE</a></th>
+            <td>Signs tennis forecasts before match start and uses database triggers to block normal delete paths.</td>
+            <td>Earlier copy-trading and cross-book market-making strategies backtested negative and stayed in the record.</td>
+            <td>Signed paper ledger held paper-only until out-of-sample results hold up.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/notaprompt/acampos.dev">site-drift.mjs</a></th>
+            <td>Weekly read-only script checking site claims, commit dates, local database counts, and guard rules against reality.</td>
+            <td>Catches stale counts and outdated figure inputs when a repo moves faster than the write-up.</td>
+            <td>Weekly local drift note; never auto-edits the site.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
 
     <section class="lineage-section" id="questions" aria-labelledby="lineage-heading">
       <h2 id="lineage-heading">Questions behind the builds</h2>
       <p class="lineage-note">
         These started as separate prototypes over a few years, some shipped and
         some stopped. Looking back, most of them were testing pieces of the same
-        problem.
+        control problem.
       </p>
       <table class="lineage-table">
         <thead>
@@ -75,44 +168,17 @@ const lineage = [
     </section>
 
     <ul class="project-list">
-      {projects.filter((p) => p.slug === 'forgeframe').map(project => (
+      {featuredCards.map((card) => (
         <li class="project-entry">
-          <DitherThumb slug={project.slug} size={64} />
+          <DitherThumb slug={card.slug} size={64} />
           <div class="project-body">
-            <h2><a href={`/projects/${project.slug}`}>{project.data.title}</a></h2>
-            <p class="project-tagline">{project.data.tagline}</p>
+            <h2><a href={`/projects/${card.slug}`}>{card.title}</a></h2>
+            <p class="project-tagline">{card.tagline}</p>
             <div class="project-meta">
-              <span>{statusText[project.data.status]}</span>
-              {project.data.repo && <a href={project.data.repo}>Source</a>}
-              {project.data.demo && <a href={project.data.demo}>Visit site</a>}
-            </div>
-          </div>
-        </li>
-      ))}
-      {assayEntry && (
-        <li class="project-entry">
-          <DitherThumb slug="cipher" size={64} />
-          <div class="project-body">
-            <h2><a href={`/projects/${assayEntry.slug}`}>{assayEntry.data.title}</a></h2>
-            <p class="project-tagline">{assayEntry.data.tagline}</p>
-            <div class="project-meta">
-              <span>{statusText[assayEntry.data.status]}</span>
-              {assayEntry.data.repo && <a href={assayEntry.data.repo}>Source</a>}
-              <a href={`/projects/${assayEntry.slug}`}>Notes</a>
-            </div>
-          </div>
-        </li>
-      )}
-      {projects.filter((p) => p.slug !== 'forgeframe').map(project => (
-        <li class="project-entry">
-          <DitherThumb slug={project.slug} size={64} />
-          <div class="project-body">
-            <h2><a href={`/projects/${project.slug}`}>{project.data.title}</a></h2>
-            <p class="project-tagline">{project.data.tagline}</p>
-            <div class="project-meta">
-              <span>{statusText[project.data.status]}</span>
-              {project.data.repo && <a href={project.data.repo}>Source</a>}
-              {project.data.demo && <a href={project.data.demo}>Visit site</a>}
+              <span>{statusText[card.status]}</span>
+              {card.repo && <a href={card.repo}>Source</a>}
+              {card.demo && <a href={card.demo}>Visit site</a>}
+              {card.notes && <a href={`/projects/${card.slug}`}>Notes</a>}
             </div>
           </div>
         </li>
@@ -174,6 +240,16 @@ const lineage = [
     max-width: 39rem;
   }
 
+  .controllers-section {
+    margin: 2.25rem 0 2.75rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .controllers-section > h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+  }
+
   .lineage-section {
     margin: 2.5rem 0 3.25rem;
     scroll-margin-top: 2rem;
@@ -200,11 +276,11 @@ const lineage = [
 
   .lineage-table thead th {
     font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 500;
+    font-size: 0.74rem;
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--white-45);
+    color: var(--glow-hot);
     padding: 0 1rem 0.6rem 0;
     border-bottom: 1px solid var(--glow-line);
   }
@@ -245,6 +321,27 @@ const lineage = [
   .lineage-table tbody td {
     font-size: 0.96rem;
     color: var(--glow);
+    padding-right: 0;
+  }
+
+  .controllers-table thead th,
+  .controllers-table tbody td {
+    padding-right: 1.5rem;
+    vertical-align: top;
+  }
+
+  .controllers-table tbody td {
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .controllers-table tbody th {
+    vertical-align: top;
+    padding-right: 1.4rem;
+  }
+
+  .controllers-table thead th:last-child,
+  .controllers-table tbody td:last-child {
     padding-right: 0;
   }
 
@@ -327,6 +424,32 @@ const lineage = [
     margin-top: 3.5rem;
     font-family: var(--mono);
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 720px) {
+    .controllers-table thead {
+      display: none;
+    }
+
+    .controllers-table,
+    .controllers-table tbody,
+    .controllers-table tr,
+    .controllers-table tbody th,
+    .controllers-table tbody td {
+      display: block;
+      width: 100%;
+    }
+
+    .controllers-table tr {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--glow-line);
+    }
+
+    .controllers-table tbody th,
+    .controllers-table tbody td {
+      border-bottom: 0;
+      padding: 0 0 0.35rem;
+    }
   }
 
   @media (max-width: 560px) {

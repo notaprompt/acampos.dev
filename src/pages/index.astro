@@ -12,7 +12,7 @@ const essays = (await getCollection('essays'))
 
 type ArchiveItem = {
   id: string;
-  kind: 'research' | 'project' | 'writing' | 'operations';
+  kind: 'research' | 'project' | 'writing';
   featured: boolean;
   title: string;
   short: string;
@@ -21,19 +21,6 @@ type ArchiveItem = {
   detail: string;
   href: string;
   thumb: string;
-};
-
-const operationsItem: ArchiveItem = {
-  id: 'regulated-operations-controls',
-  kind: 'operations',
-  featured: true,
-  title: 'Regulated financial operations & production controls',
-  short: 'Operations & controls',
-  summary: 'Six years across production SQL observability, supplier file standards, L2/L5 SOP and FMEA governance, and governed internal LLM rollout in regulated finance.',
-  format: '6 yrs · controls / bpm',
-  detail: 'operations · automated monitoring across tens of millions of monthly records, two owned controls (-78% manual checks), and frontline enablement.',
-  href: '/work#operations',
-  thumb: '/images/thumbs/claims-capacity-collateral-96.png',
 };
 
 const assayEntry = micro.find((m) => m.slug === 'assay');
@@ -47,7 +34,21 @@ const assayItem: ArchiveItem | null = assayEntry ? {
   format: 'shipped · typescript / evals',
   detail: `stack: ${(assayEntry.data.stack || []).join(', ')}`,
   href: '/projects/assay',
-  thumb: '/images/thumbs/cipher-96.png',
+  thumb: '/images/thumbs/assay-96.png',
+} : null;
+
+const slopEntry = micro.find((m) => m.slug === 'slop-cop');
+const slopItem: ArchiveItem | null = slopEntry ? {
+  id: 'slop-cop',
+  kind: 'project',
+  featured: true,
+  title: slopEntry.data.title,
+  short: slopEntry.data.title,
+  summary: slopEntry.data.tagline,
+  format: 'shipped · mlx / stylometry',
+  detail: `stack: ${(slopEntry.data.stack || []).join(', ')}`,
+  href: '/projects/slop-cop',
+  thumb: '/images/thumbs/slop-cop-96.png',
 } : null;
 
 const researchItems: ArchiveItem[] = [
@@ -77,7 +78,7 @@ const researchItems: ArchiveItem[] = [
   },
 ];
 
-const featuredSlugs = new Set(['forgeframe', 'assay', 'regulated-operations-controls', 'claims-capacity-collateral', 'assistant-axis-drift']);
+const featuredSlugs = new Set(['forgeframe', 'cloud-backoffice', 'assay', 'slop-cop', 'claims-capacity-collateral', 'assistant-axis-drift']);
 
 const projectItemsAll: ArchiveItem[] = projects.map((p) => {
   const status = p.data.status || 'project';
@@ -97,10 +98,13 @@ const projectItemsAll: ArchiveItem[] = projects.map((p) => {
 });
 
 const forgeframeItem = projectItemsAll.find((p) => p.id === 'forgeframe');
-const otherProjectItems = projectItemsAll.filter((p) => p.id !== 'forgeframe');
+const backofficeItem = projectItemsAll.find((p) => p.id === 'cloud-backoffice');
+const otherProjectItems = projectItemsAll.filter((p) => p.id !== 'forgeframe' && p.id !== 'cloud-backoffice');
 const projectItems: ArchiveItem[] = [
   ...(forgeframeItem ? [forgeframeItem] : []),
+  ...(backofficeItem ? [backofficeItem] : []),
   ...(assayItem ? [assayItem] : []),
+  ...(slopItem ? [slopItem] : []),
   ...otherProjectItems,
 ];
 
@@ -126,8 +130,9 @@ const essayItems: ArchiveItem[] = essays.map((e) => {
 
 const records: ArchiveItem[] = [
   ...(forgeframeItem ? [forgeframeItem] : []),
-  operationsItem,
+  ...(backofficeItem ? [backofficeItem] : []),
   ...(assayItem ? [assayItem] : []),
+  ...(slopItem ? [slopItem] : []),
   ...researchItems,
   ...otherProjectItems,
   ...essayItems,
@@ -144,26 +149,30 @@ const initial = records[0];
 
 <Page
   title="Alexander Campos"
-  description="Empirical AI evaluation, local inference boundaries, and regulated financial operations by Alexander Campos."
+  description="Regulated financial operations, empirical model evaluation, and boundary tools by Alexander Campos."
   hideHeaderScene
 >
   <section id="about" class="cover" aria-label="Introduction and active specimen">
     <div class="cover-copy">
-      <h1 class="thesis">I work on the gap between what software can do and what people can actually use.</h1>
+      <h1 class="thesis">I work on the gap between what systems produce and what you can actually verify.</h1>
       <p class="bio">
-        I’m in Virginia. Six years in regulated finance taught me to build for
-        bad data, awkward handoffs, and someone asking how the number was produced.
-        I bring that same habit to software and language models: measuring how
-        persistent memory and long conversations shift model behavior, and building
-        tools that keep context inspectable.
+        I’m in Virginia. Six years inside banking and financial operations
+        trained me for bad vendor files, odd handoffs, and an auditor walking
+        over to ask where a number came from. After hours I build software
+        around language models with that same habit: local memory you actually
+        own, tests for where models drift or make things up, and plain records
+        that hold when a run goes sideways.
       </p>
       <p class="bio">
-        As intelligence gets cheaper, I’m interested in what turns it into a
-        useful outcome: infrastructure, capital, data, permissions, and a way to
-        reach the people who need it. I want to build at those points.
+        Everyone is swarming and spinning up hundreds of agents at once; anyone
+        can write ten thousand lines before lunch now. What I keep coming back
+        to sits beside that pile: permissions, capital, paperwork, and the
+        human bottleneck of judging, understanding, and conceptualizing what
+        actually got built.
       </p>
       <div class="cover-links">
         <a href="/work">work and experience</a>
+        <a href="/projects#controllers">what broke</a>
         <a href="/resume">resume</a>
         <a href="/about">more about me</a>
       </div>

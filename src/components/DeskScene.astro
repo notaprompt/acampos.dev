@@ -17,10 +17,28 @@
       <span class="track-wrap">
         <span id="ds-track-title" class="track-title">Music is Math</span><span id="ds-track-artist" class="track-artist">, Boards of Canada</span>
       </span>
+      <span class="scrub-wrap">
+        <span
+          id="ds-scrub"
+          class="scrub-track"
+          role="slider"
+          tabindex="0"
+          aria-label="Seek track position"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="scrub-rail">
+            <span id="ds-scrub-fill" class="scrub-fill"></span>
+            <span id="ds-scrub-head" class="scrub-head"></span>
+          </span>
+        </span>
+        <span id="ds-time" class="track-time">0:00</span>
+      </span>
     </div>
     <div class="plate-room">
       <span id="ds-room-hint" class="room-hint" aria-live="polite"></span>
-      <button id="ds-lights-btn" type="button" class="text-btn">lights: legacy</button>
+      <button id="ds-lights-btn" type="button" class="text-btn">lights: day</button>
     </div>
   </div>
 
@@ -147,6 +165,71 @@
 
   .track-artist {
     color: var(--white-60);
+  }
+
+  .scrub-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.25rem;
+  }
+
+  .scrub-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: clamp(78px, 12vw, 136px);
+    height: 18px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .scrub-track:focus-visible {
+    outline: 1px solid var(--focus-ring, var(--gold-accent));
+    outline-offset: 2px;
+  }
+
+  .scrub-rail {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--glow-line);
+  }
+
+  .scrub-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--gold-accent);
+  }
+
+  .scrub-head {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 2px;
+    height: 8px;
+    transform: translate(-50%, -50%);
+    background: var(--glow);
+    transition: height 120ms ease, background-color 120ms ease;
+  }
+
+  .scrub-track:hover .scrub-head,
+  .scrub-track.is-scrubbing .scrub-head {
+    height: 11px;
+    background: var(--gold-accent);
+  }
+
+  .track-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--white-60);
+    white-space: nowrap;
   }
 
   .plate-room {

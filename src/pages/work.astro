@@ -3,14 +3,15 @@ import Page from '../layouts/Page.astro';
 import DitherThumb from '../components/DitherThumb.astro';
 ---
 
-<Page title="Work · Alexander Campos" description="Independent AI software, model evaluation, and regulated financial operations by Alexander Campos.">
+<Page title="Work · Alexander Campos" description="Regulated financial operations, empirical model evaluation, and boundary tools by Alexander Campos.">
   <article class="work">
     <h1>Work</h1>
-    <p class="lede">Inspectable boundaries across weights, agent runtime, and production controls.</p>
+    <p class="lede">Inspectable boundaries across weights, agent runtime, and regulated production controls.</p>
     <p>
-      I work across regulated financial operations and independent AI systems.
-      Most of what I build tests what breaks once models hold persistent state,
-      talk to external tools, or move into consequential workflows.
+      I work across regulated financial operations and independent software.
+      Most of what I build sits around a simple habit: put the check in code when
+      models hold memory, draft text, or enter audited workflows, and keep a plain
+      record of what broke.
     </p>
 
     <nav class="work-nav" aria-label="On this page">
@@ -41,33 +42,58 @@ import DitherThumb from '../components/DitherThumb.astro';
     </section>
 
     <section id="software">
-      <h2>Production boundaries, evals &amp; systems</h2>
+      <h2>Boundary tools, evals &amp; systems</h2>
 
       <div class="build-card">
         <DitherThumb slug="forgeframe" size={64} button glow />
         <div class="build-body">
           <h3><a href="/projects/forgeframe">ForgeFrame</a></h3>
           <p>
-            An inference boundary proxy and user-owned memory layer for coding agents
+            A local boundary proxy and user-owned memory store for coding agents
             (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a>).
-            It scrubs PII and secrets on localhost before requests leave the machine,
-            writes a disk provenance ledger, enforces local-only sensitivity rules in code,
-            and exports persistent context across 11 agent harnesses.
+            It scrubs personal data and secrets on localhost before requests leave
+            the machine, writes request hashes to disk, redacts sensitive notes on
+            unpaid pilot exports, and states plainly where server checks are still warning-only.
           </p>
         </div>
       </div>
 
       <div class="build-card">
-        <DitherThumb slug="assistant-axis-drift" size={64} button glow />
+        <DitherThumb slug="cloud-backoffice" size={64} button glow />
+        <div class="build-body">
+          <h3><a href="/projects/cloud-backoffice">Cloud Backoffice</a></h3>
+          <p>
+            A $0/mo Cloudflare Worker and D1 reference architecture for unattended
+            small-business operations, periodic triage sweeps, and webhook failovers.
+            Combines atomic SQLite send reservations, a two-error daily circuit breaker,
+            and bounded Workers AI calls with deterministic fallbacks.
+          </p>
+        </div>
+      </div>
+
+      <div class="build-card">
+        <DitherThumb slug="assay" size={64} button glow />
         <div class="build-body">
           <h3><a href="/projects/assay">Assay &amp; adversarial model evaluation</a></h3>
           <p>
-            Built <a href="/projects/assay">Assay</a>, a TypeScript rubric workbench
-            whose compiler-enforced guards block LLM text from shipped eval fields,
-            alongside adversarial finance evaluation tasks written under contract.
-            In parallel, ran the pre-registered <a href="/research/assistant-axis-drift">Assistant Axis drift audit</a>
-            across 2,359 scored conversations and 1,152 public MLX turns to separate
-            user framing from cross-chat memory and model updates.
+            Built <a href="/projects/assay">Assay</a>, a local TypeScript rubric workbench
+            that separates reference foils from shipped criteria at compile time and
+            gates workbook export on weighted pass-rate math. In parallel, ran the
+            pre-registered <a href="/research/assistant-axis-drift">Assistant Axis drift audit</a>
+            across 2,359 scored conversations and 1,152 public model turns.
+          </p>
+        </div>
+      </div>
+
+      <div class="build-card">
+        <DitherThumb slug="slop-cop" size={64} button glow />
+        <div class="build-body">
+          <h3><a href="/projects/slop-cop">Slop Cop</a></h3>
+          <p>
+            A small script on my laptop that checks every page on this site, preprint,
+            and README before it ships. It catches lazy writing habits first, then runs
+            the plain text past two local models from different families to flag
+            synthetic phrasing.
           </p>
         </div>
       </div>
@@ -85,7 +111,7 @@ import DitherThumb from '../components/DitherThumb.astro';
         </div>
       </div>
 
-      <p><a href="/projects">All projects</a>, including CREATURE, DEUCE, Assay, Golem, and earlier prototypes.</p>
+      <p><a href="/projects#controllers">What each tool checks &amp; all projects</a>, including CREATURE, DEUCE, Golem, and earlier prototypes.</p>
     </section>
 
     <section>

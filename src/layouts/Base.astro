@@ -45,7 +45,7 @@ const ASSET_V = Date.now().toString(36);
   <!-- Blocking theme init — prevents flash of wrong theme -->
   <script is:inline>
     (function(){
-      var t = localStorage.getItem('campos-theme') || 'legacy';
+      var t = localStorage.getItem('campos-theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -146,9 +146,9 @@ const ASSET_V = Date.now().toString(36);
       <filter id="plate-duotone-light" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="0" />
         <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.0784 0.8667" />
-          <feFuncG type="table" tableValues="0.1686 0.8314" />
-          <feFuncB type="table" tableValues="0.4353 0.7765" />
+          <feFuncR type="table" tableValues="0.0784 0.9255" />
+          <feFuncG type="table" tableValues="0.1686 0.9176" />
+          <feFuncB type="table" tableValues="0.4353 0.8863" />
         </feComponentTransfer>
       </filter>
       <filter id="plate-duotone-dark" color-interpolation-filters="sRGB">
@@ -218,8 +218,8 @@ const ASSET_V = Date.now().toString(36);
         if (!btn || btn.dataset.wired === '1') return;
         btn.dataset.wired = '1';
         btn.addEventListener('click', function() {
-          var current = document.documentElement.getAttribute('data-theme') || 'legacy';
-          var next = current === 'legacy' ? 'light' : current === 'light' ? 'dark' : 'legacy';
+          var current = document.documentElement.getAttribute('data-theme') || 'light';
+          var next = current === 'light' ? 'dark' : current === 'dark' ? 'legacy' : 'light';
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('campos-theme', next);
           if (window.__setDeskSceneTheme) window.__setDeskSceneTheme(next);
@@ -253,7 +253,7 @@ const ASSET_V = Date.now().toString(36);
         window.__oliverInit = false;
         window.__influencesInit = false;
         // Re-apply theme
-        var t = localStorage.getItem('campos-theme') || 'legacy';
+        var t = localStorage.getItem('campos-theme') || 'light';
         document.documentElement.setAttribute('data-theme', t);
         // Remove previously injected swap scripts
         document.querySelectorAll('script[data-island-swap="1"]').forEach(function (el) { el.remove(); });

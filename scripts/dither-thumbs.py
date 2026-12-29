@@ -499,8 +499,136 @@ def observation_identity(c: Canvas, t: float, rng):
     c.add(c.diamond(sep, 0.0, 0.06), 0.9)
 
 
+def assay(c: Canvas, t: float, rng):
+    """Metallurgical assay balance: graduated fulcrum beam tilting around the
+    weighted pass-rate ceiling, with engraved counterweight pan and rejected
+    foil diamonds deflecting off the compile-time guard."""
+    # Engraved reference base & triangular fulcrum prism
+    c.add(c.seg(-0.52, 0.78, 0.52, 0.78, c.px * 1.5), 0.75)
+    fulcrum = [(-0.14, 0.78), (0.14, 0.78), (0.0, 0.08)]
+    c.engrave(c.poly(fulcrum) * 0.55, angle=0.785, spacing=3.0)
+    c.add(c.poly(fulcrum, outline=True, width=1.2), 0.9)
+    # Center vertical purity scale arc above fulcrum
+    c.add(c.seg(0.0, -0.78, 0.0, 0.08, c.px * 1.0), 0.45)
+    for ang_deg in (-36, -18, 0, 18, 36):
+        a = np.radians(-90 + ang_deg)
+        r0, r1 = 0.62, 0.70 if ang_deg == 0 else 0.67
+        c.add(c.seg(r0 * np.cos(a), 0.08 + r0 * np.sin(a), r1 * np.cos(a), 0.08 + r1 * np.sin(a), c.px * 1.1), 0.75)
+    # Tilting balance beam + pointer needle
+    tilt = 0.14 * np.sin(2 * np.pi * t)
+    bx, by = 0.68 * np.cos(tilt), 0.68 * np.sin(tilt)
+    lx, ly = -bx, -0.10 - by
+    rx, ry = bx, -0.10 + by
+    c.add(c.seg(lx, ly, rx, ry, c.px * 1.9), 1.0)
+    c.add(c.disc(0.0, -0.10, 0.065), 1.0)
+    # Pointer needle moving along top scale
+    nx, ny = 0.56 * np.sin(tilt), -0.10 - 0.56 * np.cos(tilt)
+    c.add(c.seg(0.0, -0.10, nx, ny, c.px * 1.1), 0.95)
+    c.add(c.diamond(nx, ny, 0.055), 1.0)
+    # Left pan (raw foil rejected / light) and right pan (weighted criteria stacked)
+    for px, py, heavy in ((lx, ly, False), (rx, ry, True)):
+        pan_y = py + 0.42
+        c.add(c.seg(px, py, px - 0.17, pan_y, c.px * 0.9), 0.65)
+        c.add(c.seg(px, py, px + 0.17, pan_y, c.px * 0.9), 0.65)
+        bowl = [(px - 0.21, pan_y), (px + 0.21, pan_y), (px + 0.14, pan_y + 0.10), (px - 0.14, pan_y + 0.10)]
+        c.engrave(c.poly(bowl) * (0.75 if heavy else 0.35), angle=-0.785, spacing=2.8)
+        c.add(c.poly(bowl, outline=True, width=1.2), 0.95)
+        if heavy:
+            # Stacked gold criterion ingots on right pan
+            c.add(c.rect(px - 0.13, pan_y - 0.09, px + 0.13, pan_y - 0.02), 0.95)
+            c.add(c.rect(px - 0.09, pan_y - 0.16, px + 0.09, pan_y - 0.10), 0.85)
+            c.add(c.sphere(px, pan_y - 0.22, 0.065, light=(-0.4, -0.5)), 0.95)
+        else:
+            # Incoming foil diamond deflected off left guard ring
+            phase = (t * 2.0) % 1.0
+            dy = -0.34 * (1.0 - ease(phase)) if phase < 0.6 else -0.18 * ((phase - 0.6) / 0.4)
+            dx = -0.02 - (0.20 * ((phase - 0.6) / 0.4) if phase >= 0.6 else 0.0)
+            c.add(c.diamond(px + dx, pan_y - 0.08 + dy, 0.062), 0.9 if phase < 0.6 else 0.9 * (1.0 - (phase - 0.6) / 0.4))
+            if 0.52 < phase < 0.72:
+                c.add(c.ring(px, pan_y - 0.08, 0.09 + 0.10 * (phase - 0.52) / 0.20, c.px * 1.1), 0.8)
+
+
+def slop_detector(c: Canvas, t: float, rng):
+    """Dual-family jeweler's loupe: two interlocking optical apertures (Qwen & Gemma)
+    lighting up sequentially over an engraved text manuscript, catching an outlier
+    phrase in the cross-hatched overlap."""
+    # Background manuscript lines being audited (engraved page strips)
+    for k, yy in enumerate(np.linspace(-0.68, 0.68, 9)):
+        w_line = 0.76 - (0.18 if k in (2, 5, 8) else 0.0)
+        c.add(c.seg(-0.78, yy, -0.78 + w_line * 2.0, yy, c.px * 0.9), 0.28)
+    # Two sequential interlocking optical lenses (left = Qwen3.5, right = Gemma 4)
+    qwen_lit = 0.38 + 0.62 * pulse(t - 0.22, 0.24)
+    gemma_lit = 0.38 + 0.62 * pulse(t - 0.72, 0.24)
+    r = 0.46
+    cx1, cy1 = -0.26, -0.08
+    cx2, cy2 = 0.26, 0.08
+    in1 = c.ellipse(cx1, cy1, r, r) < 1
+    in2 = c.ellipse(cx2, cy2, r, r) < 1
+    # Shaded lens bodies + dense engraved overlap where both families intersect
+    c.engrave(np.where(in1 & ~in2, 0.26 * qwen_lit, 0), angle=0.6, spacing=3.6)
+    c.engrave(np.where(in2 & ~in1, 0.26 * gemma_lit, 0), angle=-0.6, spacing=3.6)
+    c.engrave(np.where(in1 & in2, 0.85, 0), angle=0.785, spacing=2.6)
+    c.add(c.ring(cx1, cy1, r, c.px * 1.8), qwen_lit)
+    c.add(c.ring(cx1, cy1, r - 0.07, c.px * 0.9), qwen_lit * 0.65)
+    c.add(c.ring(cx2, cy2, r, c.px * 1.8), gemma_lit)
+    c.add(c.ring(cx2, cy2, r - 0.07, c.px * 0.9), gemma_lit * 0.65)
+    # Loupe handle anchored bottom-right
+    c.add(c.seg(cx2 + 0.33, cy2 + 0.33, 0.82, 0.82, c.px * 3.0), 0.85)
+    # Rotating reticle inside the active lens + bright center inspection target
+    ang = 2 * np.pi * t
+    acx, acy = (cx1, cy1) if qwen_lit >= gemma_lit else (cx2, cy2)
+    c.add(c.seg(acx - 0.16 * np.cos(ang), acy - 0.16 * np.sin(ang), acx + 0.16 * np.cos(ang), acy + 0.16 * np.sin(ang), c.px * 1.1), 0.95)
+    c.add(c.seg(acx + 0.16 * np.sin(ang), acy - 0.16 * np.cos(ang), acx - 0.16 * np.sin(ang), acy + 0.16 * np.cos(ang), c.px * 1.1), 0.95)
+    # Caught-slop pulse ping right in the dual-family intersection
+    c.add(c.diamond(0.0, 0.0, 0.075), 1.0)
+    ping = (t * 2.0) % 1.0
+    c.add(c.ring(0.0, 0.0, 0.09 + 0.24 * ease(ping), c.px * 1.1), 0.85 * (1.0 - ping))
+
+
+def cloud_backoffice(c: Canvas, t: float, rng):
+    """Cloud switchboard & orbital clock: shaded central edge core encircled by
+    an engraved business-hours arc, four orbiting channel nodes (voice, inbox,
+    queue, webhook) with pulsing patch signals, and a fail-closed bypass arc."""
+    # Outer business-hours clock ring with 12 hour ticks
+    R_outer = 0.78
+    c.add(c.ring(0.0, 0.0, R_outer, c.px * 1.1), 0.5)
+    for k in range(12):
+        a = k * np.pi / 6.0
+        r_in = R_outer - (0.08 if k % 3 == 0 else 0.04)
+        c.add(c.seg(r_in * np.cos(a), r_in * np.sin(a), R_outer * np.cos(a), R_outer * np.sin(a), c.px * 1.1), 0.65)
+    # Engraved active weekday window (upper-right arc sector)
+    ang_grid = np.arctan2(c.Y, c.X)
+    rad_grid = np.hypot(c.X, c.Y)
+    active_sector = (rad_grid >= 0.44) & (rad_grid <= R_outer - 0.04) & (ang_grid >= -np.pi * 0.72) & (ang_grid <= -np.pi * 0.08)
+    c.engrave(np.where(active_sector, 0.52, 0), angle=0.785, spacing=3.0)
+    # Shaded 3D edge core sphere at center (D1 + Workers)
+    c.add(c.sphere(0.0, 0.0, 0.28, light=(-0.45, -0.55), lo=0.16, hi=0.88))
+    c.add(c.ring(0.0, 0.0, 0.36, c.px * 1.2), 0.85)
+    # Four switchboard channel nodes + pulsing patch lines to core
+    nodes = [(-0.62, -0.44), (0.62, -0.44), (0.62, 0.44), (-0.62, 0.44)]
+    for i, (nx, ny) in enumerate(nodes):
+        c.add(c.seg(0.0, 0.0, nx, ny, c.px * 0.9), 0.45)
+        p = (t * 2.0 + i * 0.25) % 1.0
+        px, py = nx * (1.0 - p), ny * (1.0 - p)
+        c.add(c.disc(px, py, 0.036), 0.95)
+        node_lit = 0.6 + 0.4 * pulse(t - i * 0.25, 0.14)
+        c.add(c.disc(nx, ny, 0.068), node_lit)
+        c.add(c.ring(nx, ny, 0.11, c.px * 1.0), node_lit * 0.75)
+    # Rotating cron hand sweeping the clock ring
+    hand = -np.pi / 2 + 2 * np.pi * t
+    c.add(c.seg(0.0, 0.0, 0.74 * np.cos(hand), 0.74 * np.sin(hand), c.px * 1.3), 0.95)
+    c.add(c.diamond(0.74 * np.cos(hand), 0.74 * np.sin(hand), 0.06), 1.0)
+    # Bottom fail-closed circuit breaker bar
+    c.add(c.seg(-0.46, 0.78, -0.14, 0.78, c.px * 1.6), 0.9)
+    c.add(c.seg(0.14, 0.78, 0.46, 0.78, c.px * 1.6), 0.9)
+    c.add(c.seg(-0.14, 0.78, 0.12, 0.78 - 0.11 * pulse(t - 0.5, 0.15), c.px * 1.5), 1.0)
+
+
 MARKS = {
     "forgeframe": (forgeframe, 0.0, "half-life 7d · floor 0.1"),
+    "cloud-backoffice": (cloud_backoffice, 0.12, "$0/mo · cloud backoffice"),
+    "assay": (assay, 0.15, "foil wall · weighted gate"),
+    "slop-cop": (slop_detector, 0.2, "dual pass · qwen / gemma"),
     "creature": (creature, 0.0, "anatomy · seven sections"),
     "deuce": (deuce, 0.0, "my price vs the market's"),
     "distillery": (distillery, 0.999, "signal = r × n ≥ 0.20"),

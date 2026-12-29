@@ -1,12 +1,12 @@
 {
   "$schema": "https://agentjson.org/schema/v1.json",
   "version": "2.0",
-  "updated": "2026-12-09",
+  "updated": "2026-12-29",
   "name": "Alexander Campos",
   "alternateName": "campos.works",
   "url": "https://campos.works",
   "type": "Person",
-  "description": "Builds software, works in operations, and writes about the systems people depend on. Research interests include compute economics, ownership, and individual agency. Background includes six years in regulated finance.",
+  "description": "Works in regulated financial operations and builds checking and boundary tools around language models. Focuses on inspectable permissions, evaluation workbenches, and keeping records of what broke.",
   "contact": {
     "email": "alex@campos.works",
     "preferred": "email"
@@ -19,6 +19,12 @@
       "status": "active"
     },
     {
+      "name": "Cloud Backoffice",
+      "url": "https://campos.works/projects/cloud-backoffice",
+      "description": "A $0/mo Cloudflare Worker and D1 reference architecture for cloud-native small-business operations with atomic send reservations, daily error circuit breakers, and bounded edge inference.",
+      "status": "active"
+    },
+    {
       "name": "Assistant Axis Drift",
       "url": "https://campos.works/research/assistant-axis-drift",
       "description": "Pre-registered multi-turn persona drift audit separating user framing from memory and model updates across 2,359 chats and 1,152 MLX turns.",
@@ -27,7 +33,13 @@
     {
       "name": "Assay",
       "url": "https://campos.works/projects/assay",
-      "description": "TypeScript rubric workbench enforcing human authorship boundaries at compile time for adversarial model evaluations.",
+      "description": "Local TypeScript evaluation workbench separating reference foils from shipped rubric criteria at compile time and gating workbook export on weighted pass-rate math.",
+      "status": "shipped"
+    },
+    {
+      "name": "Slop Cop",
+      "url": "https://campos.works/projects/slop-cop",
+      "description": "Local two-pass prose checking script combining phrase linting with sequential 4-bit Qwen3.5-9B and Gemma 4 E4B scoring before publishing.",
       "status": "shipped"
     },
     {

@@ -2,6 +2,7 @@
  "frames": 12,
  "captions": {
   "cipher": "call above 8 · text 5–8",
+  "cloud-backoffice": "$0/mo · cloud backoffice",
   "creature": "anatomy · seven sections",
   "deuce": "my price vs the market's",
   "distillery": "signal = r × n ≥ 0.20",
@@ -9,6 +10,8 @@
   "guardian": "raw → principle",
   "reframed": "five-axis confidence",
   "strudelvision": "the infinite hall",
+  "assay": "foil wall · weighted gate",
+  "slop-cop": "dual pass · qwen / gemma",
   "assistant-axis-drift": "turn 0 → 7 · cap floor",
   "claims-capacity-collateral": "6 states · cash clock",
   "building-a-sovereign-mind": "loopback · inspectable",
@@ -19,6 +22,7 @@
  "inputs": {
   "projects": [
    "cipher",
+   "cloud-backoffice",
    "creature",
    "deuce",
    "distillery",

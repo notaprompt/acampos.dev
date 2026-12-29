@@ -13,6 +13,27 @@ My first automated operating loop ran on a MacBook. Closing the lid broke everyt
 
 The result is a pair of Cloudflare Workers backed by D1 (SQLite at the edge), Workers AI, and two cron schedules. Treated as a working reference architecture, it shows how thin a cloud-native operating backbone can get once fixed server costs drop out of the equation.
 
+```text
+Cron / Webhook (HMAC + keyed SHA-256)
+  │
+  ▼
+D1 Atomic Reserve (UPDATE ... CASE · 2-error halt · thread check)
+  │
+  ▼
+Layer 1 · Pre-Model Gate ──(0ms safety hit)──▶ Halt & alert
+  │
+  ▼
+Layer 2 · Bounded Model (4s Promise.race · closed JSON schema)
+  │                         │
+  │                    (timeout / invalid JSON)
+  ▼                         ▼
+Layer 3 · Grounding Guard  Deterministic Fallback
+  │ (strips invented parts) │
+  └────────────┬────────────┘
+               ▼
+Delivery ──(3.5s stall)──▶ Raw-MIME OAuth / DTMF keypad
+```
+
 ## Operating invariants over glue code
 
 Every design decision came from an operational failure that breaks trust in real customer workflows:
@@ -27,7 +48,7 @@ Every design decision came from an operational failure that breaks trust in real
 Running live workflows through the loop made the boundary between deterministic code and language models obvious:
 
 - **Where rules broke:** Static string matching kept misclassifying messy human replies, mixing up automated out-of-office bounces, polite declines, and genuine responses. Moving inbox classification onto a small cloud model on the fifteen-minute sweep fixed triage under one hard operating rule: the model only classifies and alerts. It never sends an automatic reply to a human.
-- **Where the model broke:** Handing urgent inbound notes to an unconstrained model caused it to invent extra diagnoses and stall for nearly a minute. Wrapping a tiny edge model in a four-second `Promise.race` timeout, a closed JSON schema, a pre-model safety bypass, and a deterministic fallback kept the worst-case path fast and grounded.
+- **Where the model broke:** Handing urgent inbound notes to an unconstrained model turned a two-word `"furnace clicking"` message into a fabricated part-replacement diagnosis after stalling for ~55 seconds. Putting that call inside a three-layer path fixed both failure modes: a `0ms` pre-model deterministic gate intercepts safety keywords before any model runs, a bounded edge model executes inside a four-second `Promise.race` timeout with a closed JSON schema, and a post-model grounding validator strips any diagnosis or part term absent from the raw input while falling back deterministically whenever the model times out.
 
 ## Ceilings, circuit breakers, and limits
 

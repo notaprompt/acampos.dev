@@ -7,6 +7,7 @@
 
   var canvas = document.getElementById('desk-scene');
   if (!canvas) return;
+  var isCompact = canvas.dataset.compact === '1';
   var ctx = canvas.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = false;
 
@@ -1305,9 +1306,11 @@
 
   syncAudioCaption(null);
   syncLightsLabel();
-  render();
-  if (!reducedMotion) {
-    rafId = requestAnimationFrame(loop);
+  if (!isCompact) {
+    render();
+    if (!reducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    }
   }
 
   window.__deskSceneCleanup = function () {

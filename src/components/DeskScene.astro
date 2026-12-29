@@ -1,10 +1,22 @@
 ---
 // Interactive 480x210 pure-integer pixel architectural room elevation
 // Ultrawide monitor runs a native 18-quad infinite-hall tunnel driven by real Web Audio FFT
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 ---
 
-<div class="desk-scene-wrap" role="banner" aria-label="Studio elevation">
-  <canvas id="desk-scene" width="480" height="210" aria-label="Pixel illustration of Alexander Campos's studio room with live audio-reactive monitor tunnel"></canvas>
+<div class:list={['desk-scene-wrap', { 'is-compact': compact }]} role="banner" aria-label={compact ? 'Audio and lighting controls' : 'Studio elevation'}>
+  <canvas
+    id="desk-scene"
+    width="480"
+    height="210"
+    data-compact={compact ? '1' : undefined}
+    aria-hidden={compact ? 'true' : undefined}
+    aria-label={compact ? undefined : "Pixel illustration of Alexander Campos's studio room with live audio-reactive monitor tunnel"}
+  ></canvas>
   <div class="plate-foot">
     <div class="plate-audio">
       <button id="ds-play-btn" type="button" class="play-btn" aria-pressed="false">
@@ -71,6 +83,14 @@
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     cursor: default;
+  }
+
+  .desk-scene-wrap.is-compact #desk-scene {
+    display: none;
+  }
+
+  .desk-scene-wrap.is-compact .plate-foot {
+    margin-top: 0;
   }
 
   .plate-foot {

@@ -31,7 +31,7 @@ const assayItem: ArchiveItem | null = assayEntry ? {
   title: assayEntry.data.title,
   short: assayEntry.data.title,
   summary: assayEntry.data.tagline,
-  format: 'shipped · typescript / evals',
+  format: 'shipped · ts / evals',
   detail: `stack: ${(assayEntry.data.stack || []).join(', ')}`,
   href: '/projects/assay',
   thumb: '/images/thumbs/assay-96.png',
@@ -45,7 +45,7 @@ const slopItem: ArchiveItem | null = slopEntry ? {
   title: slopEntry.data.title,
   short: slopEntry.data.title,
   summary: slopEntry.data.tagline,
-  format: 'shipped · mlx / stylometry',
+  format: 'shipped · mlx / lint',
   detail: `stack: ${(slopEntry.data.stack || []).join(', ')}`,
   href: '/projects/slop-cop',
   thumb: '/images/thumbs/slop-cop-96.png',
@@ -80,9 +80,21 @@ const researchItems: ArchiveItem[] = [
 
 const featuredSlugs = new Set(['forgeframe', 'cloud-backoffice', 'assay', 'slop-cop', 'claims-capacity-collateral', 'assistant-axis-drift']);
 
+const stackAliases: Record<string, string> = {
+  'typescript': 'ts',
+  'javascript': 'js',
+  'node.js': 'node',
+  'cloudflare workers': 'workers',
+  'anthropic sdk': 'claude',
+  'next.js': 'next',
+};
+
 const projectItemsAll: ArchiveItem[] = projects.map((p) => {
   const status = p.data.status || 'project';
-  const stackShort = (p.data.stack || []).slice(0, 2).join(' / ').toLowerCase();
+  const stackShort = (p.data.stack || [])
+    .slice(0, 2)
+    .map((s) => stackAliases[s.toLowerCase()] ?? s.toLowerCase())
+    .join(' / ');
   return {
     id: p.slug,
     kind: 'project',
@@ -584,7 +596,7 @@ const initial = records[0];
   .ledger-row {
     width: 100%;
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) 210px;
+    grid-template-columns: 88px minmax(0, 1fr) 224px;
     gap: 0.45rem 1.4rem;
     align-items: baseline;
     padding: 13px 4px;

@@ -40,7 +40,7 @@ content.
 | CREATURE constellation | `scripts/constellation/` pipeline (below) | `public/creature/constellation3d.json` | retained archive asset; not displayed on the reading pages |
 | Weekly drift check | automatic, see below | a report, never the site | what to fix next |
 | Weekly pulse | automatic, see below | site copy, after approval | the maintenance paragraph |
-| OG image | `npm install canvas && node scripts/generate-og-image.js` | `public/og-image.png` | link previews |
+| OG image | `python3 scripts/generate-og-image.py` | `public/og-image.png` | link previews |
 
 Run a refresh, then `npm run verify`, then commit and push.
 

@@ -378,6 +378,18 @@ const initial = records[0];
       });
     }
 
+    if (!window.__camposBgWired) {
+      window.__camposBgWired = true;
+      var syncBgState = function () {
+        var inactive = !!document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus());
+        document.documentElement.classList.toggle('is-bg', inactive);
+      };
+      document.addEventListener('visibilitychange', syncBgState);
+      window.addEventListener('focus', syncBgState);
+      window.addEventListener('blur', syncBgState);
+      syncBgState();
+    }
+
     initArchive();
     document.addEventListener('astro:page-load', initArchive);
   })();
@@ -506,6 +518,9 @@ const initial = records[0];
   .dither-mono.is-playing {
     background-color: var(--gold-accent);
     animation: mono-dither-play 1.8s steps(12, jump-none) infinite;
+  }
+  :global(html.is-bg) .dither-mono.is-playing {
+    animation-play-state: paused;
   }
   @keyframes mono-dither-play {
     from { -webkit-mask-position: 0 0; mask-position: 0 0; }

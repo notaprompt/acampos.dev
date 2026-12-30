@@ -204,6 +204,7 @@
       playText.textContent = isOn ? 'pause' : 'play';
     }
     syncTrackProgress();
+    if (typeof syncLoopState === 'function') syncLoopState();
   }
 
   function onMusicState(e) {
@@ -1114,7 +1115,49 @@
   var frame = 0;
   var iv = null;
 
+  var isDocHidden = !!document.hidden;
+  var isInView = true;
+  var isWinFocused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
+  var viewObserver = null;
+
+  function shouldRunLoop() {
+    if (isCompact || reducedMotion) return false;
+    if (isDocHidden || !isInView) return false;
+    if (!isWinFocused && !playing) return false;
+    return true;
+  }
+
+  function syncLoopState() {
+    if (shouldRunLoop()) {
+      if (!rafId) {
+        lastFrameTs = 0;
+        lastDrawTs = 0;
+        rafId = requestAnimationFrame(loop);
+      }
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function onVisibilityChange() {
+    isDocHidden = !!document.hidden;
+    syncLoopState();
+  }
+  function onWindowFocus() {
+    isWinFocused = true;
+    syncLoopState();
+  }
+  function onWindowBlur() {
+    isWinFocused = false;
+    syncLoopState();
+  }
+
   function loop(ts) {
+    if (!shouldRunLoop()) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(loop);
     if (!lastFrameTs) {
       lastFrameTs = ts;
@@ -1129,8 +1172,8 @@
     if (nowPlaying !== playing) syncAudioCaption({ playing: nowPlaying, track: window.__mpCurrentTrack });
     playing = nowPlaying;
 
-    // Save battery when paused: redraw at ~15fps while idle, full 60fps while music plays
-    if (!playing && (ts - lastDrawTs) < 66) return;
+    // Save battery when paused: redraw at ~4fps while visible & idle, full 60fps while music plays
+    if (!playing && (ts - lastDrawTs) < 250) return;
     lastDrawTs = ts;
 
     var analyser = window.__musicPlayerAnalyser;
@@ -1308,13 +1351,26 @@
   syncLightsLabel();
   if (!isCompact) {
     render();
-    if (!reducedMotion) {
-      rafId = requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', onWindowFocus);
+    window.addEventListener('blur', onWindowBlur);
+    if (typeof IntersectionObserver === 'function') {
+      viewObserver = new IntersectionObserver(function (entries) {
+        if (!entries || !entries.length) return;
+        isInView = !!entries[0].isIntersecting;
+        syncLoopState();
+      }, { threshold: 0.01 });
+      viewObserver.observe(canvas);
     }
+    syncLoopState();
   }
 
   window.__deskSceneCleanup = function () {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (viewObserver) { viewObserver.disconnect(); viewObserver = null; }
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('focus', onWindowFocus);
+    window.removeEventListener('blur', onWindowBlur);
     canvas.removeEventListener('mousemove', onMouseMove);
     canvas.removeEventListener('mouseleave', onMouseLeave);
     canvas.removeEventListener('click', onClick);

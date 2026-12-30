@@ -8,13 +8,14 @@ interface Props {
   title: string;
   description?: string;
   ogType?: string;
+  ogImage?: string;
   hideHeaderScene?: boolean;
 }
 
-const { title, description, ogType, hideHeaderScene = false } = Astro.props;
+const { title, description, ogType, ogImage, hideHeaderScene = false } = Astro.props;
 ---
 
-<Base title={title} description={description} ogType={ogType}>
+<Base title={title} description={description} ogType={ogType} ogImage={ogImage}>
   <div class="page-wrapper">
     <header class="site-header">
       <Nav />

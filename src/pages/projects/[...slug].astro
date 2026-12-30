@@ -47,6 +47,7 @@ const updatedLabel = formatUpdated(entry.data.updated);
   title={`${entry.data.title} -- alexander campos`}
   description={entry.data.tagline}
   ogType="article"
+  ogImage={entry.slug === 'cloud-backoffice' ? '/og-cloud-backoffice.png?v=20261229' : undefined}
 >
   <script is:inline type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",

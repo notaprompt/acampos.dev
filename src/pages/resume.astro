@@ -36,12 +36,6 @@ import PdfPreview from '../components/PdfPreview.astro';
       defaultOpen={false}
     />
 
-    <section class="summary">
-      <p>
-        Six years in regulated financial services leading vendor integrations, production controls, and SQL exception monitoring across tens of millions of monthly records and dozens of external suppliers. Outside work, I build and evaluate AI systems across three layers: enforced inference boundaries with PII scrubbing, provenance logs, and user-owned NREM/REM memory (<a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a>, <a href="https://github.com/notaprompt/guardian">Guardian</a>), empirical multi-turn model evaluations across 2,359 scored transcripts and local MLX weights, and compute-capacity governance research.
-      </p>
-    </section>
-
     <section id="operations-exp">
       <h2>Operations &amp; financial services experience</h2>
 
@@ -54,11 +48,12 @@ import PdfPreview from '../components/PdfPreview.astro';
           <p class="title">Senior Process Manager, Card Operations &amp; Controls</p>
         </div>
         <ul>
-          <li><strong>Automated monitoring &amp; SQL scale:</strong> Built production observability across hundreds of daily file transmissions and tens of millions of monthly records (roughly twice the population of Virginia in rows every month), evolving a rapid prototype into two formally owned production controls that cut manual monitoring 78%.</li>
-          <li><strong>Transaction reconciliation &amp; root-cause analysis:</strong> Extended monitoring to individual transactions in Snowflake SQL and QuickSight, defined the pipeline failure taxonomy, and independently traced and resolved a core SQL logic defect affecting 20,000+ accounts.</li>
-          <li><strong>Merger integration &amp; supplier standards:</strong> Reworked a ~400-page legacy guide into testable file specifications and routing standards across dozens of external suppliers and ~300 maintenance codes; served as operations SME across five UAT waves (~600 scenarios per wave), delivering zero transmission errors at cutover.</li>
-          <li><strong>Policy governance &amp; executive reporting:</strong> Own department-wide SOP repository governance (200-300 L2/L5 documents, FMEAs, SIPOC, RACI, annual audits) across 8-9 teams; automated quarterly executive reporting across six teams and supplier scorecards using Snowflake SQL and Apps Script, saving 50+ hours per quarter.</li>
-          <li><strong>Governed AI adoption &amp; incident response:</strong> Established the department's first human-gated LLM remediation workflows (scoped instructions, 10-point cross-account query, explicit human sign-off), trained staff org-wide, and directed business-side impact framing during a multi-team reporting outage adopted across peer teams.</li>
+          <li>Built production observability in Observe (OPAL), Splunk, OneLake, and AWS S3 across a regulatory file-exchange network moving <strong>hundreds of daily transfers (tens of millions of monthly records)</strong>; promoted a prototype into two owned production controls with Slack alerts, <strong>cutting manual monitoring 78%</strong>.</li>
+          <li>Extended monitoring to transaction-level reconciliation in <strong>Snowflake SQL and QuickSight</strong>, defined the pipeline failure taxonomy, traced and fixed a <strong>20,000+ account SQL logic defect</strong>, and moved root-cause ownership onto the Process team permanently.</li>
+          <li>Reworked a <strong>~400-page legacy integration spec</strong> into testable file standards, routing rules, and PGP controls across <strong>dozens of external suppliers</strong>; coordinated five waves of merger UAT (~600 scenarios/wave) across U.S. and offshore QA teams, delivering <strong>zero transmission errors at cutover</strong> and briefing incoming VPs and SVPs.</li>
+          <li>Own vendor lifecycle, SLA remediation, and daily partner operations across external suppliers alongside department-wide <strong>L2/L5 SOP governance (200-300 docs, SIPOC, FMEA, RACI, swimlanes)</strong> for ~80 staff under SCRA, Reg Z, Reg F, BSA/AML, GLBA, and CFPB rules.</li>
+          <li>Automated quarterly reporting across six teams (20+ metrics) and shipped <strong>automated supplier reconciliation scorecards</strong> with follow-up drafting in Snowflake SQL, Observe, Apps Script, and LLMs, <strong>saving 50+ hours per quarter</strong>.</li>
+          <li>Stood up the department's <strong>first human-gated LLM remediation workflows</strong> (scoped instructions, validated formulas, explicit sign-off), trained staff org-wide, served as floating technical lead at a <strong>140-associate summit</strong>, and led business-side impact framing during a multi-team reporting outage.</li>
         </ul>
       </div>
 
@@ -71,23 +66,42 @@ import PdfPreview from '../components/PdfPreview.astro';
           <p class="title">Branch Operations Administrator (previously Assistant Branch Manager)</p>
         </div>
         <ul>
-          <li><strong>Trajectory &amp; people leadership:</strong> Promoted four times in five years (Teller, Member Advisor, Assistant Branch Manager leading a team of seven with two direct reports promoted, Branch Operations Administrator) while completing a bachelor's degree concurrently.</li>
-          <li><strong>Chairman-level regulatory operations:</strong> Owned intake, investigation, formal drafting, and archival for ~200 regulatory and loan-dispute cases (NCUA, CFPB, BBB) handled on behalf of the Credit Union Chairman.</li>
-          <li><strong>Compliance analytics &amp; branch modernization:</strong> Built VP-level Power BI compliance dashboards cutting complaint response cycles 50%; authored a CEO-approved 25-branch modernization roadmap and directed operations across 25 branches through a core banking merger (record NPS and lowest audit findings per branch in over a decade).</li>
+          <li><strong>Promoted four times in five years</strong> (Teller to Branch Operations Administrator, <strong>leading a team of seven</strong> with two direct reports promoted) while earning a B.S. at night.</li>
+          <li>Owned intake, investigation, formal drafting, and archival for <strong>~200 NCUA, CFPB, and BBB</strong> regulatory and loan-dispute cases for the Credit Union Chairman, and built VP-level Power BI compliance dashboards <strong>cutting response cycles 50%</strong>.</li>
+          <li>Pitched a <strong>25-branch workflow automation roadmap to the CEO</strong> (approved and in production) and directed operations across 25 branches through a Symitar core banking merger to <strong>record NPS</strong> and the lowest audit findings in a decade.</li>
         </ul>
       </div>
 
-      <p class="note">Full employer history and 1-page PDF resume available on request via <a href="mailto:alex@campos.works">alex@campos.works</a>.</p>
+      <p class="note">Full unredacted employer history available on request via <a href="mailto:alex@campos.works">alex@campos.works</a>.</p>
     </section>
 
     <section id="ai-research">
-      <h2>AI boundaries, evaluation &amp; research</h2>
+      <h2>Evaluation &amp; independent systems</h2>
       <div class="role">
+        <div class="role-header">
+          <div class="role-top">
+            <h3 class="org">Frontier AI Lab Benchmark &amp; Legal Discovery Evaluations</h3>
+            <span class="dates">Contract · 2026</span>
+          </div>
+          <p class="title">Domain Evaluator (LinkedIn Trainer Program)</p>
+        </div>
         <ul>
-          <li><strong>Inference boundary, routing &amp; harness tooling (2024 - 2026):</strong> Built <a href="https://github.com/notaprompt/forgeframe-mcp">ForgeFrame</a> (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a> on npm): 3-tier localhost PII/secret scrubbing proxy, disk provenance ledger, code-enforced local-only rules, SQLite + FTS5 graph with NREM/REM offline consolidation, and an 11-harness exporter. Authored a multi-provider TypeScript model router (40-60% inference cost reduction) and 7-class drift classifier; shipped solo full-stack app <a href="/projects/reframed">Reframed</a> (Next.js, TypeScript, Postgres, Stripe, Tauri/Rust; Agent-SEO verified across 12 crawlers), <a href="https://github.com/notaprompt/guardian">Guardian</a>, and bilingual QuickBooks matcher <a href="/projects/orellana-tools">Orellana Tools</a>.</li>
-          <li><strong>Frontier model evaluation (contract, 2026):</strong> Authored adversarial finance evaluation tasks for a frontier AI lab benchmark via LinkedIn's AI Trainer program, including scenarios, weighted rubrics, and golden answers; consulted on legal discovery evaluation and built <a href="https://github.com/notaprompt/assay">Assay</a> (TypeScript workbench with compiler-enforced <code>Foil</code> checks blocking LLM text from shipped eval fields) plus evaluator <a href="https://github.com/notaprompt/arena">arena</a>.</li>
-          <li><strong>Compute economics &amp; governance (Oct 2026):</strong> Published <a href="/research/claims-capacity-collateral">Claims, Capacity, and Collateral</a>, an operational audit and interactive impairment model tracing how hyperscaler compute commitments convert into energized capacity and cashflow risk.</li>
-          <li><strong>Empirical safety &amp; drift research (Dec 2026):</strong> Authored and executed a pre-registered two-study audit (<a href="/research/assistant-axis-drift#pdf-preview">14-page preprint</a>, <a href="https://doi.org/10.5281/zenodo.25067068">Zenodo DOI</a>, <a href="/research/assistant-axis-drift">interactive lab</a>, <a href="https://github.com/notaprompt/assistant-axis-drift">code</a>) separating user framing (39.5%) from model and cross-chat memory updates (60.5%) across 2,359 scored conversations (2,398 archived) and 1,152 public multi-turn MLX turns across Qwen3-8B, Qwen3-32B, Qwen3.6-35B-A3B, and Qwen3.8-27B. Blind rubric validation scored AUC = 0.9701, with no observed degradation on a 40-item benchmark under periodic drift reset.</li>
+          <li>Authored <strong>adversarial finance scenarios, weighted scoring rubrics</strong>, and golden reference answers for a frontier AI lab benchmark; advised on legal discovery eval batches and built <strong>Assay</strong> (<a href="https://github.com/notaprompt/assay">github.com/notaprompt/assay</a>) to catch missing or duplicate rubric checks.</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-header">
+          <div class="role-top">
+            <h3 class="org">Selected Systems &amp; Research</h3>
+            <span class="dates">campos.works · 2024 - Present</span>
+          </div>
+          <p class="title">Independent engineering, live code, and write-ups</p>
+        </div>
+        <ul>
+          <li><strong>Cloud Backoffice</strong> (<a href="/projects/cloud-backoffice">campos.works/projects/cloud-backoffice</a>): Built a <strong>$0/mo Cloudflare Workers, D1, and Workers AI</strong> operating loop with atomic SQLite deduping, HMAC webhook verification, a 4-second bounded edge classifier behind deterministic circuit breakers, and voice/alert failover.</li>
+          <li><strong>ForgeFrame</strong> (<a href="/projects/forgeframe">campos.works/projects/forgeframe</a>): Shipped an open-source TypeScript MCP server (<a href="https://www.npmjs.com/package/@forgeframe/server">@forgeframe/server</a>, 12 tools) with SQLite/FTS5 semantic memory, a <strong>3-tier localhost PII/secret scrubbing proxy</strong>, an append-only disk provenance log, and an 11-harness config exporter.</li>
+          <li><strong>Assistant Axis Drift &amp; Slop Cop</strong> (<a href="/research/assistant-axis-drift">campos.works/research/assistant-axis-drift</a>): Published a 14-page pre-registered interpretability audit across <strong>2,359 scored chats</strong> and 1,152 local MLX turns (<strong>AUC = 0.9701</strong>, <a href="https://doi.org/10.5281/zenodo.25067068">Zenodo DOI 10.5281/zenodo.25067068</a>), plus a standalone dual-model local MLX prose linter (Qwen3.5-9B + Gemma 4).</li>
         </ul>
       </div>
     </section>
@@ -95,30 +109,23 @@ import PdfPreview from '../components/PdfPreview.astro';
     <section id="skills">
       <h2>Skills</h2>
 
-      <h3>Program &amp; Operations</h3>
-      <p class="skills">roadmaps, requirements gathering, MVP scoping, vendor integrations, UAT, go-live readiness, controls, Process Mapping (SIPOC, FMEA, RACI), L2/L5 SOP Governance</p>
+      <h3>Data &amp; Observability</h3>
+      <p class="skills">Snowflake SQL, Postgres, SQLite/FTS5, Python, Observe (OPAL), Splunk, AWS S3, QuickSight, Power BI, Apps Script</p>
 
-      <h3>Technical</h3>
-      <p class="skills">SQL (Postgres, Snowflake), Python, TypeScript, Apps Script, APIs and data pipelines, CI/CD, Splunk, Power BI, Tableau, QuickSight</p>
+      <h3>Systems &amp; Models</h3>
+      <p class="skills">TypeScript, Node.js, Cloudflare Workers/D1, REST APIs, MCP Protocol, local inference (MLX, Ollama), eval rubrics &amp; guardrails</p>
 
-      <h3>AI &amp; Evaluation</h3>
-      <p class="skills">multi-turn model evaluation, weighted rubric design, activation probing, NREM/REM consolidation, MCP servers, local model routing, Ollama, MLX</p>
-
-      <h3>Languages &amp; Eligibility</h3>
-      <p class="skills">English and Spanish (native bilingual) · U.S. Citizen</p>
-
-      <h3>Regulated Finance &amp; Governance</h3>
-      <p class="skills">NIST AI RMF, ISO/IEC 42001, EU AI Act, third-party risk, change control, BSA/AML/KYC, SCRA, TILA/Reg Z, FDCPA/Reg F, NCUA, CFPB</p>
+      <h3>Operations &amp; Governance</h3>
+      <p class="skills">BPM (SIPOC, FMEA, RACI, Swimlanes), L2/L5 SOP Governance, Controls Design, Merger Cutover &amp; UAT, Vendor Risk, SCRA / Reg Z / Reg F / CFPB · Bilingual English &amp; Spanish · U.S. Citizen</p>
     </section>
 
     <section id="education">
       <h2>Education &amp; certifications</h2>
       <p>
-        <strong>B.S. Business Administration, Management and Operations</strong>, George Mason University, December 2024.
+        <strong>B.S. Business Administration, Management and Operations</strong>, George Mason University (completed while working full-time), December 2024.
       </p>
       <p class="skills">
-        AI Governance Professional (AIGP, IAPP), expected December 2026 ·
-        Business Process Management (2025) · Google Data Analytics (2024)
+        Business Process Management (BPM, 2025) · Google Data Analytics (2024)
       </p>
     </section>
 
